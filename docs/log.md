@@ -22,3 +22,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - The [Day 138 reel](https://www.instagram.com/p/Dg2E3GvTKAo/) was identified and confirmed as the minimum behavior for v0.x. [Source observations](research/reference.json) record the approximate playback positions.
 - The three- and six-failure steps affect the local machine. Keep the remote heartbeat and the original 15-minute escalation question distinct.
 - The field study reached GitHub in `de2b27a`. Next, verify the Windows equivalents, failure containment and the outside monitoring contract.
+
+### 23:59 · Comparable products and implementation review
+
+- Added [38 tools and native capabilities](research/products.md) with a [structured comparison](research/products.json). Inspected pinned selection code and tests for the closest cases.
+- Queue order can be only a tiebreaker elsewhere. The proposed strict order needs a weaker-but-usable first choice test. A repeated third-miss action must never displace the sixth-miss restart.
+- The watchdog baseline reached GitHub in `09b47e4`. Technical evidence and the idle experiment follow.

@@ -1,0 +1,348 @@
+{
+  "as_of_utc": "2026-12-30",
+  "method": "Purposive sample of alternatives and built-in capabilities. Documentation, listings and selective static code review only. No product was installed. Rows include Windows features and separate tools from the same publisher.",
+  "entries": [
+    {
+      "id": "P01",
+      "category": "Windows",
+      "name": "Windows Connection Manager",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/understanding-and-configuring-windows-connection-manager",
+      "evidence": "Platform docs",
+      "observed": "Mediates Wi-Fi, Ethernet and mobile connectivity. Policy and manual actions affect its decisions.",
+      "implication": "Compare outcomes with Windows alone. Let it settle first."
+    },
+    {
+      "id": "P02",
+      "category": "Windows",
+      "name": "Wireless profiles",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan",
+      "evidence": "Platform docs",
+      "observed": "Per-interface preference order, automatic connection and optional switching are built in. Group Policy profiles have precedence.",
+      "implication": "Keep the user's recovery order private to NetBruh. Explain the limits on exclusivity."
+    },
+    {
+      "id": "P03",
+      "category": "Windows",
+      "name": "NCSI",
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-overview",
+      "evidence": "Platform docs",
+      "observed": "Active HTTP checks and passive traffic observations inform connectivity.",
+      "implication": "Useful input. Avoid treating one result as a diagnosis."
+    },
+    {
+      "id": "P04",
+      "category": "Windows",
+      "name": "Wireless network report",
+      "url": "https://support.microsoft.com/en-gb/windows/experience/connectivity-networking/analyze-the-wireless-network-report",
+      "evidence": "Support guide",
+      "observed": "Three days of wireless events, profiles and system information.",
+      "implication": "Make a smaller, redacted incident summary the normal export."
+    },
+    {
+      "id": "P05",
+      "category": "Recovery",
+      "name": "wifi-fallback",
+      "url": "https://github.com/FYJ2024/wifi-fallback/tree/0df6c6eb8d7718e1fd9c6e91eef7afd33b186169",
+      "evidence": "Source and tests",
+      "observed": "Windows UI and scheduling, ranked saved networks, optional verification, a portal hook and cooldowns.",
+      "implication": "The closest match for the queue. Avoid arbitrary commands and takeover of unrelated networks."
+    },
+    {
+      "id": "P06",
+      "category": "Recovery",
+      "name": "Thunder WiFi Switcher",
+      "url": "https://github.com/GunturThunder/Thunder-WiFi-Switcher/tree/5846a17e41aa486d2b3326d8ff824a9c2ef23acc",
+      "evidence": "Source and tests",
+      "observed": "Signal and internet quality affect switching. List priority breaks close signal ties. The README describes pre-1.0 builds as for testers.",
+      "implication": "Make the user's order decisive among eligible profiles. Test short dips and wake grace."
+    },
+    {
+      "id": "P07",
+      "category": "Recovery",
+      "name": "Wifix",
+      "url": "https://github.com/DukeAvi/Wifix/blob/b3c10d12c5e4a18cc20de3da76a706b500bb0f9d/README.md",
+      "evidence": "Maintainer",
+      "observed": "Windows campus reconnect, portal automation, browser fallback, wake handling, DHCP and adapter restart. Describes a five-second online check and settings changes.",
+      "implication": "Compare failure recovery, permission scope, and actual traffic. Give manual control over disruptive actions."
+    },
+    {
+      "id": "P08",
+      "category": "Recovery",
+      "name": "WiFi Sentinel",
+      "url": "https://github.com/Mefamex/wifisentinel/tree/730da0c889703f721fe3989f7dcf532694393c32",
+      "evidence": "Project design",
+      "observed": "Layered failures, portal awareness, bounded recovery and fallbacks. Maintainer labels Windows experimental and Linux verified.",
+      "implication": "Differentiate DNS-only failure. Make threshold ordering explicit."
+    },
+    {
+      "id": "P09",
+      "category": "Recovery",
+      "name": "WifiAutoSwitcher",
+      "url": "https://github.com/GustavoMFreitas/WifiAutoSwitcher",
+      "evidence": "Maintainer",
+      "observed": "Windows console tool scores known, visible networks by radio type and signal. Claims post-switch ping and rollback.",
+      "implication": "Plan for a worse backup. A single ping is weak evidence."
+    },
+    {
+      "id": "P10",
+      "category": "Recovery",
+      "name": "Windows WiFi Watchdog",
+      "url": "https://github.com/pengfeiu/windows-wifi-watchdog/blob/main/README.md",
+      "evidence": "Maintainer",
+      "observed": "PowerShell watchdog reconnects one saved profile and logs checks.",
+      "implication": "A low-complexity baseline for simple link loss."
+    },
+    {
+      "id": "P11",
+      "category": "Recovery",
+      "name": "WiFi Watchdog for a headless PC",
+      "url": "https://github.com/jtgcyber/wifi-watchdog/blob/8b117fa49bacdb08dce6c9c9b77286c459f8f094/README.md",
+      "evidence": "Maintainer case",
+      "observed": "A remote astrophotography machine can stay busy after losing its only management link.",
+      "implication": "Preserve workloads and report the reason for action. Test a hung USB adapter."
+    },
+    {
+      "id": "P12",
+      "category": "Recovery",
+      "name": "WiFiManager",
+      "url": "https://github.com/calanchenlins/WiFiManager",
+      "evidence": "Maintainer",
+      "observed": "Windows CLI offers gateway ping or a target BSSID and reconnect.",
+      "implication": "Local gateway and upstream access answer different questions. Avoid locking to an AP by default."
+    },
+    {
+      "id": "P13",
+      "category": "Recovery",
+      "name": "Wifinian",
+      "url": "https://github.com/emoacht/Wifinian",
+      "evidence": "Maintainer",
+      "observed": "Windows profile management, fast rescans and switching by signal, order and flags.",
+      "implication": "Offer simple reordering. Treat signal as context rather than internet proof."
+    },
+    {
+      "id": "P14",
+      "category": "Recovery",
+      "name": "WifiFlip",
+      "url": "https://github.com/Aftab-Raza/WifiFlip-Automatic-WiFi-switching-for-Computers/blob/b7b30dc89036336322db9d02d185e7faaf335a27/README.md",
+      "evidence": "Maintainer",
+      "observed": "Windows browser extension uses the active page, a default network and ranked hotspots to trigger fallback and return.",
+      "implication": "Avoid observing browsing. Make continued hotspot use visible."
+    },
+    {
+      "id": "P15",
+      "category": "Profiles and routing",
+      "name": "NetSetMan AutoSwitch",
+      "url": "https://www.netsetman.com/en/help",
+      "evidence": "Vendor",
+      "observed": "Event-based profile rules use order and support skipping a cancelled match.",
+      "implication": "Cancellation needs durable semantics. Distinguish settings profiles from WLAN profiles."
+    },
+    {
+      "id": "P16",
+      "category": "Profiles and routing",
+      "name": "Mobile Net Switch",
+      "url": "https://mobilenetswitch.com/",
+      "evidence": "Vendor",
+      "observed": "Location changes can reconfigure printers, IP, Wi-Fi, proxy settings and drives.",
+      "implication": "Avoid managing unrelated system settings."
+    },
+    {
+      "id": "P17",
+      "category": "Profiles and routing",
+      "name": "Chameleon",
+      "url": "https://varo-industries.com/tools/chameleon",
+      "evidence": "Vendor",
+      "observed": "Connects or switches back in response to docking and an external monitor.",
+      "implication": "Changing context alone is a poor reason to interrupt a healthy network."
+    },
+    {
+      "id": "P18",
+      "category": "Profiles and routing",
+      "name": "LinkManager",
+      "url": "https://github.com/misaalanshori/LinkManager",
+      "evidence": "Maintainer",
+      "observed": "Adjusts multiple adapters' route priority with per-adapter tests, hysteresis and hold-downs.",
+      "implication": "Useful timing precedent. One radio cannot continuously test the unjoined backup."
+    },
+    {
+      "id": "P19",
+      "category": "Profiles and routing",
+      "name": "Net Switch",
+      "url": "https://github.com/kekawia/net-switch",
+      "evidence": "Maintainer",
+      "observed": "Per-application connection selection and multi-line failover.",
+      "implication": "An alternative for PCs already connected through several interfaces."
+    },
+    {
+      "id": "P20",
+      "category": "Profiles and routing",
+      "name": "UplinkAutoSwitch",
+      "url": "https://github.com/giuliohome/UplinkAutoSwitch",
+      "evidence": "Maintainer",
+      "observed": "A Windows service with wired primary, Wi-Fi backup and Internet Connection Sharing.",
+      "implication": "Treat a shared connection as a reason to inhibit resets."
+    },
+    {
+      "id": "P21",
+      "category": "Profiles and routing",
+      "name": "Speedify",
+      "url": "https://support.speedify.com/article/273-how-speedify-works",
+      "evidence": "Vendor",
+      "observed": "A bonding VPN with a virtual interface that can use simultaneous connections.",
+      "implication": "Address expectations for seamless calls. Changing SSIDs does not provide a stable tunnel."
+    },
+    {
+      "id": "P22",
+      "category": "Portals",
+      "name": "Loqin PC",
+      "url": "https://github.com/notaayushsrivastava/Loqin",
+      "evidence": "Source and README",
+      "observed": "VIT hostel tray client describes event monitoring, expiry checks and Credential Manager. Code uses WLAN and network events.",
+      "implication": "A direct campus alternative. Minimize credential scope and make expiry visible."
+    },
+    {
+      "id": "P23",
+      "category": "Portals",
+      "name": "wifi_login",
+      "url": "https://github.com/libook/wifi_login",
+      "evidence": "Source and README",
+      "observed": "A Windows 11 tray project describes multiple SSIDs, WebView2 form handling and periodic checks. Its monitor debounces address changes.",
+      "implication": "Measure the complete browser process tree when comparing memory."
+    },
+    {
+      "id": "P24",
+      "category": "Portals",
+      "name": "CampNet Auto Login",
+      "url": "https://github.com/KrishGarg/campnet_autologin",
+      "evidence": "Maintainer",
+      "observed": "Manual logout pauses login and manual sign-in can resume it.",
+      "implication": "Make switching to a phone a first-class reason to pause."
+    },
+    {
+      "id": "P25",
+      "category": "Portals",
+      "name": "Campus WiFi Guard",
+      "url": "https://github.com/VivrerviV/campus-wifi-guard",
+      "evidence": "Maintainer",
+      "observed": "Separates a resident Python monitor from on-demand sign-in. Describes human CAPTCHA handling, current-user storage and backoff.",
+      "implication": "Keep interactive sign-in out of the always-running component."
+    },
+    {
+      "id": "P26",
+      "category": "Portals",
+      "name": "Auto WiFi Connector",
+      "url": "https://github.com/kumaranurag00748-byte/Auto_Wifi_Connector",
+      "evidence": "Maintainer",
+      "observed": "A college-specific Windows script combines reconnection, ping and Edge for Sophos authentication.",
+      "implication": "Validate one supported deployment before generalizing beyond it."
+    },
+    {
+      "id": "P27",
+      "category": "Portals",
+      "name": "Captive Portal Assistant",
+      "url": "https://github.com/branhill/captive-portal-assistant",
+      "evidence": "Maintainer",
+      "observed": "The Windows UWP project reports a website-association obstacle to Store publication.",
+      "implication": "Do not take over an OS connectivity-test domain."
+    },
+    {
+      "id": "P28",
+      "category": "Portals",
+      "name": "VIT-Connect",
+      "url": "https://addons.mozilla.org/en-US/firefox/addon/vit-connect/",
+      "evidence": "Firefox listing",
+      "observed": "Vellore hostel login extension for a named portal family.",
+      "implication": "Ask which campus and identity system are in use."
+    },
+    {
+      "id": "P29",
+      "category": "Portals",
+      "name": "Pronto Auto Login",
+      "url": "https://chromewebstore.google.com/detail/pronto-auto-login/khoooekfjeadpjimigdbbalnbdcbapbm?hl=en-US",
+      "evidence": "Chrome listing",
+      "observed": "Vellore-oriented extension offers saved credentials and a login control.",
+      "implication": "A browser helper may suffice for someone who only wants repeated sign-in."
+    },
+    {
+      "id": "P30",
+      "category": "Portals",
+      "name": "WiFi Web Login",
+      "url": "https://play.google.com/store/apps/details?hl=en-GB&id=com.androidyou.wifiloginnew",
+      "evidence": "Play listing",
+      "observed": "Android app markets saved sign-in for guest networks.",
+      "implication": "Useful user expectation, with different OS constraints."
+    },
+    {
+      "id": "P31",
+      "category": "Portals",
+      "name": "CaptivePortalLogin",
+      "url": "https://f-droid.org/en/packages/com.juliansparber.captiveportallogin/",
+      "evidence": "F-Droid listing",
+      "observed": "Android app records a sign-in procedure for later replay.",
+      "implication": "Changed forms, fresh challenges and changed terms need human handling."
+    },
+    {
+      "id": "P32",
+      "category": "Monitoring",
+      "name": "WifiDiagnosticsView",
+      "url": "https://www.nirsoft.net/utils/wifi_diagnostics_view.html",
+      "evidence": "Vendor",
+      "observed": "Displays current wireless service events and failure codes in Windows.",
+      "implication": "Offer precise events in a support view, redacted by default."
+    },
+    {
+      "id": "P33",
+      "category": "Monitoring",
+      "name": "WifiHistoryView",
+      "url": "https://www.nirsoft.net/utils/wifi_history_view.html",
+      "evidence": "Vendor",
+      "observed": "Reads Windows WLAN event history, including external event logs.",
+      "implication": "A past event can be evidence of a join. History may have rolled over."
+    },
+    {
+      "id": "P34",
+      "category": "Monitoring",
+      "name": "Net Uptime Monitor",
+      "url": "https://netuptimemonitor.com/",
+      "evidence": "Vendor",
+      "observed": "Multiple external checks, chosen interval, alerts and an outage log.",
+      "implication": "Keep duration and chronology. Avoid promising that multiple endpoints eliminate false positives."
+    },
+    {
+      "id": "P35",
+      "category": "Monitoring",
+      "name": "Keep Connect",
+      "url": "https://www.johnson-creative.com/shop/keep-connect/keep-connect-auto-router-rebooter/",
+      "evidence": "Vendor",
+      "observed": "A plug-in power controller cycles a modem or router and can notify on recovery.",
+      "implication": "Separate hardware job. A shared router is outside the local device boundary."
+    },
+    {
+      "id": "P36",
+      "category": "Monitoring",
+      "name": "Healthchecks.io",
+      "url": "https://healthchecks.io/docs/",
+      "evidence": "Service docs",
+      "observed": "A remote receiver tracks check-ins and alerts after grace expires.",
+      "implication": "The exact external monitor shown in the reference."
+    },
+    {
+      "id": "P37",
+      "category": "Monitoring",
+      "name": "Better Stack",
+      "url": "https://betterstack.com/docs/uptime/cron-and-heartbeat-monitor/",
+      "evidence": "Service docs",
+      "observed": "Missed heartbeat incidents use an expected frequency and grace period.",
+      "implication": "Possible future provider. Test first check-in and alert delivery separately."
+    },
+    {
+      "id": "P38",
+      "category": "Monitoring",
+      "name": "Uptime Kuma",
+      "url": "https://github.com/louislam/uptime-kuma",
+      "evidence": "Maintainer",
+      "observed": "Self-hosted uptime monitor supports push checks.",
+      "implication": "Keep the receiver on separate infrastructure."
+    }
+  ]
+}

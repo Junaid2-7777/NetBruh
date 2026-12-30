@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-30T23:56Z",
+  "updated_utc": "2026-12-30T23:59Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -31,18 +31,21 @@
     {
       "commit": "de2b27a",
       "work": "Record firsthand failure reports and nine time-coded video analyses"
+    },
+    {
+      "commit": "09b47e4",
+      "work": "Capture the confirmed dorm watchdog baseline and Windows recovery boundaries"
     }
   ],
   "progress": [
-    "Public reports and video evidence documented in docs/research/field-notes.md and docs/research/videos.json.",
-    "Retrieved decision logic for wifi-fallback, Thunder and other Windows projects. Research and comparison in progress.",
-    "Windows API contracts and IETF portal specifications retrieved for detailed review."
+    "Field notes and nine caption tracks documented. Confirmed Day 138 source and minimum watchdog captured.",
+    "38 product and platform entries documented with selected decision code and test references.",
+    "Windows, portal, outside monitoring and language feasibility research in progress."
   ],
   "open_work": [
-    "Finish Windows recovery and outside heartbeat research, including the confirmed reel baseline.",
-    "Document competitors including pinned source review, real-world reports and safe portal design.",
-    "Run an offline comparison of C, C++ and Rust. Complete evidence collection before choosing the design.",
-    "Map v0.x requirements, alternatives, release plan and verification. Check main and origin/main."
+    "Complete primary-source technical review and offline C, C++, Rust experiment.",
+    "Develop and stress-test the product concept, v0.x policy, architecture, rollout and validation.",
+    "Verify documentation and push all checkpoint work on main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
