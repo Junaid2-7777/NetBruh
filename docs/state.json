@@ -1,0 +1,48 @@
+{
+  "project": "NetBruh",
+  "stage": "research",
+  "updated_utc": "2026-12-30T23:48Z",
+  "branch": "main",
+  "repository": "https://github.com/Junaid2-7777/NetBruh",
+  "visibility": "public",
+  "scope": "Research first, then ideation and planning. No application, system changes or deployment.",
+  "workflow": [
+    "Maintain Markdown and JSON under docs as work proceeds.",
+    "Commit checkpoints, push substantial checkpoints, finish clean on origin/main.",
+    "Keep private browsing content, personal data, transcripts, secrets and real network identifiers out of git."
+  ],
+  "brief": [
+    "Windows .exe with startup enabled by default and low idle overhead.",
+    "Distinguish available, saved and open networks. Editable ordered queue limited to previously joined saved profiles. Separate opt-in for open Wi-Fi.",
+    "Recover while away even if association survives internet loss. Evaluate escalation after 15 minutes.",
+    "Detect browser sign-in, evaluate opening the right site and filling user-provided details safely.",
+    "Compare C against alternatives. Research products, articles, guides, social posts and YouTube transcripts."
+  ],
+  "starting_commit": "b5a2caf",
+  "checkpoints": [
+    {
+      "commit": "8816c4a",
+      "work": "Questions and evidence standards"
+    }
+  ],
+  "progress": [
+    "Nine YouTube caption tracks read through the browser extension. One noisy track. Record timestamps and limits.",
+    "Public accounts of dropouts, unwanted switching, authentication limits and portal prompts reviewed across Reddit, X, support forums and HN.",
+    "Direct competitors include wifi-fallback, Thunder WiFi Switcher, Wifix, WiFi Sentinel and Loqin. Review decision code where available.",
+    "Microsoft and IETF references collected. Verify permissions, settling after wake, per-interface checks, policy and credential boundaries."
+  ],
+  "open_work": [
+    "Publish field evidence and comparison with links.",
+    "Complete platform, portal and implementation-language research including a synthetic idle comparison.",
+    "After research, explore alternatives and specify the preferred behavior, implementation milestones, risks and validation.",
+    "Verify Markdown, JSON, public hygiene and Git synchronization."
+  ],
+  "constraints": [
+    "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
+    "Treat comparative measurements as scoped experiments and all product targets as proposals."
+  ],
+  "read_first": [
+    "docs/log.md",
+    "docs/research/brief.md"
+  ]
+}
