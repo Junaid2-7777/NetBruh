@@ -16,3 +16,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Added [field notes](research/field-notes.md) and [nine time-coded accounts](research/videos.json). Captions exposed a mix-up between routing metrics and wireless profile priority. A reconnect demo also illustrates the need to respect manual disconnects.
 - A dorm founder’s Instagram reel about an internet watchdog is a primary inspiration to investigate. Treat its identity and behavior as unverified until matched.
 - Checked the JSON count and the generated links in the first rows. Next, compare product claims with decision code and check the watchdog lead.
+
+### 23:56 · Confirmed dorm watchdog reference
+
+- The [Day 138 reel](https://www.instagram.com/p/Dg2E3GvTKAo/) was identified and confirmed as the minimum behavior for v0.x. [Source observations](research/reference.json) record the approximate playback positions.
+- The three- and six-failure steps affect the local machine. Keep the remote heartbeat and the original 15-minute escalation question distinct.
+- The field study reached GitHub in `de2b27a`. Next, verify the Windows equivalents, failure containment and the outside monitoring contract.

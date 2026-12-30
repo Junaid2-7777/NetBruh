@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-30T23:51Z",
+  "updated_utc": "2026-12-30T23:56Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -27,6 +27,10 @@
     {
       "commit": "b6d0390",
       "work": "Track research progress and pending work in Markdown and JSON"
+    },
+    {
+      "commit": "de2b27a",
+      "work": "Record firsthand failure reports and nine time-coded video analyses"
     }
   ],
   "progress": [
@@ -35,22 +39,24 @@
     "Windows API contracts and IETF portal specifications retrieved for detailed review."
   ],
   "open_work": [
-    "Identify the inspiration if possible and compare watchdog approaches.",
-    "Publish source-backed comparisons and complete technical research.",
-    "Measure offline language overhead, then write ideation, scope, detailed plan and acceptance cases.",
-    "Verify evidence, documents, machine-readable handoff and final Git state."
+    "Finish Windows recovery and outside heartbeat research, including the confirmed reel baseline.",
+    "Document competitors including pinned source review, real-world reports and safe portal design.",
+    "Run an offline comparison of C, C++ and Rust. Complete evidence collection before choosing the design.",
+    "Map v0.x requirements, alternatives, release plan and verification. Check main and origin/main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
     "Treat comparative measurements as scoped experiments and all product targets as proposals."
   ],
   "read_first": [
+    "docs/state.json",
     "docs/log.md",
-    "docs/research/brief.md"
+    "docs/research/brief.md",
+    "docs/research/reference.json"
   ],
   "inspiration": {
-    "description": "Instagram reel by a founder running a startup from a dorm, discussing an internet watchdog.",
-    "status": "unverified",
-    "evidence": null
+    "status": "confirmed",
+    "source": "docs/research/reference.json",
+    "v0x_minimum": "Unattended recovery including the 120-second, three/six local watchdog and outside missed check-ins. Account for recovery after boot."
   }
 }

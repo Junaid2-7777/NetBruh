@@ -1,0 +1,51 @@
+{
+  "creator": "@aidendjohnston",
+  "post": "Day 138",
+  "url": "https://www.instagram.com/p/Dg2E3GvTKAo/",
+  "reviewed_utc": "2026-12-30",
+  "match": "User confirmed this exact reel.",
+  "method": "Public reel in the browser. Read on-screen diagrams, captions and time labels across passes. Approximate elapsed positions, not an audio transcript.",
+  "requirements_status": "Requested v0.x capability baseline. No implementation yet.",
+  "observed": [
+    {
+      "at": "~00:06–00:20",
+      "what": "Dorm computers must recover while their owners are elsewhere. A broken Wi-Fi path also cuts off remote repair."
+    },
+    {
+      "at": "~00:20–00:32",
+      "what": "Two-minute watchdog, three consecutive misses cycle local Wi-Fi, six consecutive misses restart the Wi-Fi driver. The diagram identifies a Linux machine."
+    },
+    {
+      "at": "~00:32–00:38",
+      "what": "Illustrative journal and recovery graphic. The graphic and the difference between visible log timestamps disagree. No reliable latency benchmark."
+    },
+    {
+      "at": "~00:40–00:54",
+      "what": "Two-minute per-machine heartbeats to Healthchecks.io outside the dorm. Silence is detected remotely."
+    },
+    {
+      "at": "~00:54–01:20",
+      "what": "Power return, machine boot and getting remote access back are distinct dependencies. The creator shows a restart example with remote access after 76 seconds."
+    }
+  ],
+  "cadence_seconds": 120,
+  "consecutive_failure_thresholds": {
+    "cycle_local_wifi": 3,
+    "restart_local_wifi_device": 6
+  },
+  "external_heartbeat": {
+    "cadence_seconds": 120,
+    "illustrated_provider": "Healthchecks.io",
+    "remote_grace_seconds": null,
+    "notification_channel": null
+  },
+  "unsupported_inferences": [
+    "No evidence of restarting a shared router in the watchdog sequence.",
+    "No verified uptime, grace period, Windows driver procedure or exact probe algorithm.",
+    "The observed reboot includes choices outside Wi-Fi software. Do not weaken disk protection or configure Windows auto-logon."
+  ],
+  "original_question": {
+    "after_minutes": 15,
+    "status": "Escalation remains open. Distinguish local repair from a router action."
+  }
+}
