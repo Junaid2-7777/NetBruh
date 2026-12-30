@@ -1,0 +1,96 @@
+{
+  "accessed_utc": "2026-12-30",
+  "method": "Read the time-coded YouTube transcripts through the connected browser. Labels are descriptive. Times refer to the video. No footage, full captions or transcript files are republished.",
+  "entries": [
+    {
+      "id": "9TUb7Et8azM",
+      "label": "TheWindowsClub · reconnect after sleep",
+      "url": "https://www.youtube.com/watch?v=9TUb7Et8azM&t=51s",
+      "language": "hi",
+      "captions": "auto, low confidence",
+      "moments": "0:51–1:15",
+      "observation": "The captions point to adapter properties and power management. The description supplies the wake scenario. The track misrecognizes speech.",
+      "implication": "Use only as a lead. Reproduce resume separately from loss while awake."
+    },
+    {
+      "id": "fxE-H01SY-A",
+      "label": "Windows 11 network priority tutorial",
+      "url": "https://www.youtube.com/watch?v=fxE-H01SY-A&t=49s",
+      "language": "en",
+      "captions": "auto",
+      "moments": "0:49–1:17 and 1:46–1:54",
+      "observation": "Despite the Wi-Fi priority title, the steps lead to an IPv4 adapter metric in Control Panel.",
+      "implication": "Call the list “Recovery order”. Interface routing and choosing an SSID are different operations."
+    },
+    {
+      "id": "njsOYMd3sdc",
+      "label": "PC活用ちゃんねる · automatic reconnect batch",
+      "url": "https://www.youtube.com/watch?v=njsOYMd3sdc&t=42s",
+      "language": "ja",
+      "captions": "auto",
+      "moments": "0:18–0:30, 0:42–1:21 and 1:35–1:57",
+      "observation": "The presenter describes unnoticed chat delays, a ten-second check and an automatic return after a deliberate disconnect. They call it a temporary remedy.",
+      "implication": "A successful demo can still violate user intent. Include a deliberate disconnect as a negative test."
+    },
+    {
+      "id": "y7hhqM5IWRo",
+      "label": "Jim G · NCSI operation",
+      "url": "https://www.youtube.com/watch?v=y7hhqM5IWRo&t=81s",
+      "language": "en",
+      "captions": "auto",
+      "moments": "0:13–0:25 and 1:21–2:14",
+      "observation": "The guide tests DNS and an expected response body, using the older NCSI text.",
+      "implication": "Check platform version. A web page returning 200 alone could be a login screen."
+    },
+    {
+      "id": "tVIlPjTpC1A",
+      "label": "Jeremy Chapman · vacation Wi-Fi",
+      "url": "https://www.youtube.com/watch?v=tVIlPjTpC1A&t=8s",
+      "language": "en-US",
+      "captions": "authored or unspecified",
+      "moments": "0:08–0:35",
+      "observation": "Ordinary web visits sometimes fail to surface a sign-in page. The presenter has a favorite trigger URL.",
+      "implication": "One convenient way to expose sign-in has value. A particular vendor URL is no guarantee of access."
+    },
+    {
+      "id": "pc3WUdJCZsI",
+      "label": "Your Fix Guide · missing login page",
+      "url": "https://www.youtube.com/watch?v=pc3WUdJCZsI&t=14s",
+      "language": "en",
+      "captions": "auto",
+      "moments": "0:14–0:34, 0:56–1:30 and 1:37–2:02",
+      "observation": "The advice progresses from browser permissions through DNS changes to network and stack resets.",
+      "implication": "Provide a low-risk path before users reach for disruptive fixes. Do not automate these steps."
+    },
+    {
+      "id": "yOWQaWrWLm8",
+      "label": "Rishabh Kumar Roy · VIT Chennai",
+      "url": "https://www.youtube.com/watch?v=yOWQaWrWLm8&t=46s",
+      "language": "en",
+      "captions": "auto",
+      "moments": "0:07–0:13, 0:46–1:01 and 1:26–1:39",
+      "observation": "A student describes an EAP screen, a one-device limit and a delay when moving between devices.",
+      "implication": "Test intentional logout and server-side session limits. This is one campus account, not Vellore policy. Disregard the suggestion to weaken certificate checks."
+    },
+    {
+      "id": "EEDpsDbcgms",
+      "label": "University of Stuttgart · Windows eduroam",
+      "url": "https://www.youtube.com/watch?v=EEDpsDbcgms&t=40s",
+      "language": "en",
+      "captions": "authored or unspecified",
+      "moments": "0:40–0:54 and 1:24–2:34",
+      "observation": "An initial guest web step and certificate-backed eduroam profile provisioning are separate parts of this institution’s onboarding.",
+      "implication": "Direct enterprise enrollment to the institution. A recurring browser login would solve the wrong problem here."
+    },
+    {
+      "id": "aEWN6ayBCYo",
+      "label": "Splash Networks · captive portal API",
+      "url": "https://www.youtube.com/watch?v=aEWN6ayBCYo&t=12s",
+      "language": "en",
+      "captions": "auto",
+      "moments": "0:12–0:37, 3:04–3:32 and 4:30–4:50",
+      "observation": "An operator sets up discovery, then a venue information link for people who already completed sign-in.",
+      "implication": "Do not confuse a venue website, the API endpoint and the user sign-in page."
+    }
+  ]
+}

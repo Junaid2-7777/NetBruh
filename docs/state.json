@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-30T23:48Z",
+  "updated_utc": "2026-12-30T23:51Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -23,19 +23,22 @@
     {
       "commit": "8816c4a",
       "work": "Questions and evidence standards"
+    },
+    {
+      "commit": "b6d0390",
+      "work": "Track research progress and pending work in Markdown and JSON"
     }
   ],
   "progress": [
-    "Nine YouTube caption tracks read through the browser extension. One noisy track. Record timestamps and limits.",
-    "Public accounts of dropouts, unwanted switching, authentication limits and portal prompts reviewed across Reddit, X, support forums and HN.",
-    "Direct competitors include wifi-fallback, Thunder WiFi Switcher, Wifix, WiFi Sentinel and Loqin. Review decision code where available.",
-    "Microsoft and IETF references collected. Verify permissions, settling after wake, per-interface checks, policy and credential boundaries."
+    "Public reports and video evidence documented in docs/research/field-notes.md and docs/research/videos.json.",
+    "Retrieved decision logic for wifi-fallback, Thunder and other Windows projects. Research and comparison in progress.",
+    "Windows API contracts and IETF portal specifications retrieved for detailed review."
   ],
   "open_work": [
-    "Publish field evidence and comparison with links.",
-    "Complete platform, portal and implementation-language research including a synthetic idle comparison.",
-    "After research, explore alternatives and specify the preferred behavior, implementation milestones, risks and validation.",
-    "Verify Markdown, JSON, public hygiene and Git synchronization."
+    "Identify the inspiration if possible and compare watchdog approaches.",
+    "Publish source-backed comparisons and complete technical research.",
+    "Measure offline language overhead, then write ideation, scope, detailed plan and acceptance cases.",
+    "Verify evidence, documents, machine-readable handoff and final Git state."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -44,5 +47,10 @@
   "read_first": [
     "docs/log.md",
     "docs/research/brief.md"
-  ]
+  ],
+  "inspiration": {
+    "description": "Instagram reel by a founder running a startup from a dorm, discussing an internet watchdog.",
+    "status": "unverified",
+    "evidence": null
+  }
 }
