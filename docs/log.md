@@ -146,3 +146,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Six in-memory owner-scoped DPAPI round trips returned exact bytes, including 50 synthetic Unicode fields and a 65,536-byte boundary. The study supplies no other user context, real credentials, persistence or boot proof.
 - Added explicit tests for a hidden preference versus a visible choice, scan expiry with no event, offline cost and coverage after a long power loss. A failed service trial must offer a controlled handback.
 - Refreshed 724 citation mentions into 564 URL keys across 82 hosts. 492 selected public documentation and project links returned 200. The already noted Apple news item remained unavailable.
+
+### 01:14 · Assemble the reading guide and independent checks
+
+- The top-level docs guide gives the owner decisions and first lab protocol. The offline checker parsed 37 JSON files, checked 455 local links, recomputed costs and timing, and accounted for 193 pending checks across 21 planned campaigns.
+- Reran the walkthrough directly from the embedded source. Both Chrome and Edge returned the same complete result. No login or personal account data was used.
+- One final study will compare native completion behavior on inert invented pages against the proposed interaction rules.

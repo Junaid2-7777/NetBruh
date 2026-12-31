@@ -1,0 +1,29 @@
+{
+  "result": "pass",
+  "markdown_it_py": "4.2.0",
+  "files": {
+    ".html": 1,
+    ".json": 37,
+    ".md": 41
+  },
+  "local_markdown_links": 455,
+  "research_urls": 564,
+  "mentions": 724,
+  "hosts": 82,
+  "product_and_platform_entries": 38,
+  "reviewed_video_caption_tracks": 9,
+  "future_ideas": 16,
+  "rejected_directions": 3,
+  "planned_tasks": 27,
+  "risks": 21,
+  "campaigns": 21,
+  "mapped_collections": 12,
+  "mapped_items": 193,
+  "device_campaigns_run": 0,
+  "native_and_managed_worker_replies": 245760,
+  "browser_samples": 10,
+  "synthetic_dpapi_roundtrips": 6,
+  "hosting_scenarios": 9,
+  "offline_policy_comparisons": 1206241,
+  "walkthrough_checks": 5346
+}

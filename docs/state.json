@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T01:10Z",
+  "stage": "Documentation and final validation",
+  "updated_utc": "2026-12-31T01:14Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -103,25 +103,31 @@
     {
       "commit": "f980dac",
       "work": "Add an offline walkthrough for priority, unattended checks and portal decisions"
+    },
+    {
+      "commit": "19e334c",
+      "work": "Preflight service ownership, qualify Windows visibility and measure local field storage"
     }
   ],
   "progress": [
     "Evidence, operating contracts, lab plans and release estimates recorded. Finite policy model checked."
   ],
   "open_work": [
-    "Publish entry guide and reproducible validation. Verify main is clean and matches the remote."
+    "Check native page behavior on static invented examples, refresh results and confirm main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
     "Treat comparative measurements as scoped experiments and all product targets as proposals."
   ],
   "read_first": [
+    "docs/README.md",
     "docs/state.json",
-    "docs/log.md",
     "docs/research/brief.md",
-    "docs/research/README.md",
-    "docs/research/reference.json",
-    "docs/research/vellore.md"
+    "docs/plan/releases.md",
+    "docs/plan/recovery.md",
+    "docs/plan/portal-builder.md",
+    "docs/plan/watchdog.md",
+    "docs/plan/vellore.md"
   ],
   "inspiration": {
     "status": "confirmed",
@@ -196,5 +202,6 @@
       "Edge"
     ],
     "fixture_only": true
-  }
+  },
+  "integrity_check": "docs/checks.md"
 }
