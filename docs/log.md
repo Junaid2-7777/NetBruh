@@ -92,3 +92,15 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - [Architecture](plan/architecture.md) defines one action owner, explicit transfer of responsibility, callback lifetimes, privilege boundaries and operations. The [risk register](plan/risks.json) maps 18 failures to lab campaigns.
 - The [Vellore flow](plan/vellore.md) defines distinct grants, the reboot case, one transaction per real expiry and withdrawal. A surviving session is a control, never proof of automatic reauthentication.
 - At `c0cb610`, the experience, timing corrections and beyond-beta portfolio reached main. The next step is a sequenced build plan with measurable resource goals and an offline policy rehearsal.
+
+### 00:38 · General portal builder added to the post-v0.1 scope
+
+- The owner requested a polished configurable form workflow for authorized portals. Select a network, map 1–N fields, detect the intended completion control, submit once and inspect navigation or dynamic results. Start visible, then add optional headless Chromium.
+- A one-way password hash cannot refill a third-party form. Study a local encrypted vault with explicit location, revocation and deletion. Same-user access and the active portal must be explained honestly.
+- Keep the first release purely about Wi-Fi recovery. Revisit the earlier assumption that all sign-in requires a custom connector. The Vellore boot case remains distinct.
+
+### 00:42 · Set the release boundaries and order the work
+
+- Added a task and dependency map, conditional estimates, release tests and machine budgets. The service feasibility study can run independently of the first installer.
+- Recorded the owner’s general field-by-field sign-in requirement in the brief. It extends the later sign-in plans. v0.1 remains limited to recovery inside the order.
+- An independent pass identified stale scans, backup expiry, ambiguous drops, profile aliases and restart continuity as gaps to close in the v0.1 examples.

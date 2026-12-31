@@ -1,0 +1,456 @@
+{
+  "as_of_utc": "2026-12-31",
+  "scope": "Proposed build program. No implementation or release. Only v0.1 and the full v0.x outcomes were fixed by the owner. Numbers between them are working milestones.",
+  "guides": [
+    "releases.md",
+    "policy.json",
+    "device-lab.json",
+    "risks.json"
+  ],
+  "milestones": [
+    {
+      "id": "pre",
+      "title": "Feasibility",
+      "scope": "No distribution",
+      "depends": [],
+      "tasks": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "campaigns": [
+        "L01",
+        "L02",
+        "L03",
+        "L05",
+        "L09"
+      ],
+      "exit": "Prove consent, exact saved-profile join, attributed negative evidence and measured runtime choice on a disposable PC.",
+      "status": "planned"
+    },
+    {
+      "id": "0.1",
+      "title": "Priority recovery",
+      "scope": "Signed-in, awake user. No portal, heartbeat or hardware action.",
+      "depends": [
+        "pre"
+      ],
+      "tasks": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6"
+      ],
+      "campaigns": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09"
+      ],
+      "exit": "Force a real link loss and a silent upstream failure. Verify a permitted fallback and preserve manual choices. Compare Windows alone.",
+      "status": "planned"
+    },
+    {
+      "id": "0.2",
+      "title": "Before sign-in",
+      "scope": "Separate machine installation, all-user queue and startup consent",
+      "depends": [
+        "0.1"
+      ],
+      "tasks": [
+        "B1",
+        "B2"
+      ],
+      "campaigns": [
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L10",
+        "L11"
+      ],
+      "exit": "Prove the actual service account can observe, join and verify before a first session. No credentials from the desktop.",
+      "status": "planned"
+    },
+    {
+      "id": "0.3",
+      "title": "Outside observation",
+      "scope": "Per-device receiver and commissioning",
+      "depends": [
+        "0.2"
+      ],
+      "tasks": [
+        "C1",
+        "C2"
+      ],
+      "campaigns": [
+        "L09",
+        "L14",
+        "L18"
+      ],
+      "exit": "Verify actual receipt, deliberate silence, alert and recovery outside the protected network.",
+      "status": "planned"
+    },
+    {
+      "id": "0.4",
+      "title": "Local watchdog",
+      "scope": "Authorized, qualified radio and device recovery",
+      "depends": [
+        "0.2",
+        "0.3"
+      ],
+      "tasks": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "campaigns": [
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L19"
+      ],
+      "exit": "Prove a real qualifying fault, supervised third-miss cycle and sixth-miss exact-device restart with no unsafe retries.",
+      "status": "planned"
+    },
+    {
+      "id": "0.5",
+      "title": "Approved sign-in",
+      "scope": "Verified user handoff and Vellore interactive enrollment",
+      "depends": [
+        "0.1"
+      ],
+      "tasks": [
+        "E1",
+        "E2"
+      ],
+      "campaigns": [
+        "L08",
+        "L15",
+        "L16"
+      ],
+      "exit": "Navigate to the expected verified site and complete a supported owner-approved sign-in. No general replay.",
+      "status": "planned"
+    },
+    {
+      "id": "0.6",
+      "title": "Vellore after reboot",
+      "scope": "Separate machine connector and revocation",
+      "depends": [
+        "0.2",
+        "0.5"
+      ],
+      "tasks": [
+        "F1",
+        "F2"
+      ],
+      "campaigns": [
+        "L10",
+        "L15",
+        "L16",
+        "L17",
+        "L18"
+      ],
+      "exit": "Genuine Vellore authorization and progress before any sign-in. Surviving sessions alone fail to demonstrate this.",
+      "status": "planned"
+    },
+    {
+      "id": "0.x-exit",
+      "title": "Empty-room qualification",
+      "scope": "Integrated candidate, supported configuration matrix",
+      "depends": [
+        "0.3",
+        "0.4",
+        "0.6"
+      ],
+      "tasks": [
+        "G1",
+        "G2"
+      ],
+      "campaigns": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19"
+      ],
+      "exit": "All baseline capabilities qualified on supported configurations, including offsite verification, upgrade and removal.",
+      "status": "planned"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P1",
+      "workstream": "Platform",
+      "work": "Baseline two test networks and one Windows adapter. Check location grants, exact profile binding, delayed AP and owner intent.",
+      "evidence": "Lab manifest, Windows-only times and denied-path trace.",
+      "engineering_days_if_estimated": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "P2",
+      "workstream": "Core",
+      "work": "Replay queued choices, schedule and late results in pure Rust. Build C++ control with same read-only callback and tray exercise.",
+      "evidence": "Equivalent outputs, teardown and resource traces, recorded language decision.",
+      "engineering_days_if_estimated": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "P3",
+      "workstream": "Network",
+      "work": "Calibrate two authorized test controls under real policy. Establish path-specific negative evidence and dual-family timing.",
+      "evidence": "Demonstrate working Ethernet cannot mask failed Wi-Fi. Include proxy and endpoint-down controls.",
+      "engineering_days_if_estimated": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "P4",
+      "workstream": "Platform",
+      "work": "Early service-only feasibility spike on a test host, independent of v0.1 packaging.",
+      "evidence": "Identify pre-login consent and authority gaps before designing the machine installer.",
+      "engineering_days_if_estimated": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "A1",
+      "workstream": "Core",
+      "work": "Inventory, witnessed binding, counts, private queue and serialized settings revisions.",
+      "evidence": "Fixture and Windows counts match, including open overlap and repeated profile rows.",
+      "engineering_days_if_estimated": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "A2",
+      "workstream": "Core",
+      "work": "Event reducer, timers, passive reconciliation, notification loss, restart and intent latches.",
+      "evidence": "Zero duplicate dispatches, stale effects or manual overrides in replay and lab.",
+      "engineering_days_if_estimated": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "A3",
+      "workstream": "Network",
+      "work": "Single-adapter profile join, address readiness, cost, failover and stable recovery.",
+      "evidence": "Authorized drop, ordered attempts and healthy fallback. Include mobile hotspot vetoes.",
+      "engineering_days_if_estimated": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "A4",
+      "workstream": "Network",
+      "work": "Two-origin checks, real scope, endpoint operations, calibration and budget enforcement.",
+      "evidence": "Silent failure qualifies, partial failures and unapproved costs hold. Publish metadata disclosure.",
+      "engineering_days_if_estimated": [
+        4,
+        8
+      ]
+    },
+    {
+      "id": "A5",
+      "workstream": "Desktop",
+      "work": "Onboarding, tray, status, keyboard ordering, preview, Pause and redacted incident view.",
+      "evidence": "Owner predicts the next network and can stop it. Narrator and shell restart pass.",
+      "engineering_days_if_estimated": [
+        4,
+        7
+      ]
+    },
+    {
+      "id": "A6",
+      "workstream": "Release",
+      "work": "Per-user signed EXE, uninstall, update and field qualification against Windows.",
+      "evidence": "Lab results, supported builds, diagnostics and rollback evidence. No later components present.",
+      "engineering_days_if_estimated": [
+        4,
+        9
+      ]
+    },
+    {
+      "id": "B1",
+      "workstream": "Platform",
+      "work": "Install low-rights service and transfer adapter ownership with revisioned local messages.",
+      "evidence": "One writer if service down, upgrade interrupted or owner switches.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "B2",
+      "workstream": "Platform",
+      "work": "Machine profile enrollment, boot and independent access check.",
+      "evidence": "Cold boot, lock, late AP and failed grants covered.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "C1",
+      "workstream": "Network",
+      "work": "Per-device check-in, worker health and delivery controls.",
+      "evidence": "Actual outside alert and recovery with no check-in credential in logs.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "C2",
+      "workstream": "Desktop",
+      "work": "Departure checklist with evidence ages and explicit gaps.",
+      "evidence": "A reachable receiver and stopped workload appear separately.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "D1",
+      "workstream": "Platform",
+      "work": "Qualify one physical instance, restricted helper and action journal.",
+      "evidence": "Prove consent, quotas, crash handling and no unrelated target.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "D2",
+      "workstream": "Platform",
+      "work": "Supervise one reversible radio cycle and observe restoration.",
+      "evidence": "No blind recovery on ambiguity. Third-miss restoration tested independently.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "D3",
+      "workstream": "Platform",
+      "work": "Compare exact device restart operations on a real fault and verify recovery.",
+      "evidence": "Sixth action fires once without reboot. Record actual lifecycle and end-to-end result.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "E1",
+      "workstream": "Integration",
+      "work": "Separate operator contract, status, owner-approved handoff and stop conditions.",
+      "evidence": "Unknown origins, open impersonation and changed challenges hold.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "E2",
+      "workstream": "Integration",
+      "work": "Authorized Vellore connector in the owner session on a test tenant.",
+      "evidence": "Positive, revoked and refused cases, no accidental repetition.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "F1",
+      "workstream": "Integration",
+      "work": "Service-owned provisioning, credential isolation and revocation.",
+      "evidence": "Survives authorized boot and denies unrelated principals. Failures remain stopped.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "F2",
+      "workstream": "Integration",
+      "work": "Prove actual Vellore reauthentication before a person signs in.",
+      "evidence": "Independent path and progress evidence predates first interactive login.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "G1",
+      "workstream": "Release",
+      "work": "Run the integrated remote and local campaigns on the support matrix.",
+      "evidence": "Per-device outcomes and unqualified gaps. Include actual power-return dependency.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "G2",
+      "workstream": "Release",
+      "work": "Repeat installation, update, withdrawal, uninstall and resource qualification.",
+      "evidence": "No orphan authority, receiver left unexplained, user-visible regression or quota escape.",
+      "engineering_days_if_estimated": null
+    }
+  ],
+  "estimate": {
+    "assumptions": "One experienced Windows developer. Engineering effort only. No waiting for external dependencies, procurement or volunteer time. No field data behind estimates.",
+    "core_gate": [
+      "P1",
+      "P2",
+      "P3",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ],
+    "parallel_discovery": "P4 targets later machine mode. A negative result there does not block a basic release.",
+    "core_engineer_days": [
+      29,
+      58
+    ],
+    "all_early_engineer_days": [
+      31,
+      62
+    ]
+  },
+  "budgets": {
+    "status": "Trial targets, never measured product claims. Sum the full process group. Screen closed, awake, healthy.",
+    "basic": {
+      "private_commit_p95_mib": 12,
+      "working_set_sum_p95_mib": 30,
+      "cpu_seconds_per_awake_hour": 3.6,
+      "wire_mib_per_awake_hour": 0.75,
+      "healthy_regular_scan_count": 0,
+      "scheduled_primary_rounds_per_awake_hour": 30
+    },
+    "machine": {
+      "private_commit_p95_mib": 20,
+      "working_set_sum_p95_mib": 50,
+      "cpu_seconds_per_awake_hour": 7.2,
+      "wire_mib_per_awake_hour": 1.5,
+      "healthy_regular_scan_count": 0,
+      "scheduled_primary_rounds_per_awake_hour": 30,
+      "optional_heartbeats_per_awake_hour": 30
+    },
+    "shared": {
+      "steady_growth_mib_per_24h_max": 1,
+      "steady_handle_increase_after_100_cycles_max": 5,
+      "deep_idle_calendar_h": 24,
+      "minimum_stable_run_h": 8,
+      "battery_delta_percentage_points_of_full_charge_per_8h": 1,
+      "paired_battery_blocks_min": 3
+    }
+  },
+  "release_blockers": [
+    "Unauthorized action, secret release or managed-policy bypass",
+    "Inability to reproduce an advertised recovery path",
+    "Unresolved harmful action, reboot request or device ambiguity",
+    "Observer, privacy, cancellation or uninstall failure",
+    "Unqualified build, unsupported feature passed off as available, or missing negative controls"
+  ]
+}

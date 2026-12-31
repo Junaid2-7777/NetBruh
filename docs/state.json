@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "planning",
-  "updated_utc": "2026-12-31T00:34Z",
+  "stage": "planning and targeted follow-up research",
+  "updated_utc": "2026-12-31T00:42Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -71,16 +71,20 @@
     {
       "commit": "c0cb610",
       "work": "Reconcile watchdog scheduling and explore the experience beyond beta"
+    },
+    {
+      "commit": "23d79fc",
+      "work": "Bound machine authority and design the Vellore pre-sign-in transaction"
     }
   ],
   "progress": [
-    "Research, decisions, operating modes, UX, studies and future portfolio pushed.",
-    "Windows architecture, risk register and operator enrollment boundaries defined. No installed software or real account tests."
+    "Research, design, machine architecture, commissioning and Vellore plan recorded.",
+    "Initial work estimates and release gates specified. The owner's generic form requirement is in follow-up research."
   ],
   "open_work": [
-    "Sequence work and define budgets and release proofs.",
-    "Run offline policy and priority tests and build a fictional interactive rehearsal in docs.",
-    "Audit, index and verify final Git state."
+    "Reconcile v0.1 review and replay boundary cases.",
+    "Complete staged portal workflow and browser measurements.",
+    "Add a local rehearsal, navigation and independent validation."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -119,5 +123,11 @@
     "hosts": 68,
     "external_url_count_excludes_fragments": true,
     "live_product_or_site_tests": false
+  },
+  "portal_builder": {
+    "required_after_v0_1": true,
+    "scope": "General user-configured profile. Map ordered fields 1..N, infer and confirm completion control, submit once, inspect refresh and result. Step from visible to optional headless Chromium.",
+    "vault": "Show the exact local storage location and deletion controls. Use OS-protected reversible encryption for values that must be supplied. Do not promise immunity to local compromise.",
+    "applies_to": "Networks the owner is authorized to use. Do not collect real passwords during research."
   }
 }

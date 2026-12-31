@@ -8,6 +8,7 @@ A laptop is downloading something while its owner is away. When they come back, 
 
 - **v0.1** handles prioritized Wi-Fi reconnection, including loss of useful internet with Wi-Fi still connected. No portal login or credentials in this release.
 - **The v0.x line** must deliver the [confirmed dorm watchdog](watchdog.md) and authorized VIT Vellore hostel sign-in using the enrolled owner’s authorization, even after reboot before Windows sign-in. The project owner confirmed special VIT permission and identified older public documents as outdated.
+- After v0.1, support general per-network sign-in recipes. Owners map one to N fields, confirm a detected submit control, test the result visibly, then optionally automate in an on-demand headless Chromium session. Explain local encrypted storage, its exact path, deletion and limits. The goal is broader than one curated campus integration.
 - Plan beyond the beta as well. Keep ambitious ideas separate from what the first build must demonstrate.
 
 ## Questions to settle before choosing the design
