@@ -541,6 +541,7 @@ struct App<D: Driver> {
     h: HWND,
     canvas: Rc<Canvas>,
     restore: Option<RECT>,
+    first_open: bool,
     intro: Option<Instant>,
     tips: Tips,
     scene: Rc<Scene>,
@@ -855,7 +856,15 @@ impl<D: Driver> App<D> {
             RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW,
         );
     }
-    unsafe fn show(&mut self) {
+    unsafe fn show(&mut self, launch: bool) {
+        // A silent tray startup defers the intro until the first normal open.
+        // Notification and menu shortcuts go straight to the requested task.
+        if !launch {
+            self.stop_intro();
+        } else if self.first_open {
+            self.start_intro(false);
+        }
+        self.first_open = false;
         ShowWindow(self.h, SW_RESTORE);
         SetForegroundWindow(self.h);
         self.render();
@@ -936,7 +945,7 @@ impl<D: Driver> App<D> {
                 return;
             }
             Show => {
-                self.show();
+                self.show(true);
                 return;
             }
             Replay => self.start_intro(true),
@@ -1088,7 +1097,7 @@ impl<D: Driver> App<D> {
 
     unsafe fn shell(&mut self, kind: usize, param: isize) {
         if kind == 1 {
-            self.show();
+            self.show(true);
             return;
         }
         let Some(tray) = &mut self.tray else {
@@ -1106,7 +1115,7 @@ impl<D: Driver> App<D> {
         };
         if let Some(action) = click {
             if !matches!(action, Click::Quit | Click::Apply(..) | Click::Show) {
-                self.show();
+                self.show(false);
                 // Preserve a pending decision, including its unsaved text fields.
                 if self.state.dialog.is_some() {
                     return;
@@ -1403,6 +1412,7 @@ pub fn run<D: Driver>(mut driver: D) {
             h: window,
             canvas: c,
             restore: None,
+            first_open: true,
             intro: None,
             tips: Tips::default(),
             scene: Rc::new(Scene::default()),
@@ -1417,10 +1427,7 @@ pub fn run<D: Driver>(mut driver: D) {
             fields: None,
         };
         if !hide {
-            if !startup {
-                app.start_intro(false);
-            }
-            app.show();
+            app.show(!startup);
         }
 
         let mut msg = MSG::default();
