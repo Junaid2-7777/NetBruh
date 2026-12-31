@@ -10,12 +10,19 @@ use Click::*;
 use Font::*;
 use Page::*;
 use Style::*;
+pub(super) const ORDER_PAGE: usize = 5;
 
 #[derive(Default, Clone)]
 pub struct BlockArt {
     pub art: Vec<Art>,
 }
 impl BlockArt {
+    // Keep related values and units in one screen-reader stop without a
+    // separate child window for each number, word or typographic treatment.
+    fn readout(&mut self, start: usize, bounds: Bounds, label: String) {
+        let count = self.art.len() - start;
+        self.art.insert(start, Art::Readout(bounds, label, count));
+    }
     fn text(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
         self.art.push(Art::Text(
             b,
@@ -93,7 +100,10 @@ pub enum Click {
     Discard(Page),
     Fullscreen,
     Sidebar,
-    Replay,
+    Credit,
+    FindProfiles,
+    ClearSearch,
+    ProfileList,
     Show,
     Return,
     Hide,
@@ -142,11 +152,20 @@ pub enum Style {
     Close,
     Nav(bool),
     Brand,
+    Byline,
     Tile,
     Accent,
     Muted,
     Row,
     Field,
+    Search,
+    Profiles,
+}
+
+impl Style {
+    pub fn is_edit(self) -> bool {
+        matches!(self, Self::Field | Self::Search)
+    }
 }
 
 pub struct Item {
@@ -172,6 +191,9 @@ pub struct State {
     pub offset: usize,
     pub dialog: Option<Dialog>,
     pub draft: Vec<Id>,
+    // While a tile is in the air its proposed position is only a projection.
+    // Escape or lost capture can discard this without changing the draft.
+    pub dragging: Option<Vec<Id>>,
     pub revision: u64,
     pub frozen: Option<View>,
     pub failed: Vec<Choice>,
@@ -180,6 +202,7 @@ pub struct State {
     trail: Vec<Page>,
     pub onboarded: bool,
     pub collapsed: bool,
+    pub saved: super::profiles::Search,
 }
 
 impl State {
@@ -191,6 +214,7 @@ impl State {
             offset: 0,
             dialog: None,
             draft: Vec::new(),
+            dragging: None,
             revision: 0,
             frozen: None,
             failed: Vec::new(),
@@ -199,6 +223,7 @@ impl State {
             trail: Vec::new(),
             onboarded: demo,
             collapsed: false,
+            saved: Default::default(),
         }
     }
     pub fn edit(&self, c: Change, go: Option<Page>) -> Click {
@@ -218,6 +243,13 @@ impl State {
         if let Some(n) = v.note.take() {
             self.note = Some(n.into());
         }
+        if self.page == Add
+            && (v.book.policy.revision != self.view.book.policy.revision
+                || v.facts.current != self.view.facts.current
+                || v.facts.profiles != self.view.facts.profiles)
+        {
+            self.saved.refresh(&v, false);
+        }
         self.view = v;
     }
     pub fn order_dirty(&self) -> bool {
@@ -232,6 +264,13 @@ impl State {
     }
     pub fn go(&mut self, page: Page) {
         let old = self.page;
+        if page != old {
+            if page == Add {
+                self.saved.refresh(&self.view, true);
+            } else if old == Add {
+                self.saved = Default::default();
+            }
+        }
         let resume = self.back() == Order;
         // A single entry per visited page avoids cycles when switching sections.
         if page == Dash || old == Welcome {
@@ -278,7 +317,13 @@ impl State {
         }
         let id = self.draft.remove(i);
         self.draft.insert(j, id);
-        self.offset = (j / 5) * 5;
+        if !(self.offset..self.offset + ORDER_PAGE).contains(&j) {
+            self.offset = (j / ORDER_PAGE) * ORDER_PAGE;
+        }
+        if !self.order_dirty() {
+            self.note = None;
+            return;
+        }
         if let Some(r) = self.view.book.policy.row(id) {
             self.note = Some(format!(
                 "{} · position {} of {}  /  Unsaved order",
@@ -316,7 +361,7 @@ impl State {
                 }
                 About => {
                     form = false;
-                    scene.about(width, canvas.contrast);
+                    scene.about(width);
                 }
                 Welcome => scene.welcome(self),
                 Adapters => scene.adapters(self),
@@ -327,7 +372,10 @@ impl State {
                 Settings | Rules => scene.settings(self, canvas.full),
                 Checks => scene.checks(self),
                 Arm => scene.arm(self),
-                Add => scene.add(self),
+                Add => {
+                    form = false;
+                    scene.add(self, width);
+                }
             }
         }
         if form {
@@ -506,7 +554,7 @@ impl Scene {
                     "Previous",
                     Mark::Up,
                     Outline,
-                    Jump(first - per),
+                    Jump(first.saturating_sub(per)),
                 );
             }
             self.base.mid(
@@ -572,6 +620,7 @@ impl Scene {
     }
     fn hero(&mut self, bounds: Bounds, kicker: &str, title: &str, subtitle: &str, mark: Mark) {
         let [x, y, w, h] = bounds;
+        let start = self.base.art.len();
         self.base.art.push(Art::Hero(bounds));
         self.base.icon(x + 27, y + 29, 21, mark, INK);
         self.base
@@ -590,6 +639,8 @@ impl Scene {
         );
         self.base
             .text([x + 28, y + h - 58, w - 333, 36], Bold, 16, INK, subtitle);
+        self.base
+            .readout(start, bounds, format!("{title}. {kicker}. {subtitle}"));
     }
     fn dashboard(&mut self, s: &State, width: i32) {
         let v = &s.view;
@@ -671,6 +722,7 @@ impl Scene {
         self.base.fill([24, 282, width - 48, 60], PANEL);
         if let Some(counts) = f.counts(v.time.awake) {
             let space = width - 48 - 226;
+            let start = self.base.art.len();
             for (i, name) in ["Nearby", "Saved here", "Open", "Can try"]
                 .iter()
                 .enumerate()
@@ -691,6 +743,14 @@ impl Scene {
                 self.base
                     .text([x + 20 + offset, 282, 88, 60], Normal, 14, DIM, *name);
             }
+            self.base.readout(
+                start,
+                [24, 282, space, 60],
+                format!(
+                    "{} nearby, {} saved here, {} open, {} can try.",
+                    counts[0], counts[1], counts[2], counts[3]
+                ),
+            );
         } else {
             self.base.text(
                 [44, 282, width - 302, 60],
@@ -940,13 +1000,10 @@ impl Scene {
             if armed { Mark::Bolt } else { Mark::Pause },
             if armed { YELLOW } else { DIM },
         );
-        self.base.text(
-            [x + 51, 382, width - 110, 36],
-            Bold,
-            20,
-            TEXT,
-            if armed { "Recovery on" } else { "Recovery off" },
-        );
+        let start = self.base.art.len();
+        let heading = if armed { "Recovery on" } else { "Recovery off" };
+        self.base
+            .text([x + 51, 382, width - 110, 36], Bold, 20, TEXT, heading);
         let outside = v.facts.link == Link::Joined && p.current(&v.facts).is_none();
         let right = if v.status == Status::Unresolved {
             "Request unresolved".into()
@@ -975,8 +1032,6 @@ impl Scene {
         } else {
             ready
         };
-        self.base
-            .para([x + 22, 426, width - 44, 44], 15, DIM, right);
         let next = if v.status == Status::Unresolved {
             "Check Windows Wi-Fi".into()
         } else if v.status == Status::Outside || (outside && !armed) {
@@ -1016,8 +1071,12 @@ impl Scene {
         } else {
             "Nothing to try yet".into()
         };
+        let summary = format!("{heading}. {right}. {next}");
+        self.base
+            .para([x + 22, 426, width - 44, 44], 15, DIM, right);
         self.base
             .text([x + 22, 469, width - 44, 28], Bold, 15, TEXT, next);
+        self.base.readout(start, [x, 366, width, 142], summary);
         let primary = [x + 21, 516, width - 42, 44];
         let other = [x + 21, 570, width - 42, 44];
         if armed {
@@ -1291,23 +1350,36 @@ impl Scene {
             Apply(Action::Discover, None),
         );
     }
-    fn add(&mut self, s: &State) {
+    fn add(&mut self, s: &State, width: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let f = &v.facts;
-        self.heading(
+        let right = width - 24;
+        let inner = width - 48;
+        self.icon([24, 89, 35, 35], "Back", Mark::Back, Outline, Return);
+        self.base.text(
+            [72, 80, inner - 60, 48],
+            Heavy,
+            28,
+            TEXT,
             "Add current Wi-Fi",
+        );
+        self.base.text(
+            [24, 128, inner, 30],
+            Normal,
+            15,
+            DIM,
             if v.demo {
-                "Approve the current sample, or use Sample Wi-Fi to pick a different connection."
+                "Approve the sample connection, or choose a new one in Sample Wi-Fi."
             } else {
-                "Join a saved network in Windows first. NetBruh never needs your Wi-Fi password."
+                "Connect in Windows first. NetBruh can only approve the network you’re using."
             },
         );
-        self.base.fill([24, 161, 708, 132], PANEL);
+        self.base.fill([24, 175, inner, 108], PANEL);
+        self.base.icon(45, 197, 22, Mark::Wifi, YELLOW);
         self.base
-            .text([45, 172, 398, 40], Heavy, 23, TEXT, label(f));
+            .text([80, 188, inner - 320, 39], Heavy, 22, TEXT, label(f));
         let mut caption = "Use Windows to join a saved personal network.".to_owned();
-        let mut add = None;
         if let Some(k) = f.can_witness() {
             caption = format!(
                 "{}   /   {}   /   Profile {}",
@@ -1317,81 +1389,79 @@ impl Scene {
             );
             if p.rows.iter().any(|r| &r.key == k && !r.retired) {
                 self.base.right(
-                    [478, 188, 228, 40],
+                    [right - 250, 188, 229, 39],
                     Code,
                     14,
                     YELLOW,
                     "ALREADY IN YOUR ORDER",
                 );
             } else {
-                add=Some(confirm(format!("Approve {}?",k.choice.label()),
+                let click=confirm(format!("Approve {}?",k.choice.label()),
                     format!("Save this {} profile for this adapter. Review data and open network permissions separately.\n\nA replacement with identical details can look the same while NetBruh is closed. You can forget approval at any time.",k.choice.security()),
-                    "Save approval",false,s.edit(Change::Add(k.clone()),Some(Dash))));
+                    "Save approval",false,s.edit(Change::Add(k.clone()),Some(Dash)));
+                self.labeled(
+                    [right - 229, 185, 209, 44],
+                    Mark::Plus,
+                    "Review approval",
+                    Primary,
+                    click,
+                );
             }
         }
-        self.base.text([46, 224, 635, 47], Normal, 16, DIM, caption);
-        if let Some(click) = add {
-            self.labeled(
-                [501, 179, 209, 43],
-                Mark::Plus,
-                "Review approval",
-                Primary,
-                click,
-            );
-        }
         self.base
-            .text([24, 308, 550, 37], Bold, 18, TEXT, "Other saved profiles");
-        let others: Vec<_> = f
-            .profiles
-            .iter()
-            .filter(|r| {
-                !p.rows.iter().any(|k| k.key.profile == r.name)
-                    && !f.current.as_ref().is_some_and(|k| k.profile == r.name)
-            })
-            .collect();
-        let start = self.pager(s.offset, others.len(), 3, 584, 310);
-        for (i, profile) in others.iter().enumerate().skip(start).take(3) {
-            let y = 356 + (i - start) as i32 * 43;
-            self.base.text(
-                [26, y, 418, 42],
-                Normal,
-                15,
-                TEXT,
-                clean(&String::from_utf16_lossy(&profile.name)),
-            );
-            self.base.right(
-                [443, y, 284, 42],
-                Normal,
-                15,
-                DIM,
-                if profile.scope & 1 != 0 {
-                    "Managed profile"
-                } else if v.demo {
-                    "Choose in Sample Wi-Fi"
-                } else {
-                    "Join once in Windows"
-                },
-            );
-            self.base.fill([25, y + 42, 706, 1], LINE);
-        }
-        if others.is_empty() {
-            self.base.text(
-                [26, 355, 639, 52],
-                Normal,
-                16,
-                DIM,
-                "No other unapproved profiles to show.",
+            .text([45, 232, inner - 40, 31], Normal, 15, DIM, caption);
+        let rows = &s.saved.rows;
+        let start = self.base.art.len();
+        self.base
+            .text([24, 304, 199, 42], Bold, 18, TEXT, "Other saved profiles");
+        self.base.text(
+            [219, 304, 78, 42],
+            Code,
+            14,
+            YELLOW,
+            format!("{:02}", rows.len()),
+        );
+        self.base.readout(
+            start,
+            [24, 304, 273, 42],
+            format!("Other saved profiles, {}", rows.len()),
+        );
+        let x = right - 336;
+        self.base.fill([x, 304, 336, 42], PANEL2);
+        self.icon(
+            [x, 304, 38, 42],
+            "Search saved profiles  (Ctrl+F)",
+            Mark::Search,
+            Muted,
+            FindProfiles,
+        );
+        self.item([x + 40, 314, 254, 23], &s.saved.text, Search, FindProfiles);
+        if !s.saved.text.is_empty() {
+            self.icon(
+                [right - 39, 304, 39, 42],
+                "Clear search",
+                Mark::Close,
+                Muted,
+                ClearSearch,
             );
         }
-        self.button([24, 510, 187, 42], wifi_label(v), Outline, WifiSettings);
-        self.refresh_button(v, [531, 510, 201, 44]);
+        let list = self.item(
+            [24, 361, inner, super::profiles::HEIGHT],
+            rows.accessible(),
+            Profiles,
+            ProfileList,
+        );
+        list.art.push(Art::Profiles(inner, rows.clone()));
+        self.button([24, 592, 209, 44], wifi_label(v), Outline, WifiSettings);
+        self.refresh_button(v, [right - 201, 592, 201, 44]);
     }
     fn order(&mut self, s: &State) {
         let policy = &s.view.book.policy;
         let q = s.view.queue();
         // A draft only changes the order. Borrow the owner's rows for both
         // the labels and the first eligible backup instead of cloning keys.
-        let mut rows = s.draft.iter().filter_map(|id| policy.row(*id));
+        let order = s.dragging.as_ref().unwrap_or(&s.draft);
+        let mut rows = order.iter().filter_map(|id| policy.row(*id));
         let total = rows.clone().count();
         self.heading(
             "Recovery order",
@@ -1422,6 +1492,13 @@ impl Scene {
                     Primary,
                     Go(Add),
                 );
+                self.labeled(
+                    [292, 326, 219, 44],
+                    Mark::Search,
+                    "Other saved profiles",
+                    Outline,
+                    FindProfiles,
+                );
             }
             return;
         }
@@ -1432,8 +1509,8 @@ impl Scene {
             Outline,
             Navigate(Add),
         );
-        let start = self.pager(s.offset, total, 5, 584, 457);
-        for (i, r) in rows.clone().enumerate().skip(start).take(5) {
+        let start = self.pager(s.offset, total, ORDER_PAGE, 584, 457);
+        for (i, r) in rows.clone().enumerate().skip(start).take(ORDER_PAGE) {
             let y = 160 + 59 * (i - start) as i32;
             let reason = row_state(&q, r);
             let label = format!("{}, position {} of {}, {}", r.name(), i + 1, total, reason);
@@ -1474,6 +1551,13 @@ impl Scene {
                 }),
         );
         self.button([24, 510, 121, 44], "Cancel", Outline, Go(Dash));
+        self.labeled(
+            [160, 510, 216, 44],
+            Mark::Search,
+            "Other saved profiles",
+            Flat,
+            FindProfiles,
+        );
         self.button([529, 510, 203, 44], "Save order", Primary, Save);
     }
     fn toggle(&mut self, y: i32, title: &str, note: &str, on: bool, click: Click) {
@@ -1792,7 +1876,7 @@ impl Scene {
             self.toggle(
                 223,
                 "Fullscreen",
-                "Use the whole monitor. Press F11 or Alt + Enter to switch.",
+                "Fill the desktop and keep the taskbar visible. Press F11 or Alt + Enter to switch.",
                 full,
                 Fullscreen,
             );
@@ -1806,7 +1890,7 @@ impl Scene {
             self.jump(
                 359,
                 "About NetBruh",
-                "Keyboard shortcuts and launch animation",
+                "Version and keyboard shortcuts",
                 Go(About),
             );
             if v.demo {

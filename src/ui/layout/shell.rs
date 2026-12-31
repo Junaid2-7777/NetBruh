@@ -31,6 +31,7 @@ impl Scene {
         .enumerate()
         {
             let y = 126 + i as i32 * 68;
+            let start = self.base.art.len();
             self.base
                 .fill([pad, y, 32, 32], if i == 0 { YELLOW } else { PANEL2 });
             self.base.mid(
@@ -52,6 +53,11 @@ impl Scene {
                     *title,
                 );
             }
+            self.base.readout(
+                start,
+                [pad, y, rail - 2 * pad, 32],
+                format!("Step {}. {title}", i + 1),
+            );
         }
         if !collapsed {
             self.base.fill([pad, 414, rail - 2 * pad, 1], LINE);
@@ -106,21 +112,37 @@ impl Scene {
         self.base.fill([rail - 1, 0, 1, h], LINE);
         self.base.fill([rail, 60, w - rail, 1], LINE);
         self.base.fill([rail, footer, w - rail, 1], LINE);
-        if modal {
-            self.base.art.push(Art::Wordmark(brand_x + 8, 12, rail));
+        let logo_top = 12 - 10 * (rail - RAIL) / (SIDEBAR - RAIL);
+        let (brand, dx, dy) = if modal {
+            (&mut self.base, 8, 2)
         } else {
-            self.item(
-                [8, 6, rail - 16, 52],
-                if s.collapsed {
-                    "Expand sidebar  (Ctrl+B)"
-                } else {
-                    "Collapse sidebar  (Ctrl+B)"
-                },
-                Brand,
-                Sidebar,
+            (
+                self.item(
+                    [8, 2, rail - 16, 62],
+                    if s.collapsed {
+                        "Expand sidebar  (Ctrl+B)"
+                    } else {
+                        "Collapse sidebar  (Ctrl+B)"
+                    },
+                    Brand,
+                    Sidebar,
+                ),
+                0,
+                0,
             )
+        };
+        brand
             .art
-            .push(Art::Wordmark(brand_x, 6, rail));
+            .push(Art::Wordmark(brand_x + dx, logo_top + dy, rail));
+        if rail > 170 {
+            let opacity = ((rail - 170) * 255 / (SIDEBAR - 170)) as u8;
+            brand.text(
+                [brand_x + 2 + dx, 39 + dy, 108, 19],
+                Mono,
+                13,
+                mix(NAV, DIM, opacity),
+                concat!("v", env!("CARGO_PKG_VERSION")),
+            );
         }
         if s.page == Welcome {
             self.setup_guide(rail, rail < SIDEBAR - 8);
@@ -140,20 +162,37 @@ impl Scene {
                     self.nav(s, rail, y + 31 + 48 * i as i32, item);
                 }
             }
-            self.nav(s, rail, footer - 60, (About, Mark::Info, "About NetBruh"));
+            self.nav(s, rail, h - 151, (About, Mark::Info, "About NetBruh"));
         }
-        self.base.fill([1, footer, rail - 1, 1], LINE);
-        self.base.text(
-            [brand_x * 3 / 2 + 2, footer, rail - 16, 43],
-            Mono,
-            13,
-            DIM,
-            concat!("v", env!("CARGO_PKG_VERSION")),
-        );
-        if rail > 152 {
-            self.base
-                .art
-                .push(Art::Hashes([rail - 72, footer + 18, 47, 8], LINE));
+        self.base.fill([1, h - 94, rail - 1, 1], LINE);
+        self.base.art.push(Art::Meters([1, h - 86, rail - 2, 46]));
+        let wide_rail = rail >= 156;
+        let (link_x, link_w) = if wide_rail {
+            ((rail - 117) / 2, 120)
+        } else {
+            ((rail - 46) / 2, 46)
+        };
+        let (credit, left, top) = if modal {
+            (&mut self.base, link_x, h - 39)
+        } else {
+            (
+                self.item(
+                    [link_x, h - 39, link_w, 32],
+                    "Made By Junaid · junaidahamed.cv",
+                    Byline,
+                    Credit,
+                ),
+                0,
+                0,
+            )
+        };
+        if wide_rail {
+            credit.text([left, top, 52, 32], Normal, 13, DIM, "Made By");
+            credit.text([left + 55, top, 45, 32], Bold, 13, YELLOW, "Junaid");
+            credit.icon(left + 99, top + 9, 14, Mark::External, YELLOW);
+        } else {
+            credit.text([left + 10, top, 12, 32], Bold, 14, YELLOW, "J");
+            credit.icon(left + 20, top + 9, 14, Mark::External, YELLOW);
         }
 
         let section = match s.page {
@@ -244,6 +283,7 @@ impl Scene {
             if has_note { Mark::Bolt } else { Mark::Wifi },
             color,
         );
+        let start = self.base.art.len();
         self.base.text(
             [rail + 51, footer, w - rail - 251, 43],
             Normal,
@@ -252,20 +292,21 @@ impl Scene {
             foot,
         );
         let verified = v.book.policy.hosts.is_some();
-        self.base.right(
-            [w - 215, footer, 191, 43],
-            Code,
-            13,
-            DIM,
-            if verified {
-                "INTERNET CHECKS ON"
-            } else {
-                "LINK LOSS ONLY"
-            },
+        let mode = if verified {
+            "INTERNET CHECKS ON"
+        } else {
+            "LINK LOSS ONLY"
+        };
+        self.base
+            .right([w - 215, footer, 191, 43], Code, 13, DIM, mode);
+        self.base.readout(
+            start,
+            [rail + 24, footer, w - rail - 48, 43],
+            format!("{foot}. {mode}"),
         );
     }
 
-    pub(super) fn about(&mut self, width: i32, contrast: bool) {
+    pub(super) fn about(&mut self, width: i32) {
         self.hero(
             [24, 78, width - 48, 218],
             concat!("WINDOWS   /   ", env!("CARGO_PKG_VERSION")),
@@ -279,16 +320,17 @@ impl Scene {
             ("Toggle fullscreen", "F11   /   Alt + Enter"),
             ("Toggle the sidebar", "Ctrl + B"),
             ("Move a selected network", "Ctrl + ↑  /  ↓"),
+            ("Find a saved profile in Recovery order", "Ctrl + F"),
             ("Leave fullscreen or go back", "Esc"),
         ]
         .into_iter()
         .enumerate()
         {
-            let y = 375 + i as i32 * 47;
-            self.base.text([26, y, 390, 46], Normal, 16, TEXT, name);
+            let y = 369 + i as i32 * 42;
+            self.base.text([26, y, 390, 41], Normal, 16, TEXT, name);
             self.base
-                .right([width - 315, y, 287, 46], Code, 15, YELLOW, key);
-            self.base.fill([24, y + 46, width - 48, 1], LINE);
+                .right([width - 315, y, 287, 41], Code, 15, YELLOW, key);
+            self.base.fill([24, y + 41, width - 48, 1], LINE);
         }
         self.base.text(
             [25, 592, 426, 44],
@@ -297,15 +339,6 @@ impl Scene {
             DIM,
             "Development build  /  Made by Junaid Ahamed",
         );
-        if !contrast {
-            self.labeled(
-                [width - 259, 592, 235, 44],
-                Mark::Play,
-                "Replay launch animation",
-                Primary,
-                Replay,
-            );
-        }
     }
 }
 
@@ -324,13 +357,15 @@ impl BlockArt {
         for a in &mut self.art {
             let (x, y) = match a {
                 Art::Text([x, y, ..], ..)
+                | Art::Readout([x, y, ..], ..)
                 | Art::Box([x, y, ..], _)
                 | Art::Hashes([x, y, ..], _)
+                | Art::Meters([x, y, ..])
                 | Art::Hero([x, y, ..])
                 | Art::Icon(x, y, ..)
                 | Art::Wordmark(x, y, _)
                 | Art::Switch(x, y, _) => (x, y),
-                Art::Intro(_) => continue,
+                Art::Intro(_) | Art::Profiles(..) => continue,
             };
             *x += dx;
             *y += dy;
@@ -339,9 +374,11 @@ impl BlockArt {
     fn widen(&mut self, extra: i32) {
         for a in &mut self.art {
             match a {
-                Art::Box(r, _) | Art::Text(r, ..) | Art::Hero(r) | Art::Hashes(r, _) => {
-                    widen(r, extra)
-                }
+                Art::Box(r, _)
+                | Art::Text(r, ..)
+                | Art::Readout(r, ..)
+                | Art::Hero(r)
+                | Art::Hashes(r, _) => widen(r, extra),
                 Art::Icon(x, ..) | Art::Switch(x, ..) if *x >= 370 => *x += extra,
                 _ => (),
             }
@@ -357,7 +394,7 @@ impl Scene {
         self.base.widen(extra);
         for a in &mut self.base.art {
             match a {
-                Art::Text(r, ..) | Art::Box(r, _) | Art::Hero(r) => {
+                Art::Text(r, ..) | Art::Readout(r, ..) | Art::Box(r, _) | Art::Hero(r) => {
                     let bottom = y(r[1] + r[3]);
                     r[1] = y(r[1]);
                     if r[3] > 1 {

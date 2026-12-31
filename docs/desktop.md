@@ -1,4 +1,4 @@
-# Windows desktop · 0.1.2
+# Windows desktop · 0.1.3
 
 [Project](../README.md) · [Recovery contract](plan/recovery.md) · [Decision rules](plan/policy.json) · [Device work still pending](plan/device-lab.md) · [Visual identity](../branding/README.md)
 
@@ -18,19 +18,47 @@ This is a local, unsigned development build for Windows x64. The Rust sources an
 
 ## Getting around
 
-[Overview](product/desktop-preview.jpeg) · [Sidebar tooltip](product/desktop-tooltip.jpeg) · [Fullscreen with compact navigation](product/desktop-fullscreen.jpeg) · [First launch](product/desktop-setup.jpeg) · [Watch the intro](product/desktop-launch.gif)
+[Overview](product/desktop-preview.jpeg) · [Recovery order](product/desktop-order.jpeg) · [Other saved profiles](product/desktop-profiles.jpeg) · [Sidebar tooltip](product/desktop-tooltip.jpeg) · [Fullscreen](product/desktop-fullscreen.jpeg) · [First launch](product/desktop-setup.jpeg) · [Watch the intro](product/desktop-launch.gif)
 
 **Workspace** contains Overview, Recovery order, Outage preview and History. **Preferences** contains Wi-Fi adapter, Internet checks, Recovery rules and Settings. During first launch a four-step guide takes the place of the normal sidebar. **Offline preview → First launch** opens that guide with sample data.
 
 | Action | Control |
 | --- | --- |
 | Collapse or expand the sidebar | Click the top-left **NetBruh** logo or the compact **N//**, press **Ctrl + B** or use **Settings → Compact sidebar**. Hover over any sidebar icon to see its section name. |
-| Enter or leave fullscreen | **F11**, **Alt + Enter**, the fullscreen button in the title bar or **Settings → Fullscreen**. Leaving restores the window to its previous position when space allows. |
-| Go back | **Esc** dismisses the current dialog, leaves fullscreen or returns to the previous page, in that order. On Overview it closes the window. |
+| Enter or leave fullscreen | **F11**, **Alt + Enter**, the title-bar button or **Settings → Fullscreen**. The window fills the current monitor’s work area and leaves the taskbar available. Leaving restores the previous position when space allows. |
+| Find a saved profile | Use **Ctrl + F** in Recovery order or Add current Wi-Fi. Type part of the name. **Esc** clears the query. |
+| Go back | **Esc** first cancels a drag or clears a search. Otherwise it dismisses the current dialog, leaves fullscreen or goes back. On Overview it closes the window. |
 | Move between controls | **Tab** and **Shift + Tab** move focus. **Enter** activates a button. **Page Up** and **Page Down** page through a list. |
-| Replay the intro | Choose **About NetBruh → Replay launch animation**. Press **Esc** or click to skip. |
+| Skip the intro | Click or press **Esc**. **About NetBruh** shows the version and shortcuts. |
 
 Window choices last for this session. The silent 1.72-second intro plays on the first normal open, including after a quiet tray startup. Notification and menu shortcuts go directly to the requested page. High contrast and Windows’ reduced motion setting disable automatic playback and navigation transitions. Otherwise the sidebar slides in about 0.19 seconds. Opening a page lifts the new content into place in about 0.16 seconds. The [recording](product/desktop-launch.gif) uses frames from the native offline window with a longer hold at the end of the loop.
+
+### Recovery order and saved profiles
+
+Grab a [network row](product/desktop-order.jpeg) anywhere between the grip and the right chevron. The row follows your hand vertically. The other rows slide aside as you cross them. Hold at the top or bottom to reach more rows. Drop inside the window to update the draft. Press **Esc**, right-click or release outside the window to cancel the drag. A click without dragging opens network details.
+
+The arrow buttons and **Ctrl + ↑ / ↓** move a focused row one place. **Save order** applies the draft. Moving an entry does not request a connection. The next eligible backup can differ from the top entry because the app also checks the current connection, availability and permissions.
+
+**Other saved profiles** opens [the search field](product/desktop-profiles.jpeg) on Add current Wi-Fi. Results update locally as you type and ignore capitalization. The current connection and profiles already in your order are excluded. The preview supplies sixteen additional fictional profiles, including two with “Campus” in their names.
+
+- Use the wheel or touchpad, drag the yellow thumb or click the track to page. The thumb appears when the list exceeds four rows.
+- **↑ / ↓** move a row at a time. **Page Up / Down** move a screen at a time. Use **Home / End** in the list, or **Ctrl + Home / End** in the search field.
+- **Enter** moves focus between search and results. The clear button or **Esc** restores the full list. Searching does not add or join a network.
+
+### Sidebar and Windows icons
+
+The expanded sidebar shows the version below the wordmark and **Made By [Junaid](https://junaidahamed.cv/)** below the meters. The link opens the site in the default browser. The compact sidebar keeps the two meters and a **J** link.
+
+Each meter shows this NetBruh process’s share of the computer’s capacity. One slash represents 0.1 percentage points. Zero leaves all ten empty. At 1% they are full, and the number continues to show usage above 1%. A dash means a reading is unavailable. CPU needs two samples to establish an interval.
+
+| Meter | Calculation |
+| --- | --- |
+| CPU | Process kernel and user time over the elapsed interval, divided by the number of active logical processors. |
+| RAM usage | Private resident bytes divided by total physical RAM. When the [Windows memory counters](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex2) lack private resident bytes, NetBruh uses the full working set, which includes shared pages. |
+
+The visible window samples about every 1.5 seconds on its existing message loop. A changed reading normally repaints only the meters. Hiding or minimizing the window stops sampling. The preview’s counters describe the preview process even though its networks are fictional.
+
+The [Big NetBruh Head](../branding/README.md) is the side profile with the J earring. The **Small NetBruh Head** is the front-facing Windows icon. The notification area uses the [Windows small icon size](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-loadiconmetric), including in the hidden-icons panel. Pausing changes the tooltip and menu while the head stays the same. Both v0.1.3 executables yielded the same 16 px icon on extraction. The live notification area still needs visual verification.
 
 ## Using the live build later
 
@@ -77,7 +105,9 @@ The live worker targets the signed-in active console owner, including lock while
 
 ## Preview memory
 
-Two fresh launches of each packaged **offline preview** on the same Windows desktop, 31 December 2026. Each run opened Overview, visited Recovery order and Internet checks, returned to Overview, entered fullscreen with F11, left with Esc and minimized. The window measured 1048 × 706 px and fullscreen measured 1707 × 960 px. The minimized samples were taken about 15 seconds after minimizing.
+These figures cover **v0.1.1 and v0.1.2 only**. The v0.1.3 screenshots show individual readings during UI inspection. Accessibility clients and interactions can change the samples. The newer fullscreen capture measures 1707 × 920 px, leaving 40 px of the 1707 × 960 desktop for the taskbar.
+
+The earlier comparison used two fresh launches of each packaged **offline preview** on the same Windows desktop, 31 December 2026. Each run opened Overview, visited Recovery order and Internet checks, returned to Overview, entered fullscreen with F11, left with Esc and minimized. The window measured 1048 × 706 px and fullscreen measured 1707 × 960 px. The minimized samples were taken about 15 seconds after minimizing.
 
 | Stage | v0.1.1 private KiB, runs 1 / 2 | v0.1.2 private KiB, runs 1 / 2 | Mean private MiB, old → new | Reduction | Mean total MiB, old → new |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -103,6 +133,8 @@ Minimizing or hiding the app stops UI timers, releases native controls, fonts an
 | [ui](../src/ui) · [demo.rs](../src/demo.rs) | Native windows, tray, keyboard controls, GDI drawing and fictional fixtures |
 | [shell.rs](../src/ui/layout/shell.rs) · [intro.rs](../src/ui/intro.rs) | Shared sidebar, title bar, responsive layout and timed portrait reveal |
 | [frame.rs](../src/ui/frame.rs) · [controls.rs](../src/ui/controls.rs) · [motion.rs](../src/ui/motion.rs) | Shared painting, keyboard and pointer targets, hover labels and transitions |
+| [drag.rs](../src/ui/drag.rs) · [profiles.rs](../src/ui/profiles.rs) | Captured row dragging, local filtering, scrollbar and keyboard scrolling |
+| [usage.rs](../src/ui/usage.rs) · [tray.rs](../src/ui/tray.rs) | Process samples, meter drawing and Windows notification icon |
 | [icons.rs](../src/ui/icons.rs) · [portrait.rs](../src/ui/portrait.rs) | Embedded glyphs, fallback symbols and the in-app mascot |
 
-Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico), one [portrait](../assets/portrait.rle) shared by the headers and intro, and [34 Lucide icons](../branding/README.md#windows-resources). The compact v0.1.2 build produced a 560 KiB live EXE and a 394 KiB preview. Compared with the v0.1.1 files at 506.5 and 339 KiB, the larger files include directly usable small bitmap icons, the font subset, its license and the transition code. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
+Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico), one [portrait](../assets/portrait.rle) shared by the headers and intro, and [36 Lucide icons](../branding/README.md#windows-resources). The compact v0.1.3 build produced a 595 KiB live EXE and a 430 KiB preview. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.

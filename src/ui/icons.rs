@@ -40,6 +40,8 @@ impl Mark {
             Bars(_) => (0xE25F, 0xE870),           // signal
             Wifi => (0xE1AE, 0xE701),              // wifi
             Grip => (0xE0EB, 0xE76F),              // grip-vertical
+            Search => (0xE151, 0xE721),            // search
+            External => (0xE04D, 0xE8A7),          // arrow-up-right
             Copy => (0xE09E, 0xE8C8),              // copy
             Bin => (0xE18E, 0xE74D),               // trash-2
             Bolt => (0xE1B4, 0xE945),              // zap

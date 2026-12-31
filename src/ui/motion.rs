@@ -93,7 +93,7 @@ impl<D: Driver> App<D> {
                 .items
                 .iter()
                 .enumerate()
-                .filter(|(_, i)| i.style == Style::Field)
+                .filter(|(_, i)| i.style.is_edit())
             {
                 if let Some(&field) = self.controls.get(i) {
                     let r = self.canvas.animated_rect(item.rect);

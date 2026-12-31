@@ -49,16 +49,34 @@ unsafe fn child(parent: HWND, class: *const u16, value: &str, flags: u32, id: us
 impl<D: Driver> App<D> {
     pub(super) unsafe fn sync_labels(&mut self, next: &Scene, moved: bool) {
         let mut pos = 0;
+        let mut resume = 0;
         for (i, art) in next.base.art.iter().enumerate() {
-            let Art::Text(bounds, _, _, _, text, _) = art else {
+            if i < resume {
                 continue;
+            }
+            let usage;
+            let (bounds, text) = match art {
+                Art::Text(bounds, _, _, _, text, _) => (bounds, text),
+                Art::Readout(bounds, text, count) => {
+                    resume = i + 1 + count;
+                    (bounds, text)
+                }
+                Art::Meters(bounds) => {
+                    usage = self.canvas.usage.get().label();
+                    (bounds, &usage)
+                }
+                _ => continue,
             };
             if let Some((old_index, h)) = self.labels.get_mut(pos) {
                 let previous = self.scene.base.art.get(*old_index);
-                if !matches!(previous, Some(Art::Text(_,_,_,_,value,_)) if value == text) {
+                if !matches!((previous, art), (Some(Art::Meters(_)), Art::Meters(_)))
+                    && !matches!(previous, Some(Art::Text(_,_,_,_,value,_) | Art::Readout(_,value,_)) if value == text)
+                {
                     SetWindowTextW(*h, wide(text).as_ptr());
                 }
-                if moved || !matches!(previous, Some(Art::Text(old,..)) if old == bounds) {
+                if moved
+                    || !matches!(previous, Some(Art::Text(old,..) | Art::Readout(old,..) | Art::Meters(old)) if old == bounds)
+                {
                     place(*h, self.canvas.rect(*bounds));
                 }
                 *old_index = i;
@@ -87,9 +105,9 @@ impl<D: Driver> App<D> {
         let mut wanted = None;
         for (i, item) in next.items.iter().enumerate() {
             let old = self.scene.items.get(i);
-            let edit = item.style == Style::Field;
+            let edit = item.style.is_edit();
             let mut value = &item.name;
-            if edit {
+            if item.style == Style::Field {
                 if let Some(data) = &self.fields {
                     value = &data[field];
                 }
@@ -100,6 +118,7 @@ impl<D: Driver> App<D> {
             // change gets a fresh HWND so an old queued click cannot invoke it.
             let same = old.is_some_and(|prev| {
                 matches!((prev.style, item.style), (Style::Brand, Style::Brand))
+                    || (prev.style == Style::Search && item.style == Style::Search)
                     || (matches!((prev.style, item.style), (Style::Nav(_), Style::Nav(_)))
                         && prev.name == item.name)
                     || (reflow && prev.style == item.style && prev.name == item.name)
@@ -127,7 +146,11 @@ impl<D: Driver> App<D> {
                 if h.is_null() {
                     continue;
                 }
-                if edit {
+                if item.style == Style::Search {
+                    SetWindowSubclass(h, Some(profiles::search_edit), 3, 0);
+                    SendMessageW(h, EM_SETLIMITTEXT, 256, 0);
+                    SendMessageW(h, EM_SETCUEBANNER, 0, w!("Search profiles") as isize);
+                } else if edit {
                     SendMessageW(h, EM_SETLIMITTEXT, 120, 0);
                 } else {
                     SetWindowSubclass(h, Some(button), 1, 0);
@@ -139,7 +162,11 @@ impl<D: Driver> App<D> {
                 SendMessageW(
                     h,
                     WM_SETFONT,
-                    self.canvas.font(paint::Font::Mono, 16) as usize,
+                    if item.style == Style::Search {
+                        self.canvas.font(paint::Font::Normal, 16)
+                    } else {
+                        self.canvas.font(paint::Font::Mono, 16)
+                    } as usize,
                     0,
                 );
             }

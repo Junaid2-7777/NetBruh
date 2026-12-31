@@ -94,7 +94,7 @@
 </main>
 <script>
 const designs=[
- ["NetBruh-portrait","Current pair","The swept-back signal and red J earring belong to the in-app portrait. The Windows icon gives the signal more room. Three bold arcs and a red dot sit above the smaller, grinning face."],
+ ["NetBruh-portrait","Current pair","The Big NetBruh Head wears a swept-back signal and a red J earring. The Small NetBruh Head puts three bold arcs above the grin for taskbar, tray and file icons."],
  ["01-signal-fade","Signal Fade","A spiky fade, patchy stubble and one raised eyebrow. The Wi-Fi cut stays readable in the header and the red streaks echo the wordmark."],
  ["02-hot-head","Hot Head","The signal takes over the entire haircut. A flat stare and a single red bandage give this compact mark its deadpan expression."],
  ["03-lag-spike","Lag Spike","A stepped mohawk and blocky red glasses take the face in an arcade direction. The strongest silhouette for a pixel-art treatment."],
@@ -129,7 +129,7 @@ function show(index){
  get("#compact").hidden=!current;
  get("#hero").src=path;
  get("#hero").alt=current?"NetBruh profile with the red J earring":title;
- get("#sizesLabel").textContent=(current?"Windows icon":"Icon scale")+"   /   px";
+ get("#sizesLabel").textContent=(current?"Small NetBruh Head":"Icon scale")+"   /   px";
  get(".sizes").replaceChildren();
  for(const px of [16,24,32,48,64]){
   const f=document.createElement("figure"), sample=img(current?"NetBruh-compact.png":path);sample.width=px;sample.height=px;

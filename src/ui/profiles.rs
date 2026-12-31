@@ -1,0 +1,479 @@
+//! Saved profiles on the Add page. The search is local and only matches
+//! display names. Approval always uses the current Windows binding.
+use super::*;
+use crate::model::{clean, Profile};
+use paint::{Font, DIM, LINE, PANEL, TEXT, YELLOW};
+use std::sync::Arc;
+
+pub(super) const HEIGHT: i32 = 208;
+const ROW: i32 = 52;
+const TRACK: i32 = HEIGHT - 12;
+const GUTTER: i32 = 24;
+
+// Preserve the native edit control for keyboard input, IME and accessibility.
+// The stock cue text is almost invisible on dark backgrounds.
+pub(super) unsafe extern "system" fn search_edit(
+    h: HWND,
+    msg: u32,
+    w: usize,
+    l: isize,
+    _: usize,
+    _: usize,
+) -> isize {
+    if matches!(msg, WM_SETFOCUS | WM_KILLFOCUS) {
+        let parent = GetParent(h);
+        drawing(|c, s| {
+            if let Some(item) = s.items.iter().find(|i| i.style == Style::Search) {
+                InvalidateRect(parent, &c.animated_rect(search_line(item.rect)), 0);
+            }
+        });
+    }
+    if msg == WM_PAINT && GetWindowTextLengthW(h) == 0 {
+        let mut ps = PAINTSTRUCT::default();
+        let dc = BeginPaint(h, &mut ps);
+        drawing(|c, _| {
+            let mut r = RECT::default();
+            GetClientRect(h, &mut r);
+            let opacity = c.entrance.get().map_or(0, |e| e.opacity);
+            let color = |ink| paint::mix(c.color(ink), c.color(paint::BG), opacity);
+            SetDCBrushColor(dc, color(paint::PANEL2));
+            FillRect(dc, &r, GetStockObject(DC_BRUSH));
+            let old = SelectObject(dc, c.font(Font::Normal, 16));
+            SetBkMode(dc, TRANSPARENT as i32);
+            SetTextColor(dc, color(DIM));
+            r.left += c.px(3);
+            DrawTextW(
+                dc,
+                w!("Search profiles"),
+                -1,
+                &mut r,
+                DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER,
+            );
+            SelectObject(dc, old);
+        });
+        EndPaint(h, &ps);
+        if GetFocus() == h {
+            // Native text painting normally places the caret. When an empty
+            // edit displays its cue, put it back at the start of the line.
+            let mut r = RECT::default();
+            SendMessageW(h, EM_GETRECT, 0, (&raw mut r) as isize);
+            SetCaretPos(r.left, r.top);
+        }
+        return 0;
+    }
+    DefSubclassProc(h, msg, w, l)
+}
+
+pub(super) fn search_line([x, y, w, _]: paint::Bounds) -> paint::Bounds {
+    [x - 40, y + 32, w + 82, 2]
+}
+
+#[derive(Default)]
+pub(super) struct Search {
+    pub text: String,
+    pub rows: Rc<Rows>,
+    remainder: i32,
+}
+
+#[derive(Default, PartialEq, Eq)]
+pub(super) struct Rows {
+    profiles: Arc<[Profile]>,
+    matches: Vec<usize>,
+    top: Cell<i32>,
+    filtered: bool,
+    demo: bool,
+}
+
+impl Search {
+    pub fn refresh(&mut self, view: &View, reset: bool) {
+        let f = &view.facts;
+        let needle = self.text.trim().to_lowercase();
+        let matches = f
+            .profiles
+            .iter()
+            .enumerate()
+            .filter_map(|(i, p)| {
+                if f.current.as_ref().is_some_and(|k| k.profile == p.name)
+                    || view
+                        .book
+                        .policy
+                        .rows
+                        .iter()
+                        .any(|row| row.key.profile == p.name)
+                {
+                    return None;
+                }
+                if !needle.is_empty() {
+                    let name = clean(&String::from_utf16_lossy(&p.name));
+                    if !name.to_lowercase().contains(&needle) {
+                        return None;
+                    }
+                }
+                Some(i)
+            })
+            .collect();
+        let rows = Rows {
+            profiles: Arc::clone(&f.profiles),
+            matches,
+            top: Cell::new(0),
+            filtered: !needle.is_empty(),
+            demo: view.demo,
+        };
+        if !reset {
+            rows.top.set(self.rows.top.get().min(rows.max_top()));
+        }
+        self.rows = Rc::new(rows);
+    }
+}
+
+impl Rows {
+    pub fn len(&self) -> usize {
+        self.matches.len()
+    }
+    fn max_top(&self) -> i32 {
+        (self.len() as i32 * ROW - HEIGHT).max(0)
+    }
+    fn thumb(&self) -> (i32, i32) {
+        let total = self.max_top() + HEIGHT;
+        let h = (TRACK * HEIGHT / total).max(24);
+        let max = self.max_top().max(1);
+        (6 + (self.top.get() * (TRACK - h) + max / 2) / max, h)
+    }
+    fn visible(&self) -> impl Iterator<Item = (i32, String, &'static str)> + '_ {
+        let first = self.top.get() / ROW;
+        let clipped = self.top.get() % ROW;
+        self.matches
+            .iter()
+            .skip(first as usize)
+            .take(((HEIGHT + clipped + ROW - 1) / ROW) as usize)
+            .enumerate()
+            .map(move |(i, &index)| {
+                let profile = &self.profiles[index];
+                let hint = if profile.scope & 1 != 0 {
+                    "Managed profile"
+                } else if self.demo && index >= 4 {
+                    "Out of range"
+                } else if self.demo {
+                    "Choose in Sample Wi-Fi"
+                } else {
+                    "Join once in Windows"
+                };
+                (
+                    i as i32 * ROW - clipped,
+                    clean(&String::from_utf16_lossy(&profile.name)),
+                    hint,
+                )
+            })
+    }
+    pub fn accessible(&self) -> String {
+        let mut text = format!(
+            "Other saved profiles, {} results. Scroll with the arrow keys.",
+            self.len()
+        );
+        for (_, name, hint) in self.visible() {
+            text.push_str(&format!(" {name}, {hint}."));
+        }
+        text
+    }
+}
+
+impl Canvas {
+    pub(super) unsafe fn profile_rows(&self, dc: HDC, width: i32, rows: &Rows) {
+        let text = |value: &str, rect, font, size, color, align| {
+            let previous = SelectObject(dc, self.font(font, size));
+            SetTextColor(dc, self.color(color));
+            DrawTextW(
+                dc,
+                wide(value).as_ptr(),
+                -1,
+                &mut self.rect(rect),
+                DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS | align,
+            );
+            SelectObject(dc, previous);
+        };
+        if rows.len() == 0 {
+            let (title, hint) = if rows.filtered {
+                (
+                    "No matching profiles",
+                    "Try another name or clear the search.",
+                )
+            } else {
+                (
+                    "No other saved profiles",
+                    "Your current connection and approved networks are listed separately.",
+                )
+            };
+            text(
+                title,
+                [20, 64, width - 40, 34],
+                Font::Bold,
+                17,
+                TEXT,
+                DT_CENTER,
+            );
+            text(
+                hint,
+                [20, 101, width - 40, 32],
+                Font::Normal,
+                15,
+                DIM,
+                DT_CENTER,
+            );
+            return;
+        }
+        // Only the four rows in view plus a clipped fifth need conversion.
+        for (y, name, hint) in rows.visible() {
+            text(
+                &name,
+                [18, y, width - 254, ROW],
+                Font::Bold,
+                16,
+                TEXT,
+                DT_LEFT,
+            );
+            text(
+                hint,
+                [width - 234, y, 196, ROW],
+                Font::Normal,
+                14,
+                DIM,
+                DT_RIGHT,
+            );
+            self.fill(dc, [18, y + ROW - 1, width - 56, 1], LINE);
+        }
+        if rows.max_top() > 0 {
+            let (top, size) = rows.thumb();
+            self.fill(dc, [width - 15, 6, 6, TRACK], PANEL);
+            self.fill(dc, [width - 15, top, 6, size], YELLOW);
+        }
+    }
+}
+
+pub(super) struct Scroll {
+    start: Instant,
+    from: i32,
+    to: i32,
+    rows: Rc<Rows>,
+}
+
+impl<D: Driver> App<D> {
+    fn by_style(&self, style: Style) -> Option<HWND> {
+        let i = self
+            .scene
+            .items
+            .iter()
+            .position(|item| item.style == style)?;
+        self.controls.get(i).copied().filter(|h| !h.is_null())
+    }
+
+    pub(super) unsafe fn focus_search(&self) {
+        if let Some(edit) = self.by_style(Style::Search) {
+            SetFocus(edit);
+            SendMessageW(edit, EM_SETSEL, 0, -1);
+        }
+    }
+
+    pub(super) unsafe fn query_changed(&mut self, h: HWND) {
+        if self.by_style(Style::Search) != Some(h) {
+            return;
+        }
+        let mut buf = [0u16; 257];
+        let length = GetWindowTextW(h, buf.as_mut_ptr(), buf.len() as i32) as usize;
+        let query = String::from_utf16_lossy(&buf[..length]);
+        if query == self.state.saved.text {
+            return;
+        }
+        self.stop_scroll();
+        self.state.saved.remainder = 0;
+        self.state.saved.text = query;
+        self.state.saved.refresh(&self.state.view, true);
+        self.render();
+    }
+
+    pub(super) unsafe fn clear_search(&mut self) {
+        if let Some(edit) = self.by_style(Style::Search) {
+            SetWindowTextW(edit, w!(""));
+            self.query_changed(edit);
+            self.focus_search();
+        }
+    }
+
+    pub(super) unsafe fn stop_scroll(&mut self) {
+        if self.scroll.take().is_some() {
+            KillTimer(self.h, LIST_TIMER);
+        }
+        if self.thumb.take().is_some() && GetCapture() == self.h {
+            ReleaseCapture();
+        }
+    }
+
+    unsafe fn scroll_position(&self, pos: i32) {
+        let rows = &self.state.saved.rows;
+        let pos = pos.clamp(0, rows.max_top());
+        let old = rows.top.replace(pos);
+        if old == pos {
+            return;
+        }
+        if let Some((i, item)) = self
+            .scene
+            .items
+            .iter()
+            .enumerate()
+            .find(|(_, item)| item.style == Style::Profiles)
+        {
+            if old / ROW != pos / ROW || (old % ROW == 0) != (pos % ROW == 0) {
+                SetWindowTextW(self.controls[i], wide(&rows.accessible()).as_ptr());
+            }
+            InvalidateRect(self.h, &self.canvas.animated_rect(item.rect), 0);
+        }
+    }
+
+    unsafe fn scroll_by(&mut self, delta: i32) {
+        // Touchpads can send events faster than a frame. Do not restart a
+        // running timer or let a previous target fight a direction reversal.
+        if delta == 0 {
+            return;
+        }
+        if self.scroll.is_some() {
+            self.animate_scroll();
+        }
+        let rows = &self.state.saved.rows;
+        let from = rows.top.get();
+        let base = self
+            .scroll
+            .as_ref()
+            .filter(|s| (s.to - from).signum() == delta.signum())
+            .map_or(from, |s| s.to);
+        let to = base.saturating_add(delta).clamp(0, rows.max_top());
+        if to == base {
+            if to == from {
+                self.stop_scroll();
+            }
+            return;
+        }
+        if to == from
+            || self.canvas.contrast
+            || (self.scroll.is_none()
+                && (!frame::motion_enabled() || SetTimer(self.h, LIST_TIMER, 15, None) == 0))
+        {
+            self.stop_scroll();
+            self.scroll_position(to);
+        } else {
+            self.scroll = Some(Scroll {
+                start: Instant::now(),
+                from,
+                to,
+                rows: Rc::clone(rows),
+            });
+        }
+    }
+
+    pub(super) unsafe fn animate_scroll(&mut self) {
+        let Some(anim) = &self.scroll else {
+            return;
+        };
+        if !Rc::ptr_eq(&self.state.saved.rows, &anim.rows) {
+            self.stop_scroll();
+            return;
+        }
+        let t = (anim.start.elapsed().as_secs_f32() / 0.145).min(1.0);
+        let pos = anim.to + ((anim.from - anim.to) as f32 * (1.0 - t).powi(3)).round() as i32;
+        if pos == anim.to {
+            self.stop_scroll();
+        }
+        self.scroll_position(pos);
+    }
+
+    pub(super) unsafe fn list_input(&mut self, msg: &MSG) -> bool {
+        let Some(list) = self.by_style(Style::Profiles) else {
+            return false;
+        };
+        match msg.message {
+            WM_LBUTTONDOWN if msg.hwnd == self.h => {
+                let Some(field) = self.scene.items.iter().find(|i| i.style == Style::Search) else {
+                    return false;
+                };
+                let [x, y, width, _] = field.rect;
+                let r = self.canvas.animated_rect([x - 40, y - 10, width + 82, 44]);
+                if PtInRect(&r, pointer_position(msg, self.h)) == 0 {
+                    return false;
+                }
+                self.focus_search();
+            }
+            WM_MOUSEWHEEL => {
+                if self.thumb.is_none() {
+                    let delta = (msg.wParam >> 16) as i16 as i32;
+                    let mut lines = 3u32;
+                    SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, (&raw mut lines).cast(), 0);
+                    let distance = HEIGHT.min(lines.min(4) as i32 * ROW);
+                    let raw = self.state.saved.remainder - delta * distance;
+                    self.state.saved.remainder = raw % WHEEL_DELTA as i32;
+                    self.scroll_by(raw / WHEEL_DELTA as i32);
+                }
+            }
+            WM_KEYDOWN => {
+                KEYBOARD.set(true);
+                let key = msg.wParam as u16;
+                let edit = self.by_style(Style::Search);
+                let focused = GetFocus();
+                let typing = Some(focused) == edit;
+                let control = GetKeyState(VK_CONTROL as i32) < 0;
+                match key {
+                    VK_ESCAPE if self.thumb.is_some() => self.stop_scroll(),
+                    VK_ESCAPE if !self.state.saved.text.is_empty() => self.clear_search(),
+                    VK_RETURN if typing => {
+                        KEYBOARD.set(true);
+                        SetFocus(list);
+                    }
+                    VK_RETURN if focused == list => self.focus_search(),
+                    VK_UP if typing || focused == list => self.scroll_by(-ROW),
+                    VK_DOWN if typing || focused == list => self.scroll_by(ROW),
+                    VK_PRIOR => self.scroll_by(-HEIGHT),
+                    VK_NEXT => self.scroll_by(HEIGHT),
+                    VK_HOME if !typing || control => self.scroll_by(i32::MIN),
+                    VK_END if !typing || control => self.scroll_by(i32::MAX),
+                    _ => return false,
+                }
+            }
+            WM_LBUTTONDOWN if msg.hwnd == list => {
+                KEYBOARD.set(false);
+                SetFocus(list);
+                self.stop_scroll();
+                let mut r = RECT::default();
+                GetClientRect(list, &mut r);
+                let at = pointer_position(msg, list);
+                let rows = &self.state.saved.rows;
+                if at.x >= r.right - self.canvas.px(GUTTER) && rows.max_top() > 0 {
+                    let (top, h) = rows.thumb();
+                    let y = (at.y as f64 / self.canvas.scale).round() as i32;
+                    if y < top {
+                        self.scroll_by(-HEIGHT);
+                    } else if y >= top + h {
+                        self.scroll_by(HEIGHT);
+                    } else {
+                        self.thumb = Some(y - top);
+                        SetCapture(self.h);
+                    }
+                }
+            }
+            WM_MOUSEMOVE | WM_LBUTTONUP if self.thumb.is_some() => {
+                if GetCapture() != self.h {
+                    self.stop_scroll();
+                    return true;
+                }
+                let y = (pointer_position(msg, list).y as f64 / self.canvas.scale).round() as i32;
+                let rows = &self.state.saved.rows;
+                let distance = TRACK - rows.thumb().1;
+                if distance > 0 {
+                    let travel = (y - self.thumb.unwrap() - 6).clamp(0, distance);
+                    self.scroll_position((travel * rows.max_top() + distance / 2) / distance);
+                }
+                if msg.message == WM_LBUTTONUP {
+                    self.stop_scroll();
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+}

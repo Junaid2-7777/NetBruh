@@ -4,10 +4,27 @@ use crate::{book::Event, engine::Status};
 pub const INVOKE: u32 = WM_APP + 5;
 pub const RESTORE: u32 = WM_APP + 6;
 
-// Keep the front-facing mark legible at the taskbar's small icon size.
-// Specific recovery states stay in the accessible tooltip and menu.
+// The Small NetBruh Head is the single multi-size icon in app.rc. Use it for
+// both window metrics and the notification area, even when recovery is off.
+pub(super) unsafe fn small_head(metric: i32) -> HICON {
+    let module = GetModuleHandleW(null());
+    // MAKEINTRESOURCEW(1) selects the icon group declared in assets/app.rc.
+    let resource = std::ptr::without_provenance::<u16>(1);
+    let mut head = null_mut();
+    if LoadIconMetric(module, resource, metric, &mut head) >= 0 && !head.is_null() {
+        return head;
+    }
+    let size = GetSystemMetrics(if metric == LIM_SMALL {
+        SM_CXSMICON
+    } else {
+        SM_CXICON
+    });
+    LoadImageW(module, resource, IMAGE_ICON, size, size, LR_DEFAULTCOLOR)
+}
+
 pub struct Tray {
     data: NOTIFYICONDATAW,
+    class_icon: HICON,
     pub present: bool,
     pub restarted: u32,
     last: Option<(u64, Event)>,
@@ -36,6 +53,7 @@ impl Tray {
         put(&mut data.szTip, "NetBruh");
         let mut tray = Self {
             data,
+            class_icon: icon,
             present: false,
             restarted: RegisterWindowMessageW(w!("TaskbarCreated")),
             last: None,
@@ -45,6 +63,19 @@ impl Tray {
         tray
     }
     pub unsafe fn add(&mut self) {
+        // Explorer may have restarted at another DPI. Re-resolve its small
+        // metric and always send the head, never a generated status overlay.
+        let icon = small_head(LIM_SMALL);
+        if !icon.is_null() {
+            let old = std::mem::replace(&mut self.data.hIcon, icon);
+            if old != self.class_icon && !old.is_null() {
+                DestroyIcon(old);
+            }
+        }
+        if self.data.hIcon.is_null() {
+            self.present = false;
+            return;
+        }
         self.present = Shell_NotifyIconW(NIM_ADD, &self.data) != 0;
         if self.present {
             self.data.Anonymous.uVersion = NOTIFYICON_VERSION_4;
@@ -134,6 +165,9 @@ impl Drop for Tray {
     fn drop(&mut self) {
         unsafe {
             Shell_NotifyIconW(NIM_DELETE, &self.data);
+            if self.data.hIcon != self.class_icon && !self.data.hIcon.is_null() {
+                DestroyIcon(self.data.hIcon);
+            }
         }
     }
 }
