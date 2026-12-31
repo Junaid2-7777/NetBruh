@@ -86,3 +86,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Added calibration lifetime, dual-family attempt timing, real receiver commissioning, a stable link-only outcome and a shared-outage negative control. Windows no-internet status alone cannot corroborate an adapter failure.
 - [User experience](product/experience.md) and its [fictional inventory](product/states.json) give the behavior concrete copy. The [beyond-beta study](product/futures.md) contains 16 candidate experiments and three rejected directions.
 - The recovery and lab specifications reached GitHub at `491997e`. Architecture, release planning and offline validation follow.
+
+### 00:34 · Separate the machine service from personal sign-in
+
+- [Architecture](plan/architecture.md) defines one action owner, explicit transfer of responsibility, callback lifetimes, privilege boundaries and operations. The [risk register](plan/risks.json) maps 18 failures to lab campaigns.
+- The [Vellore flow](plan/vellore.md) defines distinct grants, the reboot case, one transaction per real expiry and withdrawal. A surviving session is a control, never proof of automatic reauthentication.
+- At `c0cb610`, the experience, timing corrections and beyond-beta portfolio reached main. The next step is a sequenced build plan with measurable resource goals and an offline policy rehearsal.

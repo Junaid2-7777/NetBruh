@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning",
-  "updated_utc": "2026-12-31T00:31Z",
+  "updated_utc": "2026-12-31T00:34Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -67,16 +67,20 @@
     {
       "commit": "491997e",
       "work": "Specify recovery actions and counterexamples from the desktop to an empty dorm"
+    },
+    {
+      "commit": "c0cb610",
+      "work": "Reconcile watchdog scheduling and explore the experience beyond beta"
     }
   ],
   "progress": [
-    "Evidence, concept, UX, qualification and discovery studies, 16 future experiments, policy defaults and reviewed watchdog timing on disk.",
-    "Independent review exposed edge cases. The revised device campaigns include correlated DNS and path failure, expired calibration and actual join timing."
+    "Research, decisions, operating modes, UX, studies and future portfolio pushed.",
+    "Windows architecture, risk register and operator enrollment boundaries defined. No installed software or real account tests."
   ],
   "open_work": [
-    "Finish architecture, Vellore transaction and release specifications.",
-    "Reproduce, stress-test and visualize simulated recovery safely offline.",
-    "Finish navigation, audits, final verification and Git synchronization."
+    "Sequence work and define budgets and release proofs.",
+    "Run offline policy and priority tests and build a fictional interactive rehearsal in docs.",
+    "Audit, index and verify final Git state."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",

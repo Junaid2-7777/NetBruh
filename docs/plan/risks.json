@@ -1,0 +1,187 @@
+{
+  "scope": "Proposed risk register. All mechanisms and trials await implementation. The lab reference indicates the closest campaign, not a passed mitigation.",
+  "guide": "architecture.md",
+  "lab": "device-lab.json",
+  "entries": [
+    {
+      "id": "R01",
+      "risk": "A queue row selects a different network with a similar display name.",
+      "owner": "Enrollment and WLAN adapter",
+      "control": "Match case-sensitive profile, exact SSID bytes, security, adapter, scope and observation revision. Explicit SSID on the request.",
+      "negative_test": "Try same-label rows, a multi-SSID profile, hidden and changed security.",
+      "residual": "Names or AP identifiers do not authenticate an open AP.",
+      "campaign": "L04",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R02",
+      "risk": "A stale result allows a join after removal or pause.",
+      "owner": "Policy owner",
+      "control": "Single writer, immutable generations, immediate cancellation latch and observed-state reconciliation.",
+      "negative_test": "Remove the row between request and acceptance, inject a late completion after user switch.",
+      "residual": "Windows can finish an already accepted change.",
+      "campaign": "L04",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R03",
+      "risk": "One current false negative, VPN or working alternate path causes an interruption.",
+      "owner": "Path checker",
+      "control": "Bind and verify both address families, check cost, use distinct controls and preserve working paths.",
+      "negative_test": "Partial family success, unprovable egress, stale DNS, quota exhaustion and no-address result.",
+      "residual": "Correlated failures remain possible.",
+      "campaign": "L06",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R04",
+      "risk": "Several devices lose upstream service and NetBruh resets all their radios.",
+      "owner": "Repair policy",
+      "control": "Require local evidence and extra qualification for dedicated-PC corroboration. Veto common outages and untrusted controls.",
+      "negative_test": "Withhold lab truth and drop the shared exit. Score a single unnecessary reset as a failure.",
+      "residual": "A peer can take a different exit without obvious warning.",
+      "campaign": "L19",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R05",
+      "risk": "An unapproved hotspot incurs charges.",
+      "owner": "Queue and transport",
+      "control": "Consent per profile and category, cost recheck before send and on each route change.",
+      "negative_test": "Transition from unrestricted to roaming, unknown to metered, and Wi-Fi to cellular.",
+      "residual": "The OS and unrelated applications can use a newly connected path.",
+      "campaign": "L06",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R06",
+      "risk": "Location access is denied or a service cannot inspect the profile before sign-in.",
+      "owner": "Windows adapter",
+      "control": "Explain missing permission and hold actions requiring unproven identity.",
+      "negative_test": "Revoke access mid-join. Start before sign-in under the real service account.",
+      "residual": "Windows or managed policy may exclude the configuration.",
+      "campaign": "L02",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R07",
+      "risk": "A local client controls a privileged process.",
+      "owner": "Machine security boundary",
+      "control": "Protected path, narrow token and ACL, local-only authenticated fixed messages, independently rechecked target and budgets.",
+      "negative_test": "Reject wrong identities, stale versions, untrusted server and unsupported verbs with synthetic requests.",
+      "residual": "An administrator or compromised OS can replace a local tool.",
+      "campaign": "L10",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R08",
+      "risk": "The worker crashes between radio off and on.",
+      "owner": "Device helper",
+      "control": "Arm the restorer before off. Persist pre-state and operation. Hold on conflict. Send failure or rely on outside silence.",
+      "negative_test": "Stop worker and helper separately at every phase on an isolated authorized fixture.",
+      "residual": "Double failure or indistinguishable owner-off can require local help.",
+      "campaign": "L11",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R09",
+      "risk": "Restart affects the wrong adapter or a working shared link.",
+      "owner": "Device helper",
+      "control": "Fresh unique physical mapping, no shared or virtual mode, one exact device and independent lifecycle validation.",
+      "negative_test": "Unplug or change the fixture, veto restart, force a pending reboot result in simulation.",
+      "residual": "Actual driver support varies.",
+      "campaign": "L13",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R10",
+      "risk": "The monitor appears healthy while no alert can reach the owner.",
+      "owner": "Outside monitoring",
+      "control": "Test the actual enrolled destination, silence and recovery with an independent receiver. Keep its bearer address private.",
+      "negative_test": "Filter receipt while returning apparent success. Stall the evaluator.",
+      "residual": "Monitor, power or the notification channel can fail independently.",
+      "campaign": "L14",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R11",
+      "risk": "An untrusted portal receives a credential.",
+      "owner": "Connector",
+      "control": "Enroll exact operator identity. Verify path, origin, transport and session state. Disable ambient authentication.",
+      "negative_test": "Synthetic changed origin, IP, TLS, proxy and challenge cases. Zero unexpected secret release.",
+      "residual": "A compromised endpoint or connector is outside the guarantee.",
+      "campaign": "L15",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R12",
+      "risk": "A restart repeats a rejected submission or displaces another device.",
+      "owner": "Connector ledger",
+      "control": "One submission per authorization incident. Durable stop for rejection, uncertain outcome, explicit logout or handoff.",
+      "negative_test": "Interrupt a synthetic transaction before and after submission. Check that reboot cannot reset the stop.",
+      "residual": "Local revocation cannot unsend a previous request.",
+      "campaign": "L16",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R13",
+      "risk": "The boot service leaks a private enrollment to a second account.",
+      "owner": "Enrollment and storage",
+      "control": "Dedicated service identity, explicit bound owner, encrypted private store and revocation tombstone. No secret read API.",
+      "negative_test": "Synthetic second desktop, service identity removal, rollback, uninstall and offline revocation.",
+      "residual": "Device compromise can expose active secrets.",
+      "campaign": "L15",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R14",
+      "risk": "Network history reveals private locations or account identifiers.",
+      "owner": "History and support",
+      "control": "Redacted bounded events, no uploads, escaped labels, no secrets, owner preview before sharing.",
+      "negative_test": "Use synthetic hostile labels and canary values. Review history, failure paths, event logs, exports and installer logs.",
+      "residual": "Users may independently provide screenshots or system reports.",
+      "campaign": "L01",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R15",
+      "risk": "Battery use, CPU wakeups or persistent allocations grow silently.",
+      "owner": "Resource budget",
+      "control": "Event waits, no healthy scans, bounded storage, rate budgets and no resident web renderer.",
+      "negative_test": "Repeated wake, late callbacks, slow endpoints, repeated settings windows and extended idle traces.",
+      "residual": "Impact depends on radio, proxy and power hardware.",
+      "campaign": "L09",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R16",
+      "risk": "A stopped job is reported as recovered because the PC is online.",
+      "owner": "Outcome reporting",
+      "control": "Require independent progress before claiming the workload result.",
+      "negative_test": "Keep the machine reachable and the job stopped until after remote login.",
+      "residual": "External app cooperation may be unavailable.",
+      "campaign": "L18",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R17",
+      "risk": "Shared external control service exceeds budget or logs personal metadata.",
+      "owner": "Probe operations",
+      "control": "Disclose endpoints and cadence, disable payload retention, watch aggregate volume, apply error budgets, stop and retire endpoints independently.",
+      "negative_test": "Use synthetic saturation, certificate expiry and endpoint withdrawal. Verify graceful degradation.",
+      "residual": "The provider can still see IP and timing metadata.",
+      "campaign": "L06",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R18",
+      "risk": "A reinstall or damaged clock restores old privileges or spends an extra action.",
+      "owner": "Installer and journal",
+      "control": "Persist revocations and action reservations outside UI history, block new authority on ambiguous clock or state.",
+      "negative_test": "Interrupt migrations at each commit, roll back executable, restore an old snapshot of preferences only.",
+      "residual": "A deliberate full administrative reinstall needs independent re-enrollment.",
+      "campaign": "L10",
+      "release_blocker_if_uncontrolled": true
+    }
+  ]
+}

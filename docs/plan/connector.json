@@ -1,0 +1,76 @@
+{
+  "contract": "Vellore hostel pilot proposal. No credential values, addresses or submission code.",
+  "authorization": "Owner-confirmed special permission for VIT Vellore hostel and own enrolled accounts.",
+  "v0_1": {
+    "connector_installed": false,
+    "automatic_browser_launch": false,
+    "portal_credential_storage": false,
+    "automatic_sign_in": false
+  },
+  "v0_x": {
+    "required": [
+      "authorized automatic reauthentication during normal use",
+      "locked reauthentication",
+      "cold boot with no interactive Windows sign-in",
+      "operator result and fresh path check",
+      "revocation and safe device handoff"
+    ],
+    "verified": false
+  },
+  "states": [
+    {
+      "id": "dorm_network",
+      "purpose": "Choose the exact saved, witnessed Vellore hostel profile",
+      "guard": "Unbound, changed or downgraded profile blocks any credential use."
+    },
+    {
+      "id": "verification",
+      "purpose": "Verify the operator and sign-in contract",
+      "guard": "Use the approved status interface. Site unknown, TLS failure or changed terms require assistance."
+    },
+    {
+      "id": "enrollment",
+      "purpose": "Enroll this account for this PC",
+      "guard": "Separate consent for signed-in use and for use while locked or before Windows sign-in."
+    },
+    {
+      "id": "probe",
+      "purpose": "Already online?",
+      "guard": "A valid session needs no secret. A confirmed login requirement on an approved path can proceed."
+    },
+    {
+      "id": "reserve",
+      "purpose": "Reserve one transaction before reading the protected authorization",
+      "guard": "Persist owner, credential generation, incident, cooldown and reservation. Concurrent jobs lose."
+    },
+    {
+      "id": "submit",
+      "purpose": "Submit once under the approved operator method",
+      "guard": "New challenge, refusal or uncertainty becomes a sticky stop."
+    },
+    {
+      "id": "verify",
+      "purpose": "Validate session and fresh selected-path reachability",
+      "guard": "Site success alone leaves the result unverified."
+    },
+    {
+      "id": "ready",
+      "purpose": "Record current authorization, proof times and next legitimate expiry indication",
+      "guard": "No credential in status, logs or history. External heartbeat conveys separate evidence."
+    },
+    {
+      "id": "revoke",
+      "purpose": "Use another device, pause, rotate or forget",
+      "guard": "Immediately stop pending work, invalidate generation and retire the authorization once permanently revoked."
+    }
+  ],
+  "policy": "policy.json",
+  "cases": "../research/vellore.json",
+  "lab_campaigns": [
+    "L15",
+    "L16",
+    "L17",
+    "L18"
+  ],
+  "recovery_if_uncertain": "Block duplicate sends, verify status without changing it, then require owner reconciliation if still ambiguous. Do not reset hardware or auto-logon."
+}
