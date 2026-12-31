@@ -1,0 +1,197 @@
+{
+  "kind": "Analytical illustrations. No observed NetBruh rates or hardware.",
+  "days": 30,
+  "seconds_awake_per_day": 86400,
+  "rounds_in_default_window": 21600,
+  "period_s": 120,
+  "onset": "Uniform relative to one stable fixed cadence. Processing and scheduling delays excluded.",
+  "duration": "k-th result nominal start spans (k-1)*period to k*period, assuming a sustained eligible failure and no skipped slots.",
+  "cadence": [
+    {
+      "period_s": 5,
+      "rounds_day": 17280,
+      "first_s_average": 2.5,
+      "two_s_range": [
+        5,
+        10
+      ],
+      "three_s_range": [
+        10,
+        15
+      ],
+      "six_s_range": [
+        25,
+        30
+      ],
+      "one_exchange_8_kib_for_30d_mib": 4050
+    },
+    {
+      "period_s": 15,
+      "rounds_day": 5760,
+      "first_s_average": 7.5,
+      "two_s_range": [
+        15,
+        30
+      ],
+      "three_s_range": [
+        30,
+        45
+      ],
+      "six_s_range": [
+        75,
+        90
+      ],
+      "one_exchange_8_kib_for_30d_mib": 1350
+    },
+    {
+      "period_s": 30,
+      "rounds_day": 2880,
+      "first_s_average": 15,
+      "two_s_range": [
+        30,
+        60
+      ],
+      "three_s_range": [
+        60,
+        90
+      ],
+      "six_s_range": [
+        150,
+        180
+      ],
+      "one_exchange_8_kib_for_30d_mib": 675
+    },
+    {
+      "period_s": 60,
+      "rounds_day": 1440,
+      "first_s_average": 30,
+      "two_s_range": [
+        60,
+        120
+      ],
+      "three_s_range": [
+        120,
+        180
+      ],
+      "six_s_range": [
+        300,
+        360
+      ],
+      "one_exchange_8_kib_for_30d_mib": 337.5
+    },
+    {
+      "period_s": 120,
+      "rounds_day": 720,
+      "first_s_average": 60,
+      "two_s_range": [
+        120,
+        240
+      ],
+      "three_s_range": [
+        240,
+        360
+      ],
+      "six_s_range": [
+        600,
+        720
+      ],
+      "one_exchange_8_kib_for_30d_mib": 168.75
+    },
+    {
+      "period_s": 300,
+      "rounds_day": 288,
+      "first_s_average": 150,
+      "two_s_range": [
+        300,
+        600
+      ],
+      "three_s_range": [
+        600,
+        900
+      ],
+      "six_s_range": [
+        1500,
+        1800
+      ],
+      "one_exchange_8_kib_for_30d_mib": 67.5
+    }
+  ],
+  "correlation_assumption": "Stationary two-state Markov observation sequence. q is unconditional miss probability. c is conditional probability of a miss after a miss.",
+  "window_formula": "(N-k+1)*q*c^(k-1). Expected count of overlapping k-miss windows, not incidents or actions.",
+  "sensitivity": [
+    {
+      "name": "One control with independent outcomes",
+      "round_miss_probability": 0.01,
+      "miss_given_previous_miss": 0.01,
+      "expected_overlapping_windows_for_k": {
+        "1": 216,
+        "2": 2.1599,
+        "3": 0.021598,
+        "6": 2.1595e-8
+      }
+    },
+    {
+      "name": "Both controls fail independently within and across rounds",
+      "round_miss_probability": 0.0001,
+      "miss_given_previous_miss": 0.0001,
+      "expected_overlapping_windows_for_k": {
+        "1": 2.16,
+        "2": 0.00021599,
+        "3": 2.1598e-8,
+        "6": 2.1595e-20
+      }
+    },
+    {
+      "name": "Common cause shared by controls, independent across rounds",
+      "round_miss_probability": 0.01,
+      "miss_given_previous_miss": 0.01,
+      "expected_overlapping_windows_for_k": {
+        "1": 216,
+        "2": 2.1599,
+        "3": 0.021598,
+        "6": 2.1595e-8
+      }
+    },
+    {
+      "name": "Common cause shared by controls, likely to persist",
+      "round_miss_probability": 0.01,
+      "miss_given_previous_miss": 0.5,
+      "expected_overlapping_windows_for_k": {
+        "1": 216,
+        "2": 107.995,
+        "3": 53.995,
+        "6": 6.7484375
+      }
+    }
+  ],
+  "history_example": {
+    "receiver": "Healthchecks.io Hobbyist, as listed 2026-12-31",
+    "source": "https://healthchecks.io/pricing/",
+    "logs_per_job": 100,
+    "interval_s": 120,
+    "elapsed_oldest_to_newest_min": 198,
+    "assuming": "Success only, one log entry per ping, constant spacing, no other entries."
+  },
+  "bounded_test_example": {
+    "method": "One-sided 95% upper bound on independent, identically distributed, per-trial binary event probability with zero failures. p=1-(0.05)^(1/n).",
+    "examples": [
+      {
+        "trials": 30,
+        "upper_bound_percent": 9.5034
+      },
+      {
+        "trials": 100,
+        "upper_bound_percent": 2.9513
+      },
+      {
+        "trials": 300,
+        "upper_bound_percent": 0.99361
+      },
+      {
+        "trials": 3000,
+        "upper_bound_percent": 0.099808
+      }
+    ],
+    "warning": "Repeated trials on one machine are correlated. These are illustrative bounds, not a claim."
+  }
+}

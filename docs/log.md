@@ -55,3 +55,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Added [path evidence](research/connectivity.md), [portal findings](research/portals.md), [remote readiness](research/remote-readiness.md) and [ten tool-specific experiences](research/feedback.md). The companion JSON includes candidate cases. No live networks were changed.
 - A working path and an outside alert are independent. A responsive check-in endpoint can ignore a request. Verify actual receipt, a missing-ping alert and subsequent recovery remotely.
 - The service-specific pilot design and longer-range network options follow. The VIT project permission supersedes the earlier general reading of the old PDF.
+
+### 00:19 · Reboot authentication, installer and timing analysis
+
+- [Vellore research](research/vellore.md) distinguishes the Windows service identity and the portal identity. The [16 pilot cases](research/vellore.json) include an uncertain submission across restart. A VIT-specific alternative’s two reviewed installers use a startup entry that runs at sign-in.
+- [Distribution](research/distribution.md) separates the per-user EXE from an optional machine component. [Timing](research/timing.md) quantifies delay, shared-failure assumptions and the limited evidence in a clean demonstration.
+- The release boundary, portal, remote, connectivity and feedback checkpoint reached GitHub in `e86c3d6`. Finish the hosting and long-range research before selecting the design.

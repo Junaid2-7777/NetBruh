@@ -1,0 +1,144 @@
+{
+  "as_of_utc": "2026-12-31",
+  "topic": "VIT Vellore hostel connection before Windows sign-in",
+  "status": "Research and validation design only",
+  "authority": {
+    "basis": "Project owner confirmed special permission for this pilot. The older general campus document is outdated.",
+    "site": "VIT Vellore hostel Wi-Fi",
+    "applies_to": "Enrolled owner on their own authorized device",
+    "general_endorsement_claimed": false
+  },
+  "requirements": {
+    "v0_1_login": false,
+    "later_v0_x_required": [
+      "Automatic sign-in using the owner's authorization",
+      "Reauthentication on confirmed expiry",
+      "Reboot before Windows sign-in",
+      "Verification through the selected Wi-Fi interface",
+      "Stop, rotate and revoke even when offline"
+    ]
+  },
+  "evidence": {
+    "possible_system": "ProntoNetworks is a lead from third-party listings only.",
+    "public_support": "https://hostelwifi.vit.ac.in/",
+    "current_site_protocol_verified": false,
+    "boot_authentication_demonstrated": false,
+    "operator_inputs": [
+      "authoritative origin, transport and tenant",
+      "noninteractive method before external access",
+      "status, challenge and success contract",
+      "session expiry, concurrency, logout and denial rules",
+      "test environment and revocation path"
+    ]
+  },
+  "candidates": [
+    "Per-device revocable operator credential where available",
+    "Owner-enrolled credential in a dedicated service account using current-identity DPAPI",
+    "Service-scoped key via CNG if the simpler store fails qualification"
+  ],
+  "exclusions": [
+    "Interactive desktop dependency at boot",
+    "Reading a personal vault from the general watchdog",
+    "Shared or guessed credentials",
+    "Router admin, OS auto-logon, blind browser replay",
+    "Public credential, site endpoint or private portal trace in the repository"
+  ],
+  "scenarios": [
+    {
+      "id": "V01",
+      "given": "Authorized hostel profile, reboot, no user session, delayed access point",
+      "expect": "Wait for an approved association. When captivity and identity are confirmed, authenticate once and verify the Wi-Fi path before any local or remote sign-in.",
+      "executed": false
+    },
+    {
+      "id": "V02",
+      "given": "Power returns to a captive network with no outside DNS or identity provider access",
+      "expect": "Use only an operator-supported path available during captivity. If unavailable hold and use an approved alternative. Never loop.",
+      "executed": false
+    },
+    {
+      "id": "V03",
+      "given": "Already authorized session after reboot",
+      "expect": "Check the selected path. No secret read or duplicate submission.",
+      "executed": false
+    },
+    {
+      "id": "V04",
+      "given": "Caller-controlled redirect to a different origin, untrusted IP or certificate warning",
+      "expect": "No secret release or automatic follow. Show the mismatch without logging an address.",
+      "executed": false
+    },
+    {
+      "id": "V05",
+      "given": "Credential rejected, one-time challenge or session bound to another device",
+      "expect": "Stop. No second automatic attempt. Preserve the other session. Notify the owner through an available channel.",
+      "executed": false
+    },
+    {
+      "id": "V06",
+      "given": "Machine restarts after a request leaves but before confirmation",
+      "expect": "Persist the uncertain state. Use a side-effect-free status check. Require reconciliation before a new submission.",
+      "executed": false
+    },
+    {
+      "id": "V07",
+      "given": "Lock or interactive session change while the machine connector is active",
+      "expect": "Apply the pre-enrolled policy. Keep an exclusive lease. Do not hand the secret to the desktop or issue concurrent requests.",
+      "executed": false
+    },
+    {
+      "id": "V08",
+      "given": "Owner chooses Use another device then signs out and reboots",
+      "expect": "Durable hold survives. No automated access until explicit resumption.",
+      "executed": false
+    },
+    {
+      "id": "V09",
+      "given": "User withdraws consent offline, removes the profile or selects Forget",
+      "expect": "Revoke locally before deletion, reject jobs immediately. Report unavailable remote revocation separately.",
+      "executed": false
+    },
+    {
+      "id": "V10",
+      "given": "A different local account, the watchdog or the repair helper requests the portal secret",
+      "expect": "Deny retrieval. No IPC operation returns it. Independently verify access boundaries with synthetic data.",
+      "executed": false
+    },
+    {
+      "id": "V11",
+      "given": "Update rolls back or connector profile is replaced, unreadable or corrupted",
+      "expect": "Never fall back to plaintext or another account. Hold on uncertain state. No old consent or denial may be resurrected.",
+      "executed": false
+    },
+    {
+      "id": "V12",
+      "given": "One current service credential succeeds but a secondary application is unavailable",
+      "expect": "Report access and application status separately. Do not reauthenticate from one application failure.",
+      "executed": false
+    },
+    {
+      "id": "V13",
+      "given": "A v0.1 installation encounters the hostel portal",
+      "expect": "No connector, secret store, automatic launch or submission. Preserve a useful connection or try an authorized alternative under the queue rules.",
+      "executed": false
+    },
+    {
+      "id": "V14",
+      "given": "Association changes while the operator response is in flight",
+      "expect": "Invalidate the result. No credential replay to a second network. Mark an already-sent request unresolved.",
+      "executed": false
+    },
+    {
+      "id": "V15",
+      "given": "Later genuine expiry after a verified new session",
+      "expect": "Admit exactly one new transaction only if session state, budget, consent, network and identity are current. Expiry is not simulated by an ordinary outage.",
+      "executed": false
+    },
+    {
+      "id": "V16",
+      "given": "Operator endpoint, protocol version or terms change",
+      "expect": "Require a reviewed update or interactive process before additional use. Keep Wi-Fi selection independent.",
+      "executed": false
+    }
+  ]
+}

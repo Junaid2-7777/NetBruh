@@ -1,0 +1,83 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "topic": "Windows distribution evidence and lab checklist",
+  "phase": "Research. No packages were built, signed or installed.",
+  "v0_1": {
+    "scope": "Per-user x64 desktop and default-on, visibly optional start at sign-in",
+    "candidate": "Inno Setup per-user installer",
+    "components_excluded": [
+      "service",
+      "elevated repair helper",
+      "portal connector",
+      "persistent browser",
+      "unattended updater"
+    ]
+  },
+  "machine_mode": {
+    "scope": "Separately enrolled elevated installation in a protected machine path",
+    "candidate": "EXE bundle with machine MSI, explicit account and service lifetime",
+    "owner_state": "Separate machine policy, enrollment and user preferences. Preserve opt-outs."
+  },
+  "trials": [
+    {
+      "id": "I01",
+      "test": "Current-user .exe install with no administrator prompt and clear default start-at-sign-in choice",
+      "executed": false
+    },
+    {
+      "id": "I02",
+      "test": "Settings or Task Manager disables startup. Repair, re-launch and upgrade respect the decision.",
+      "executed": false
+    },
+    {
+      "id": "I03",
+      "test": "Second launch activates the existing owner window. Exactly one recovery worker can issue actions.",
+      "executed": false
+    },
+    {
+      "id": "I04",
+      "test": "Explorer restarts or hides the icon. Start menu, Pause and settings still work.",
+      "executed": false
+    },
+    {
+      "id": "I05",
+      "test": "Keyboard and Narrator can enroll, reorder, pause, exclude, inspect and exit. No color-only indicators.",
+      "executed": false
+    },
+    {
+      "id": "I06",
+      "test": "Distinct Windows users and elevation under a different admin account. The enrolled owner remains correct.",
+      "executed": false
+    },
+    {
+      "id": "I07",
+      "test": "Machine component install fails or UAC is cancelled. Prior configuration and normal tray still work.",
+      "executed": false
+    },
+    {
+      "id": "I08",
+      "test": "Upgraded desktop and old service disagree. Stop writes and migrate or roll back without resurrecting authority.",
+      "executed": false
+    },
+    {
+      "id": "I09",
+      "test": "Failure during active repair. Restore or enter a known safe state before completing the upgrade.",
+      "executed": false
+    },
+    {
+      "id": "I10",
+      "test": "Uninstall while offline. No orphan worker, service, local authorization, autorun, key or pending reset.",
+      "executed": false
+    },
+    {
+      "id": "I11",
+      "test": "Untrusted file identity, downgrade or wrong architecture. Reject upgrade and preserve the last working build.",
+      "executed": false
+    },
+    {
+      "id": "I12",
+      "test": "Sign-in followed by sign-out and first cold boot with machine mode enabled. Only an authorized machine policy remains active.",
+      "executed": false
+    }
+  ]
+}

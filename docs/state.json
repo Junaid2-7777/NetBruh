@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-31T00:14Z",
+  "updated_utc": "2026-12-31T00:19Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -47,17 +47,21 @@
     {
       "commit": "4f9860c",
       "work": "Define Windows recovery boundaries and record the Vellore boot requirement"
+    },
+    {
+      "commit": "e86c3d6",
+      "work": "Separate v0.1 reconnection from later unattended access and portal work"
     }
   ],
   "progress": [
-    "Core field work, feedback, market, Windows, reachability, remote readiness and portal evidence on disk.",
-    "Reproducible five-runtime comparison documented.",
-    "Further technical evidence for the Vellore connector, distribution and ambitious later options in progress."
+    "Confirmed dorm reference, public field research, product and code comparisons and five-runtime experiment documented.",
+    "Technical evidence includes Windows, installer, internet attribution, Vellore and cold boot, 16 Vellore pilot cases and timing sensitivity.",
+    "Completing the hosting, long-range research and source inventory."
   ],
   "open_work": [
-    "Research authorized Vellore hostel pre-sign-in connector, deployment and recovery dependencies.",
-    "Integrate remaining primary evidence, then synthesize and stress-test the product, plans and tests.",
-    "Validate all documents and synchronize main."
+    "Consolidate the final technical research and source inventory.",
+    "Select and stress-test the priority recovery experience, later watchdog, Vellore integration and longer-term roadmap.",
+    "Verify all files and bring main into sync."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
