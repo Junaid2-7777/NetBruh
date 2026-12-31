@@ -1,6 +1,6 @@
 # Teach a Wi-Fi sign-in once
 
-[Field and result contract](portal-builder.json) · [Browser study](../research/browser-runtime.md) · [Storage and deletion](../research/local-vault.md) · [Vellore before Windows sign-in](vellore.md)
+[Field and result contract](portal-builder.json) · [What five tools teach us](../research/portal-ux.md) · [Browser study](../research/browser-runtime.md) · [Storage and deletion](../research/local-vault.md) · [Vellore before Windows sign-in](vellore.md)
 
 **Later than v0.1.** The owner can configure an ordinary supported sign-in page for a network without asking NetBruh to ship a site-specific update. Choose the network, show the page once, add as many fields as the form needs, confirm the one finishing action and watch a test. If that reliably restores service, the owner can let NetBruh repeat the interaction. Hidden Chromium is the last step. This is a design and acceptance plan. No real credentials or site configuration belong in this repository.
 

@@ -1,0 +1,246 @@
+{
+  "title": "Portal configuration and form-assistant comparison",
+  "reviewed_utc": "2026-12-31",
+  "scope": "Configurable helper after v0.1. Public guides and public feedback only.",
+  "notes": "portal-ux.md",
+  "limitations": [
+    "No installation or sign-in",
+    "No verification of storage, erasure, notification delivery or reliability",
+    "Evidence from other platforms cannot establish Windows behavior"
+  ],
+  "guides": [
+    {
+      "id": "UX1",
+      "product": "WiFi Web Login",
+      "platform": "Android",
+      "configure": "Four ordered values or a demonstrated multi-page sequence. Review and edit steps per network.",
+      "submit": "Repeats recorded choices and clicks.",
+      "result": "Internet checks. The guide describes a fallback to automatic mode after repeated unsuccessful recordings.",
+      "storage": "The vendor describes private storage on the phone with saved credential references and no transient fields in recordings. The privacy notice lists network name and login outcomes as collected.",
+      "delete": "Removing a recording restores normal automatic behavior. Per-network manual mode is separate.",
+      "unknown": "Erasure of underlying credentials and exact interpretation of failure.",
+      "sources": [
+        "https://www.wifiweblogin.com/guide.html",
+        "https://wifiweblogin.com/index.html",
+        "https://www.wifiweblogin.com/privacy.html"
+      ]
+    },
+    {
+      "id": "UX2",
+      "product": "wifi_login",
+      "platform": "Windows 11",
+      "configure": "Two fields per named network with optional destination, field selectors and button selector. Offers a saved-page test.",
+      "submit": "Background WebView2 fill and click.",
+      "result": "Reports test outcome and offers network notifications.",
+      "storage": "Maintainer describes current-user DPAPI protection.",
+      "delete": "Confirmed network configuration removal.",
+      "unknown": "Completeness of deletion and proof of account acceptance.",
+      "sources": [
+        "https://github.com/libook/wifi_login/blob/557071e4fde6fa9c609a3733b96a64e2c3703dae/README.md"
+      ]
+    },
+    {
+      "id": "UX3",
+      "product": "Bitwarden",
+      "platform": "Browser extension",
+      "configure": "Give a saved field a name matching the intended control. Link an existing account value or store a separate value.",
+      "submit": "Selecting the matching vault item fills fields. Page-load filling is off by default.",
+      "result": "Field population. The guides do not establish captive network recovery.",
+      "storage": "Vendor describes encryption before vault storage.",
+      "delete": "Deleted items can be recovered for 30 days unless permanently deleted sooner.",
+      "unknown": "Effect of removing one custom field on historical copies.",
+      "sources": [
+        "https://bitwarden.com/help/auto-fill-custom-fields/",
+        "https://bitwarden.com/help/auto-fill-browser/",
+        "https://bitwarden.com/help/what-encryption-is-used/",
+        "https://bitwarden.com/help/managing-items/"
+      ]
+    },
+    {
+      "id": "UX4",
+      "product": "1Password",
+      "platform": "Browser extension",
+      "configure": "Sign in to save a login. Optional extra fields on the saved item.",
+      "submit": "By default selection can submit automatically. Per-login and global switches.",
+      "result": "Browser sign-in. Page design can produce unexpected behavior.",
+      "storage": "Vendor describes encrypted vault storage and sync.",
+      "delete": "Archive suppresses suggestions and retains the item. Deletion allows 30 days of recovery unless permanently removed sooner.",
+      "unknown": "Whether arbitrary custom fields work with a particular portal or restore network access.",
+      "sources": [
+        "https://support.1password.com/save-fill-passwords/",
+        "https://support.1password.com/custom-fields/",
+        "https://support.1password.com/browser-autofill-security/",
+        "https://support.1password.com/1password-security/",
+        "https://support.1password.com/archive-delete-items/"
+      ]
+    },
+    {
+      "id": "UX5",
+      "product": "Wi-Fi Login",
+      "platform": "iPhone and iPad",
+      "configure": "Start with an existing Wi-Fi connection and check access.",
+      "submit": "Assisted sign-in. Precise submission behavior unspecified.",
+      "result": "Internet test and alerts on supported captive networks.",
+      "storage": "Developer privacy label lists crash diagnostics. Credential storage unspecified.",
+      "delete": "Unspecified.",
+      "unknown": "Mapping, notification reliability and retention. The privacy label is self-reported.",
+      "sources": [
+        "https://apps.apple.com/us/app/wi-fi-login/id1372426307"
+      ]
+    }
+  ],
+  "feedback": [
+    {
+      "id": "F1",
+      "guide_id": "UX1",
+      "date": "2020-03-17",
+      "channel": "Android, Google Play",
+      "observation": "Repeated session expiry made automatic connection useful.",
+      "outcome": "Reported benefit. A second app enabled Wi-Fi.",
+      "limit": "No attribution to the recorder or evidence of current reliability.",
+      "source": "https://play.google.com/store/apps/details?id=com.androidyou.wifiloginnew",
+      "rehearsal_ids": [
+        "R5"
+      ]
+    },
+    {
+      "id": "F2",
+      "guide_id": "UX3",
+      "date": "2022-01-08",
+      "channel": "Bitwarden Community",
+      "observation": "A field on a different page had no usable identifier.",
+      "outcome": "The original poster reported success with another item for that stage.",
+      "limit": "General web application. No evidence that every page can be mapped.",
+      "source": "https://community.bitwarden.com/t/custom-field-problem/36819/",
+      "rehearsal_ids": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "id": "F3",
+      "guide_id": "UX3",
+      "date": "2023-01-12",
+      "channel": "Chrome, Bitwarden Community",
+      "observation": "A user reported incorrect three-field filling and a temporary lockout during subsequent attempts.",
+      "outcome": "A participant reported success. The original poster still reported trouble on 2023-01-13.",
+      "limit": "No independent cause or successful resolution established for the reporter.",
+      "source": "https://community.bitwarden.com/t/how-to-autofill-3-fields/48730/",
+      "rehearsal_ids": [
+        "R1",
+        "R4"
+      ]
+    },
+    {
+      "id": "F4",
+      "guide_id": "UX5",
+      "date": "2023-07-28",
+      "channel": "iOS, App Store",
+      "observation": "Sign-in was reportedly quicker, but alerts did not arrive.",
+      "outcome": "Developer suggested reopening the app on 2023-07-30. No confirmed resolution.",
+      "limit": "No independent diagnosis or notification reliability measurement.",
+      "source": "https://apps.apple.com/us/app/wi-fi-login/id1372426307",
+      "rehearsal_ids": [
+        "R5"
+      ]
+    },
+    {
+      "id": "F5",
+      "guide_id": "UX4",
+      "date": "2024-06-26",
+      "channel": "Brave on macOS, 1Password Community",
+      "observation": "A later page advanced before a choice could be reviewed.",
+      "outcome": "Support described disabling automatic submission.",
+      "limit": "Historical user experience. Current default documented separately.",
+      "source": "https://www.1password.community/1password-at-home-31/autofill-now-immediately-submits-enters-feature-becomes-bug-14266",
+      "rehearsal_ids": [
+        "R3"
+      ]
+    }
+  ],
+  "rehearsals": [
+    {
+      "id": "R1",
+      "guide_ids": [
+        "UX1",
+        "UX2",
+        "UX3"
+      ],
+      "situation": "One, three and five rows with two references to one value in the larger forms.",
+      "expected": "The owner can identify and reorder rows by keyboard or pointer and inspect all purposes before entry."
+    },
+    {
+      "id": "R2",
+      "guide_ids": [
+        "UX1",
+        "UX3"
+      ],
+      "situation": "An ambiguous field appears on a later page.",
+      "expected": "Highlight the stage. Preserve previous rows for review. Ambiguous destinations require manual handling."
+    },
+    {
+      "id": "R3",
+      "guide_ids": [
+        "UX1",
+        "UX4"
+      ],
+      "situation": "An extra consent choice appears on a returning visit.",
+      "expected": "Stop before entry on that stage. Show the difference. Leave the decision to the owner."
+    },
+    {
+      "id": "R4",
+      "guide_ids": [
+        "UX1",
+        "UX3"
+      ],
+      "situation": "Timeout after an action followed by restart.",
+      "expected": "Preserve an unresolved outcome and block automatic repetition."
+    },
+    {
+      "id": "R5",
+      "guide_ids": [
+        "UX1",
+        "UX2",
+        "UX5"
+      ],
+      "situation": "Show link loss, session expiry and session acceptance without usable internet. Suppress the alert.",
+      "expected": "The owner can tell all three apart in local history. Distinguish acceptance from connectivity on the chosen path."
+    },
+    {
+      "id": "R6",
+      "guide_ids": [
+        "UX1",
+        "UX2",
+        "UX3",
+        "UX4"
+      ],
+      "situation": "Pause then forget during a queued visit.",
+      "expected": "Stop pending work. Pause keeps the mapping. Forget removes it, explains remaining local data and prohibits fallback. Server revocation is a separate operation."
+    }
+  ],
+  "study": {
+    "status": "Proposed only",
+    "method": "Alternate order of an assisted prompt and an editable field list. Use synthetic pages and dummy data only.",
+    "measure": [
+      "completion",
+      "elapsed time",
+      "corrections",
+      "help requests",
+      "incorrect predictions"
+    ],
+    "exclude": [
+      "page contents",
+      "values",
+      "network names",
+      "screenshots"
+    ],
+    "decision": "Prefer the simpler assisted path for equivalent results. Require fewer interventions on repeat visits and correct owner understanding before considering unattended use.",
+    "blocking": [
+      "unintended disclosure",
+      "unreviewed change of consent",
+      "duplicate action",
+      "automatic use after removal"
+    ],
+    "scope": "Same behavior for an optional headless runner. No general pre-sign-in authority."
+  }
+}

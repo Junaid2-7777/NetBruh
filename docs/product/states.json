@@ -186,13 +186,15 @@
       "id": "unconfirmed",
       "headline": "Couldn't verify this connection",
       "action": "View details",
-      "rule": "Explain missing evidence"
+      "rule": "Explain missing evidence. Only offer a named, freshly eligible, different choice when this uncertainty is the sole hold.",
+      "secondary_action": "Try {nextApproved} now"
     },
     {
       "id": "captive",
       "headline": "Sign-in may be required",
       "action": "Wi-Fi settings",
-      "rule": "No v0.1 launch or submission"
+      "rule": "No v0.1 launch or submission",
+      "secondary_action": "Try {nextApproved} now"
     },
     {
       "id": "outside",
@@ -229,6 +231,24 @@
       "headline": "Hostel access needs you",
       "action": "Review authorization",
       "rule": "Later v0.x only. No secret in the notification."
+    },
+    {
+      "id": "expires",
+      "headline": "Your last tested backup expires in 7 days",
+      "action": "Retest while connected",
+      "rule": "One reminder. No background visit or automatic downgrade."
+    },
+    {
+      "id": "expired",
+      "headline": "No tested backup",
+      "action": "Connect in Windows to retest",
+      "rule": "Also offer a distinct link-only setup and explicit re-arming."
+    },
+    {
+      "id": "stale_offer",
+      "headline": "Your options changed",
+      "action": "Review the next choice",
+      "rule": "No silent target substitution or second join."
     }
   ],
   "test_expectations": [
@@ -236,6 +256,7 @@
     "Close window keeps the tray. Exit ends basic mode. Later machine mode indicates what still runs.",
     "Preview cannot issue joins, network requests or credential actions.",
     "Pause and revocation invalidate outstanding decisions without a stale draft resurrecting them.",
-    "No private names on shared surfaces or exports."
+    "No private names on shared surfaces or exports.",
+    "Revalidate the named target on click. Release only the portal clue or uncertain current access hold. Spend the offer on one request with no follow-up cascade."
   ]
 }

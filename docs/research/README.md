@@ -12,9 +12,11 @@ A person leaves a laptop running and returns to a dead transfer. Sometimes the W
 | Who has this problem? | [Field reports and guides](field-notes.md) · [Tool feedback](feedback.md) | [Nine YouTube caption tracks](videos.json) · [Ten user experiences](feedback.json) including contrary evidence |
 | What can people already use? | [Alternatives and four pinned code reviews](products.md) | [38 product and platform entries](products.json) |
 | Which Windows operations are real? | [Profiles, events and repair](windows-recovery.md) · [Release engineering](distribution.md) | [Capability matrix](windows-recovery.json) · [Installer tests](distribution.json) |
+| What survives a restart or failed resolver? | [Observable profile continuity](profile-continuity.md) · [DNS failure and its limits](offline-dns.md) | [Eight identity cases](profile-continuity.json) · [Ten DNS experiments](offline-dns.json) |
 | When should a backup be tried? | [Attributing a check to Wi-Fi](connectivity.md) · [Timing sensitivity](timing.md) | [Cases and timelines](connectivity.json) · [Delay and correlation model](timing.json) |
 | Who runs the checks? | [Hosting, capacity and metadata](probe-hosting.md) | [Price assumptions and demand scenarios](probe-hosting.json) |
 | How does real sign-in differ from Wi-Fi association? | [Captive access](portals.md) · [Vellore hostel boot access](vellore.md) | [Portal matrix](portals.json) · [Vellore qualification](vellore.json) |
+| Which setup choices have worked or confused owners? | [Five sign-in tools and firsthand reports](portal-ux.md) | [Six proposed comparisons](portal-ux.json) |
 | How can an owner teach NetBruh a sign-in page? | [Field and action behavior](form-behavior.md) · [Choosing a browser](browser-runtime.md) | [32 proposed cases](form-behavior.json) · [Ten measured launches](lab/browser-results.json) · [Experiment source](lab/browser.md) |
 | How can an owner remember and delete the values? | [Local storage and its limits](local-vault.md) | [13 proposed lifecycle checks](local-vault.json) |
 | How does a remote owner know the job survived? | [Power, boot and remote access](remote-readiness.md) | [Trial worksheet](remote-readiness.json) |

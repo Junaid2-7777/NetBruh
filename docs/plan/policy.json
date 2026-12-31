@@ -72,7 +72,17 @@
       "unapproved_enterprise_prompt",
       "policy_managed_without_operator_support"
     ],
-    "link_only_stability": "240 seconds confirmed stable matching association, label internet unchecked"
+    "link_only_stability": "240 seconds confirmed stable matching association, label internet unchecked",
+    "restart": "Preserve approval of exact observed binding, discard and recheck live evidence before dispatch and negotiated properties afterward.",
+    "retire": [
+      "observed_removal",
+      "rename",
+      "known_replacement",
+      "binding_change",
+      "security_downgrade",
+      "revocation"
+    ],
+    "limitation": "Indistinguishable same-label replacement while the worker is stopped can match the approved fields."
   },
   "selection": {
     "algorithm": "first eligible in committed order",
@@ -113,7 +123,45 @@
       "already_tried",
       "current_failed_path"
     ],
-    "pass_carry": "A path that proved unusable stays tried for the current pass. Reorder preserves tried identities."
+    "pass_carry": "A path that proved unusable stays tried for the current pass. Reorder preserves tried identities.",
+    "tried_unit": "advertised choice indexed by exact SSID, BSS type and security across profile aliases",
+    "failed_path_exclusion": "for that pass and current association, not a wall-clock block on a genuinely lost and returned AP",
+    "same_profile_refresh": {
+      "opt_in": true,
+      "requires": "no eligible alternative, same associated path, cooldown elapsed and two latest qualifying misses",
+      "max_per_incident": 1,
+      "overrides_only": "tried_current_path",
+      "consume_join_token": true
+    },
+    "manual_named_offer": {
+      "holds_releasable": [
+        "portal_hint",
+        "uncertain_current_path"
+      ],
+      "requires_unlocked_owner": true,
+      "target": "first currently eligible different advertised choice",
+      "bound_to": [
+        "owner",
+        "target",
+        "association",
+        "route",
+        "revision",
+        "incident",
+        "reason"
+      ],
+      "revalidate_all_guards": true,
+      "max_joins_per_offer": 1,
+      "allow_substitute": false,
+      "auto_cascade": false
+    },
+    "preclassification_discovery": {
+      "trigger": "previously approved link drops and owner intent is not yet clear",
+      "invalidate_pre_drop_list": true,
+      "shared_scan_budget": true,
+      "timeout_is_absence": false,
+      "accept_fresh_os_update": true,
+      "obey_owner_stop": true
+    }
   },
   "timers": {
     "event_coalesce_s": 1,
@@ -184,11 +232,17 @@
         "control_rotation"
       ],
       "route_change": "invalidate live samples, preserve calibration only within same qualified class",
-      "link_only_can_use_uncalibrated": true
+      "link_only_can_use_uncalibrated": true,
+      "warn_before_last_standby_expiry_days": 7,
+      "expiry": "earlier of the two independent successes plus max_age_days",
+      "expire_at_limit": true,
+      "renew_by_surprise_join": false,
+      "downgrade_automatically": false
     },
     "second_family_stagger_ms": 250,
     "dns_budget_s": 2,
-    "family_strategy": "Resolve both eligible families in parallel. Start next family transport by 250 ms after first when available, without waiting for failure. One challenge request on the selected connection. Incomplete negative coverage remains unknown."
+    "family_strategy": "Resolve both eligible families in parallel. Start next family transport by 250 ms after first when available, without waiting for failure. One challenge request on the selected connection. Incomplete negative coverage remains unknown.",
+    "resolver_failure": "Break misses. Automatic hold. Named approved manual backup under all guards. Independent address experiments observation-only."
   },
   "watchdog": {
     "first_release": "later v0.x",

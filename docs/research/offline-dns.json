@@ -1,0 +1,219 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "status": "proposal_only",
+  "scope": "Ranked recovery while Wi-Fi stays associated and the Windows resolver fails",
+  "depends_on": [
+    "../plan/recovery.md",
+    "../plan/device-lab.md",
+    "connectivity.md",
+    "probe-hosting.md"
+  ],
+  "default_on_resolution_failure": {
+    "hold": true,
+    "reset_streak": true,
+    "offer": "Try the next named approved backup once",
+    "recheck_target_and_all_guards": true,
+    "implicit_substitutions": 0,
+    "maximum_join_commands_per_click": 1
+  },
+  "options": {
+    "manual": "recommended_default",
+    "cached_or_shared_ip": "reject",
+    "numeric_https_ip_identity": "reject",
+    "named_services_with_reserved_addresses": "gated_lab_only"
+  },
+  "pilot": {
+    "mode": "observation_only",
+    "permitted_operators": 2,
+    "approved_project_origins": 2,
+    "transport": "Reserved peer chosen at enrollment, named HTTPS with full Windows trust and revocation",
+    "requires": [
+      "explicit owner and operator approval per path",
+      "current signed peer list",
+      "normal Windows DNS and authenticated echo qualification per origin and family",
+      "current guard checks and route evidence per attempt"
+    ],
+    "forbidden": [
+      "arbitrary addresses, last DNS answers or third-party destinations",
+      "changing resolution or using direct traffic to avoid controls",
+      "relaxing TLS or collecting user identifiers",
+      "automatic joins, hardware or login actions from pilot observations"
+    ],
+    "disable_if": [
+      "proxy or PAC",
+      "VPN",
+      "managed policy, DNS filtering or mandatory encrypted DNS",
+      "sign-in clue",
+      "translation dependency",
+      "permission or configuration uncertainty",
+      "time, signature, version or route uncertainty"
+    ],
+    "rotation": {
+      "proposed_max_validity_hours": 24,
+      "renewal_by_probe": false,
+      "requalify_on_change": true,
+      "hold_old_reservation_through_grant_expiry": true,
+      "unresolved": "Offline revocation delay.",
+      "channel": "normal trusted online updates"
+    },
+    "budget": {
+      "awake_seconds_between_slots": 120,
+      "max_origins_per_scheduled_round": 2,
+      "seconds_per_origin": 6,
+      "seconds_for_resolution": 2,
+      "max_peers_per_origin_per_usable_family": 1
+    },
+    "hypothetical_miss": "Confirmed resolver timeouts for both controls plus attributed pre-TLS TCP connect timeouts for all required peers and families, no contradictory evidence.",
+    "consecutive_required": 2,
+    "reset_on": [
+      "partial, ambiguous or contrary result",
+      "interrupted slot sequence",
+      "association, route, policy, binding, pair or evidence class change"
+    ],
+    "privacy": [
+      "disclose source IP, timing and metadata visibility",
+      "minimize retention",
+      "no persistent identifiers or payload logs"
+    ]
+  },
+  "cases": [
+    {
+      "id": "resolver_down_echo_ok",
+      "fixture": "resolver_down_echo_ok",
+      "expected": "hold_partial"
+    },
+    {
+      "id": "dns_deadline_only",
+      "fixture": "dns_deadline_only",
+      "expected": "hold_unknown"
+    },
+    {
+      "id": "nxdomain_or_servfail",
+      "fixture": "nxdomain_or_servfail",
+      "expected": "hold_no_vote"
+    },
+    {
+      "id": "tcp_refused",
+      "fixture": "tcp_refused",
+      "expected": "hold_no_vote"
+    },
+    {
+      "id": "post_connect_failure",
+      "fixture": "post_connect_failure",
+      "expected": "hold_no_vote"
+    },
+    {
+      "id": "family_incomplete_or_alive",
+      "fixture": "family_incomplete_or_alive",
+      "expected": "hold_no_vote"
+    },
+    {
+      "id": "confirmed_combined_timeouts_first_round",
+      "fixture": "confirmed_combined_timeouts_first_round",
+      "expected": "shadow_miss_only"
+    },
+    {
+      "id": "same_combined_timeouts_second_round",
+      "fixture": "same_combined_timeouts_second_round",
+      "expected": "shadow_trial_only"
+    },
+    {
+      "id": "both_controls_dropped_and_workload_alive",
+      "fixture": "both_controls_dropped_and_workload_alive",
+      "expected": "false_trial_if_indistinguishable_stop"
+    },
+    {
+      "id": "expired_peer_reservation_or_policy_change",
+      "fixture": "expired_peer_reservation_or_policy_change",
+      "expected": "disable_direct"
+    }
+  ],
+  "gate": {
+    "status": "unrun",
+    "stop_on": [
+      "combined failure indistinguishable from control-only filtering",
+      "insufficient phase and route evidence within budget"
+    ],
+    "measure": [
+      "false hypothetical trials",
+      "missed outages",
+      "time to hypothetical decision",
+      "time to verified backup on separately authorized manual runs",
+      "wire cost including configuration and trust services"
+    ]
+  },
+  "sources": {
+    "cfedge": {
+      "url": "https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/",
+      "evidence": "Shared addresses of proxied hostnames."
+    },
+    "awsurl": {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
+      "evidence": "A stable function URL is documented."
+    },
+    "rfc95": {
+      "url": "https://www.rfc-editor.org/rfc/rfc9525.html",
+      "evidence": "An IP-ID matches the exact address in a certificate."
+    },
+    "rfc60": {
+      "url": "https://www.rfc-editor.org/rfc/rfc6066.html",
+      "evidence": "HostName excludes IP literals."
+    },
+    "le": {
+      "url": "https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability",
+      "evidence": "160-hour validity for this CA's IP certificates."
+    },
+    "awsg": {
+      "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+      "evidence": "Dual-stack static anycast addresses can be lost upon deletion."
+    },
+    "ddo": {
+      "url": "https://docs.digitalocean.com/products/networking/reserved-ips/",
+      "evidence": "Reserved IPv4 and IPv6 addresses can be reassigned."
+    },
+    "hproxy": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen",
+      "evidence": "Automatic proxy choice considers user and interface."
+    },
+    "ddns": {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-name-resolution",
+      "evidence": "Windows VPN namespace policy."
+    },
+    "wincldns": {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-dnsclient",
+      "evidence": "Encrypted DNS and fallback are configurable."
+    },
+    "dfqdn": {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/dynamic-keywords",
+      "evidence": "Firewall rules for FQDNs depend on actual DNS queries."
+    },
+    "currto": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_CONNECT_TO.html",
+      "evidence": "Transport selection can preserve TLS and application identity."
+    },
+    "curlrev": {
+      "url": "https://curl.se/docs/sslcerts.html",
+      "evidence": "Schannel uses native Windows trust and performs CRL checks."
+    },
+    "dcert": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certgetcertificatechain",
+      "evidence": "Windows chain building and revocation can use network resources."
+    },
+    "windtimeout": {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-client-resolution-timeouts",
+      "evidence": "A documented Windows resolver retry example reaches ten seconds."
+    },
+    "woptions": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winhttp/option-flags",
+      "evidence": "Response connection information requires a response."
+    },
+    "curlto": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_CONNECTTIMEOUT.html",
+      "evidence": "The connection phase includes resolver and handshake time."
+    },
+    "dsource": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect",
+      "evidence": "Winsock distinguishes actual connect timeouts from refused connections."
+    }
+  }
+}

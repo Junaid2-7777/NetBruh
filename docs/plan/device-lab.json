@@ -3,7 +3,7 @@
   "title": "NetBruh physical device qualification",
   "status": "not_run",
   "scope": "Future controlled testing only. No device, site or account observations in this plan.",
-  "research_revision": "e384051",
+  "research_revision": "The initial research snapshot was e384051. Use all linked matrices in this document's own revision, including follow-up studies.",
   "matrices": {
     "win": {
       "file": "../research/windows-recovery.json",
@@ -40,6 +40,18 @@
     "builder": {
       "file": "portal-builder.json",
       "collection": "cases"
+    },
+    "profiles": {
+      "file": "../research/profile-continuity.json",
+      "collection": "p1_cases"
+    },
+    "dns": {
+      "file": "../research/offline-dns.json",
+      "collection": "cases"
+    },
+    "portalUx": {
+      "file": "../research/portal-ux.json",
+      "collection": "rehearsals"
     }
   },
   "design": {
@@ -104,9 +116,20 @@
         "win": [
           "groups",
           "privacy"
+        ],
+        "profiles": [
+          "P1-01",
+          "P1-02",
+          "P1-03",
+          "P1-04",
+          "P1-05",
+          "P1-06",
+          "P1-07",
+          "P1-08"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Ordinary restart versus detectable replacement and an indistinguishable same-label replacement while stopped. Approval follows exact observed binding. Document limits."
     },
     {
       "id": "L03",
@@ -124,7 +147,7 @@
         ]
       },
       "status": "not_run",
-      "additional_contrast": "Compare positive AP-loss evidence with ambiguous disconnect. Hold by default, re-evaluate after 30 s only with opt-in. Explicit stop always wins. Verify stable link-only recovery without the 15-minute alarm."
+      "additional_contrast": "Compare positive AP-loss evidence with ambiguous disconnect. Hold by default, re-evaluate after 30 s only with opt-in. Explicit stop always wins. Verify stable link-only recovery without the 15-minute alarm. Invalidate old A-still-visible data, request a single shared refresh, retry on authorized new evidence, never call a timeout absence."
     },
     {
       "id": "L04",
@@ -144,7 +167,7 @@
         ]
       },
       "status": "not_run",
-      "additional_contrast": "B never calibrated, expired or policy class changed. In verified mode try calibrated C. Test B in link-only separately. Route changes clear samples."
+      "additional_contrast": "B never calibrated, expired or policy class changed. In verified mode try calibrated C. Test B in link-only separately. Route changes clear samples. Test earliest expiry, last-standby reminder, day 31 while away, guided retest and one deliberate same-current retry. Deduplicate aliases while carrying tried state from A to B to C."
     },
     {
       "id": "L05",
@@ -161,10 +184,22 @@
           "one_origin",
           "dns_only",
           "dns_failure"
+        ],
+        "dns": [
+          "resolver_down_echo_ok",
+          "dns_deadline_only",
+          "nxdomain_or_servfail",
+          "tcp_refused",
+          "post_connect_failure",
+          "family_incomplete_or_alive",
+          "confirmed_combined_timeouts_first_round",
+          "same_combined_timeouts_second_round",
+          "both_controls_dropped_and_workload_alive",
+          "expired_peer_reservation_or_policy_change"
         ]
       },
       "status": "not_run",
-      "additional_contrast": "Stagger IPv4 and IPv6. Complete dual-stack black hole with DNS intact can qualify. An unattempted family or DNS loss is unknown. Other-family success vetoes the switch."
+      "additional_contrast": "Stagger IPv4 and IPv6. Complete dual-stack black hole with DNS intact can qualify. An unattempted family or DNS loss is unknown. Other-family success vetoes the switch. Add named owner fallback for sole uncertainty, then change the target, order and cost before clicking. The independent address research cases are observation-only and excluded from automatic v0.1 qualification."
     },
     {
       "id": "L06",
@@ -558,6 +593,14 @@
           "revoke",
           "cold",
           "removed"
+        ],
+        "portalUx": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6"
         ]
       },
       "status": "not_run"
@@ -624,6 +667,14 @@
           "revoke",
           "cold",
           "removed"
+        ],
+        "portalUx": [
+          "R1",
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6"
         ]
       },
       "status": "not_run"

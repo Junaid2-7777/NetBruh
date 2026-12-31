@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T00:49Z",
+  "updated_utc": "2026-12-31T00:51Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -83,15 +83,19 @@
     {
       "commit": "d5ea678",
       "work": "Study user-taught sign-ins and measure the cost of on-demand Chromium"
+    },
+    {
+      "commit": "b76f2af",
+      "work": "Plan a visible field builder, result checks, deletion and later background sign-in"
     }
   ],
   "progress": [
     "General sign-in design recorded. Release, risk, architecture and lab records now cover it."
   ],
   "open_work": [
-    "Integrate the profile, DNS and product follow-up findings.",
-    "Test recovery and incident rules with offline data. Add owner rehearsal.",
-    "Regenerate research index, check and publish all approved documentation on main."
+    "Offline recovery and incident simulations",
+    "Rehearsal for the user",
+    "Final guide, cross-checks and push"
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -126,8 +130,9 @@
   "research": {
     "index": "docs/research/README.md",
     "source_register": "docs/research/sources.json",
-    "references_grouped_by_url": 441,
-    "hosts": 68,
+    "references_grouped_by_url": 560,
+    "hosts": 82,
+    "mentions": 711,
     "external_url_count_excludes_fragments": true,
     "live_product_or_site_tests": false
   },
@@ -147,5 +152,11 @@
     "measured_pairs": 5,
     "fixture": "isolated inline form, offline context",
     "headless_is_future_option": true
+  },
+  "planned_lab": {
+    "campaigns": 21,
+    "collections": 12,
+    "items": 188,
+    "device_tests_run": 0
   }
 }

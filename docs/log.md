@@ -116,3 +116,10 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Specified a reusable visible sign-in builder, field types, button selection, page outcomes, safe retries, proposed owner-visible disclosure and deletion paths. A supervised success can qualify the exact form for automatic visible use, then optional background use.
 - Added 20 interaction cases, 32 browser behavior cases and 13 vault cases to two new lab campaigns. Cross-checked references to all 164 planned evidence items in the 21-campaign matrix at this point.
 - The proposal now has 27 work items. E1–E2 support the campus transaction, E3–E4 and H1–H2 support the general builder. v0.1 has no login component.
+
+### 00:51 · Close recovery gaps found in review
+
+- Added one shared discovery refresh before diagnosing an ambiguous disconnect. Recheck exact observable bindings after restart and disclose indistinguishable replacement. A working fallback remains in place.
+- Backup readiness can expire. Test both controls on the enrollment visit, warn before the last standby expires, guide a retest and never silently relax checks. Permit one named and revalidated choice on a portal hint or internet uncertainty. Exclude aliases of the failed path.
+- The resolver study keeps combined DNS-loss experiments observation-only. Five sign-in tools and five reports clarified review, rejection and deletion. The lab matrix links all 188 planned items across 12 collections. No live observations are claimed.
+- Regenerated the research register. It groups 711 citation mentions into 560 URL keys on 82 hosts including subpages and project files.

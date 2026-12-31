@@ -10,11 +10,13 @@ The tray should answer three questions in order. **Am I online? What will happen
 | --- | --- | --- |
 | Install | **Start NetBruh when I sign in** is checked and easy to turn off. | A per-user installation opens once. No account, admin prompt, portal credential or remote monitoring. |
 | Select Wi-Fi | Show the selected physical adapter. If Windows requires location permission, explain that it protects nearby network information. Offer **Open Windows settings** and **Continue without nearby access**. | A denied permission leaves a readable explanation and limited status. No repeated prompts or silent settings changes. |
-| Add current | **Add current Wi-Fi** displays the saved profile and observed security. A first run with no current connection offers **Connect in Windows**. | Record the association and ask before adding it. Never request a Wi-Fi password. |
-| Pick backups | Other saved entries show **Ready to approve** or **Join once in Windows**. Each approved row shows type, cost, last observation and any blocker. | All choices, including open networks, need prior use and a saved profile. A missing backup stays in its position. |
 | Check access | Explain the two test destinations, what they see, the 120-second schedule and consent. Offer **Check internet access** or **Link loss only**. | Verify both controls on each network while joined. A never-calibrated backup is skipped in verified mode. An unsupported path is labeled accurately. |
+| Add current | **Add current Wi-Fi** displays the saved profile and observed security. A first run with no current connection offers **Connect in Windows**. | With consent, witness and test both destinations on this visit. Ask before adding the row. Never request a Wi-Fi password. |
+| Pick backups | Other saved entries show **Ready to approve** or **Join once in Windows**. Each approved row shows type, cost, last observation and any blocker. | All choices, including open networks, need prior use and a saved profile. A missing backup stays in its position. |
 | Preview | **Preview an outage** runs the current policy on a snapshot. | The owner can see why a stronger paid or open network would be skipped. No live network action. |
 | Arm | **Turn on recovery** summarizes allowed connections, interruptions, metered exceptions, how to stop and coverage while awake. | No implied authority to use an unknown network. Explicitly disclose the optional policies for starting disconnected and unexplained drops. |
+
+On **Turn on recovery**, show the number of ready backups and when each needs a fresh test. Offer **Retest while connected** seven days before the last tested backup expires. If it expires, show **No tested backup**. The owner can rejoin through Windows for a guided test or deliberately re-arm in link-only mode. Never interrupt the current network to refresh old evidence. **Forget approval** is available offline. Explain that a same-name replacement while NetBruh was closed can look identical to a trusted entry.
 
 With only one entry, use **Reconnect to Cedar when it returns**. With no eligible entries, use **Nothing to try yet** and the most useful next action. Always show **Needs a test while connected** on uncalibrated choices in verified mode. A new owner should not need to know what an SSID, DHCP lease or network metric is.
 
@@ -61,7 +63,8 @@ If someone moves Annex above a healthy Cedar, show **Annex will be tried first n
 | Both checks failed once | **Internet may be unavailable** | Show the scheduled confirmation time and Cancel. Preserve the association. |
 | Windows might recover unaided | **Waiting for Windows to reconnect** | Show the grace period, then the next eligible name. Pause is always reachable. |
 | Link still down | **Trying Annex · 2 of 4** | Show skipped reasons in the expanded view. No repeated toast. |
-| Captive indication in v0.1 | **Sign-in may be required** | Offer Wi-Fi settings and a confirmed Try next approved network action. Never open or fill a portal. |
+| Captive indication in v0.1 | **Sign-in may be required** | Offer Wi-Fi settings and **Try Annex now** if that is the next eligible backup. Never open or fill a portal. |
+| Uncertain internet, including resolver failure | **Couldn't verify this connection** | Show the missing evidence. Offer the same one-shot named choice only when the uncertainty is the sole hold. A revised target needs a fresh click. |
 | Working fallback | **Using Annex · internet verified** | Stay put. If it is a paid connection, show the cost prominently. |
 | Empty list or all entries blocked | **No approved backup available** | Explain each skip, the next eligible retry and how to change the decision. |
 | OS chose an unlisted profile | **Windows connected outside your order** | Observe only. Do not bring the owner back to the queue by force. |

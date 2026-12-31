@@ -5,19 +5,25 @@
   ],
   "scope": "External Markdown links in research chapters. One record per exact URL after removing fragments. Query strings retained. Different pages, locale variants and revisions may describe the same source. Counts do not measure independent corroboration.",
   "note": "Use the linked chapter for context, caveats and implications. Categories aid navigation only. The paper identified as outdated by the owner is historical for this pilot.",
-  "unique_url_keys": 441,
-  "distinct_hosts": 68,
-  "total_mentions": 551,
+  "unique_url_keys": 560,
+  "distinct_hosts": 82,
+  "total_mentions": 711,
   "by_chapter": {
+    "browser-runtime.md": 14,
     "connectivity.md": 73,
     "distribution.md": 25,
     "feedback.md": 16,
     "field-notes.md": 46,
+    "form-behavior.md": 48,
     "future-networks.md": 52,
     "language.md": 20,
+    "local-vault.md": 34,
+    "offline-dns.md": 18,
+    "portal-ux.md": 19,
     "portals.md": 52,
     "probe-hosting.md": 35,
     "products.md": 58,
+    "profile-continuity.md": 27,
     "remote-readiness.md": 24,
     "timing.md": 5,
     "vellore.md": 39,
@@ -27,13 +33,13 @@
   "by_kind": {
     "confirmed_reel": 1,
     "institution_and_operator": 10,
-    "listing": 5,
-    "product_guide_or_publisher": 78,
-    "project_and_source": 34,
-    "public_discussion": 34,
+    "listing": 6,
+    "product_guide_or_publisher": 97,
+    "project_and_source": 35,
+    "public_discussion": 36,
     "research_and_methods": 8,
-    "standards_and_alliances": 21,
-    "technical_reference": 241,
+    "standards_and_alliances": 22,
+    "technical_reference": 336,
     "timecoded_captions": 9
   },
   "entries": [
@@ -210,6 +216,27 @@
       ]
     },
     {
+      "url": "https://play.google.com/store/apps/details?id=com.androidyou.wifiloginnew",
+      "kind": "listing",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "WiFi Web Login, Google Play"
+      ]
+    },
+    {
+      "url": "https://apps.apple.com/us/app/wi-fi-login/id1372426307",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "developer’s App Store description",
+        "Wi-Fi Login, App Store"
+      ]
+    },
+    {
       "url": "https://aws.amazon.com/agreement/",
       "kind": "product_guide_or_publisher",
       "cited_in": [
@@ -281,6 +308,46 @@
       ]
     },
     {
+      "url": "https://bitwarden.com/help/auto-fill-browser/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "Filling on page load"
+      ]
+    },
+    {
+      "url": "https://bitwarden.com/help/auto-fill-custom-fields/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "custom-field guide"
+      ]
+    },
+    {
+      "url": "https://bitwarden.com/help/managing-items/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "deleted item"
+      ]
+    },
+    {
+      "url": "https://bitwarden.com/help/what-encryption-is-used/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "encryption before vault storage"
+      ]
+    },
+    {
       "url": "https://blogs.cisco.com/networking/wi-fi-7s-multi-link-operation-mlo-dissection-from-packets-to-performance",
       "kind": "product_guide_or_publisher",
       "cited_in": [
@@ -328,6 +395,16 @@
       ],
       "labels": [
         "regional processing and metadata controls"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/fundamentals/concepts/cloudflare-ip-addresses/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "Cloudflare shares edge addresses"
       ]
     },
     {
@@ -454,6 +531,16 @@
       ]
     },
     {
+      "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "AWS Global Accelerator"
+      ]
+    },
+    {
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
       "kind": "product_guide_or_publisher",
       "cited_in": [
@@ -487,9 +574,11 @@
       "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
       "kind": "product_guide_or_publisher",
       "cited_in": [
+        "offline-dns.md",
         "probe-hosting.md"
       ],
       "labels": [
+        "Lambda grants a stable URL",
         "AWS regional HTTPS hostname",
         "Reserved concurrency"
       ]
@@ -545,6 +634,16 @@
       ]
     },
     {
+      "url": "https://docs.digitalocean.com/products/networking/reserved-ips/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "DigitalOcean Reserved IPs"
+      ]
+    },
+    {
       "url": "https://docs.firegiant.com/wix/osmf/",
       "kind": "product_guide_or_publisher",
       "cited_in": [
@@ -583,6 +682,19 @@
       ],
       "labels": [
         "OPNsense"
+      ]
+    },
+    {
+      "url": "https://fetch.spec.whatwg.org/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "redirect that retains the request body"
+      ],
+      "fragments": [
+        "http-redirect-fetch"
       ]
     },
     {
@@ -681,6 +793,16 @@
       ]
     },
     {
+      "url": "https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "Let's Encrypt"
+      ]
+    },
+    {
       "url": "https://mobilenetswitch.com/",
       "kind": "product_guide_or_publisher",
       "cited_in": [
@@ -738,6 +860,56 @@
       ],
       "labels": [
         "2025 deployment study"
+      ]
+    },
+    {
+      "url": "https://support.1password.com/1password-security/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "encrypted storage and sync"
+      ]
+    },
+    {
+      "url": "https://support.1password.com/archive-delete-items/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "Archive"
+      ]
+    },
+    {
+      "url": "https://support.1password.com/browser-autofill-security/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "The vendor acknowledges"
+      ]
+    },
+    {
+      "url": "https://support.1password.com/custom-fields/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "extra fields on saved items"
+      ]
+    },
+    {
+      "url": "https://support.1password.com/save-fill-passwords/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "Save and fill"
       ]
     },
     {
@@ -891,6 +1063,26 @@
       ]
     },
     {
+      "url": "https://wifiweblogin.com/index.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "product description"
+      ]
+    },
+    {
+      "url": "https://www.1password.community/1password-at-home-31/autofill-now-immediately-submits-enters-feature-becomes-bug-14266",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "1Password, automatic submission"
+      ]
+    },
+    {
       "url": "https://www.asus.com/us/support/faq/1049855/",
       "kind": "product_guide_or_publisher",
       "cited_in": [
@@ -1001,6 +1193,26 @@
       ],
       "labels": [
         "WifiHistoryView"
+      ]
+    },
+    {
+      "url": "https://www.wifiweblogin.com/guide.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "guide"
+      ]
+    },
+    {
+      "url": "https://www.wifiweblogin.com/privacy.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "privacy notice"
       ]
     },
     {
@@ -1260,6 +1472,16 @@
       ]
     },
     {
+      "url": "https://github.com/libook/wifi_login/blob/557071e4fde6fa9c609a3733b96a64e2c3703dae/README.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "published setup"
+      ]
+    },
+    {
       "url": "https://github.com/libook/wifi_login/blob/557071e4fde6fa9c609a3733b96a64e2c3703dae/WifiAutoLogin/Services/NetworkMonitor.cs",
       "kind": "project_and_source",
       "cited_in": [
@@ -1394,6 +1616,26 @@
       ],
       "labels": [
         "open-source v5.1 handler"
+      ]
+    },
+    {
+      "url": "https://community.bitwarden.com/t/custom-field-problem/36819/",
+      "kind": "public_discussion",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "Bitwarden, missing field identifier"
+      ]
+    },
+    {
+      "url": "https://community.bitwarden.com/t/how-to-autofill-3-fields/48730/",
+      "kind": "public_discussion",
+      "cited_in": [
+        "portal-ux.md"
+      ],
+      "labels": [
+        "Bitwarden, three-field form"
       ]
     },
     {
@@ -1875,6 +2117,16 @@
       ]
     },
     {
+      "url": "https://www.rfc-editor.org/rfc/rfc6066.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "RFC 6066"
+      ]
+    },
+    {
       "url": "https://www.rfc-editor.org/rfc/rfc6585.html",
       "kind": "standards_and_alliances",
       "cited_in": [
@@ -1986,10 +2238,17 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
       "kind": "standards_and_alliances",
       "cited_in": [
+        "form-behavior.md",
         "future-networks.md"
       ],
       "labels": [
+        "Redirects can preserve a POST",
+        "automatic retry of an uncertain operation",
         "Range and If-Range"
+      ],
+      "fragments": [
+        "section-15.4.8",
+        "section-9.2.2"
       ]
     },
     {
@@ -2026,10 +2285,12 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9525.html",
       "kind": "standards_and_alliances",
       "cited_in": [
+        "offline-dns.md",
         "portals.md",
         "vellore.md"
       ],
       "labels": [
+        "RFC 9525",
         "an exact IP address in the certificate",
         "IP identity"
       ]
@@ -2047,13 +2308,45 @@
       ]
     },
     {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "authenticated envelope"
+      ]
+    },
+    {
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "portals.md"
       ],
       "labels": [
+        "logs",
         "Exclude"
+      ]
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "OWASP describes this third-party sign-in case"
+      ]
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "secret lifecycle guidance"
       ]
     },
     {
@@ -2067,13 +2360,45 @@
       ]
     },
     {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Server-side logout"
+      ]
+    },
+    {
       "url": "https://curl.se/docs/sslcerts.html",
       "kind": "technical_reference",
       "cited_in": [
-        "connectivity.md"
+        "connectivity.md",
+        "offline-dns.md"
       ],
       "labels": [
-        "Schannel"
+        "Schannel",
+        "Schannel builds use Windows trust and revocation checks"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_CONNECTTIMEOUT.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "libcurl's connection timer"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_CONNECT_TO.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "libcurl documents this transport separation"
       ]
     },
     {
@@ -2177,6 +2502,237 @@
       ]
     },
     {
+      "url": "https://developer.chrome.com/docs/chromium/headless",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "Modern Chrome shares browser code with its visible mode"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "input event"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "fetch"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "change event"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/checkValidity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "checking validity"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "name and value can affect the submission",
+        "Requesting submission"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Direct form submission"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit_event",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "prevent a submit event"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/History/pushState",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "History updates"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "A change notification"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot/mode",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Closed roots"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "submitter"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/button_role",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "scripted button role"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Browser validation"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Autocomplete tokens"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/disabled",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Disabled controls"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/form",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "form association"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "submitter can override"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "default GET method places data in the URL"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Sandboxed frames"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "label"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/enterkeyhint",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "The virtual keyboard’s Done hint"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "origin"
+      ]
+    },
+    {
       "url": "https://doc.rust-lang.org/nomicon/ffi.html",
       "kind": "technical_reference",
       "cited_in": [
@@ -2194,6 +2750,51 @@
       ],
       "labels": [
         "allocation and garbage collection"
+      ]
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "POST-backed navigation"
+      ]
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "native submission rules",
+        "Implicit submission in HTML"
+      ],
+      "fragments": [
+        "constructing-the-entry-list",
+        "implicit-submission"
+      ]
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/form-elements.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "native buttons"
+      ]
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/input.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "submit inputs and image buttons"
       ]
     },
     {
@@ -2257,6 +2858,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Current-user protection"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=windows",
       "kind": "technical_reference",
       "cited_in": [
@@ -2303,6 +2914,26 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/clear-browsing-data",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "clear its data"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "Evergreen and fixed distributions"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/performance",
       "kind": "technical_reference",
       "cited_in": [
@@ -2310,6 +2941,40 @@
       ],
       "labels": [
         "Microsoft's performance guidance"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/security",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md",
+        "local-vault.md"
+      ],
+      "labels": [
+        "Origin checks",
+        "document and origin"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md",
+        "local-vault.md"
+      ],
+      "labels": [
+        "dedicated data folder",
+        "wait for process exit"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/winrt/microsoft_web_webview2_core/corewebview2profile",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "password and form saving"
       ]
     },
     {
@@ -2337,9 +3002,11 @@
       "url": "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ms706902%28v%3Dvs.85%29",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "payload reference",
         "ACM attempt failure"
       ]
     },
@@ -2386,6 +3053,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/dns-client-resolution-timeouts",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "Windows DNS retries"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-tcp-ip-communication-guidance",
       "kind": "technical_reference",
       "cited_in": [
@@ -2413,6 +3090,26 @@
       ],
       "labels": [
         "WinRT WiFiAdapter"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.connectionprofile.getconnectivityintervalsasync?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "connectivity intervals"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.networkinformation?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "WinRT"
       ]
     },
     {
@@ -2507,6 +3204,16 @@
       ],
       "labels": [
         "opportunistic wireless encryption"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/user-mode-dump-files",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Memory dumps"
       ]
     },
     {
@@ -2657,6 +3364,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-dnsclient",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "encrypted DNS settings"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan",
       "kind": "technical_reference",
       "cited_in": [
@@ -2734,6 +3451,16 @@
       ],
       "labels": [
         "Windows Home cannot host built-in Remote Desktop"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Windows manages encrypted storage under the profile"
       ]
     },
     {
@@ -2903,9 +3630,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "remote-readiness.md"
       ],
       "labels": [
+        "Disk encryption",
         "BitLocker startup PIN"
       ]
     },
@@ -2917,6 +3646,16 @@
       ],
       "labels": [
         "preboot recovery screen"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-name-resolution",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "VPN name policies"
       ]
     },
     {
@@ -2942,12 +3681,24 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/dynamic-keywords",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "firewall rules based on actual DNS queries"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/Services/service-user-accounts",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "vellore.md"
       ],
       "labels": [
+        "Windows service runs with its own token and profile",
         "The service manager"
       ]
     },
@@ -2967,9 +3718,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/ns-bcrypt-bcrypt_authenticated_cipher_mode_info",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "vellore.md"
       ],
       "labels": [
+        "Windows CNG",
         "authenticated protection"
       ]
     },
@@ -3008,10 +3761,12 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "portals.md",
         "vellore.md"
       ],
       "labels": [
+        "Current-user DPAPI",
         "DPAPI’s similarly named machine flag",
         "Protect"
       ]
@@ -3020,10 +3775,33 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "vellore.md"
       ],
       "labels": [
+        "wipe owned buffers",
+        "unprotect guidance",
         "unprotect"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-deletefilew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Windows can defer or reject deletion while files are open"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Flush"
       ]
     },
     {
@@ -3302,6 +4080,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nn-netlistmgr-inetwork",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "Network List Manager"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nn-netlistmgr-inetworkconnection",
       "kind": "technical_reference",
       "cited_in": [
@@ -3425,6 +4213,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shgetknownfolderpath",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "SHGetKnownFolderPath"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/nf-wcmapi-wcmqueryproperty",
       "kind": "technical_reference",
       "cited_in": [
@@ -3447,6 +4245,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/ns-wcmapi-wcm_profile_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "WCM_PROFILE_INFO"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeserverprocessid",
       "kind": "technical_reference",
       "cited_in": [
@@ -3457,12 +4265,24 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "replace the previous file"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "portals.md"
       ],
       "labels": [
+        "delete by target and type",
         "delete the local credential"
       ]
     },
@@ -3480,9 +4300,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credreadw",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "portals.md"
       ],
       "labels": [
+        "Credential Manager entry",
         "Read in the owner’s context"
       ]
     },
@@ -3500,12 +4322,34 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "portals.md",
         "vellore.md"
       ],
       "labels": [
+        "CREDENTIALW",
         "generic Windows credential",
         "Local-machine persistence"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/nf-wincrypt-certgetcertificatechain",
+      "kind": "technical_reference",
+      "cited_in": [
+        "offline-dns.md"
+      ],
+      "labels": [
+        "Chain validation may require network access"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincrypt/ns-wincrypt-crypt_integer_blob",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "byte buffer"
       ]
     },
     {
@@ -3552,10 +4396,12 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen",
       "kind": "technical_reference",
       "cited_in": [
-        "connectivity.md"
+        "connectivity.md",
+        "offline-dns.md"
       ],
       "labels": [
-        "WinHTTP automatic proxy selection"
+        "WinHTTP automatic proxy selection",
+        "Windows proxy choice"
       ]
     },
     {
@@ -3622,10 +4468,12 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect",
       "kind": "technical_reference",
       "cited_in": [
-        "connectivity.md"
+        "connectivity.md",
+        "offline-dns.md"
       ],
       "labels": [
-        "connect operation"
+        "connect operation",
+        "TCP connect outcome"
       ]
     },
     {
@@ -3652,9 +4500,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-createservicew",
       "kind": "technical_reference",
       "cited_in": [
+        "local-vault.md",
         "vellore.md"
       ],
       "labels": [
+        "virtual service account",
         "CreateService"
       ]
     },
@@ -3721,6 +4571,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_notification_acm-r1",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "Auto Configuration notifications"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_notification_msm-r1",
       "kind": "technical_reference",
       "cited_in": [
@@ -3744,9 +4604,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanclosehandle",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "closing the handle discards queued notifications",
         "close"
       ]
     },
@@ -3756,6 +4618,7 @@
       "cited_in": [
         "future-networks.md",
         "portals.md",
+        "profile-continuity.md",
         "watchdog.md",
         "windows-recovery.md"
       ],
@@ -3763,6 +4626,16 @@
         "connection request",
         "WlanConnect",
         "execute permission"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlandeleteprofile",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "deletion"
       ]
     },
     {
@@ -3808,14 +4681,36 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofile",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "profile XML"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilecustomuserdata",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "resets custom profile data"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilelist",
       "kind": "technical_reference",
       "cited_in": [
         "future-networks.md",
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
         "saved profiles per interface",
+        "WlanGetProfileList",
         "saved profile"
       ]
     },
@@ -3834,10 +4729,12 @@
       "kind": "technical_reference",
       "cited_in": [
         "connectivity.md",
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
         "WlanQueryInterface",
+        "current connection query",
         "current state and connection"
       ]
     },
@@ -3846,12 +4743,24 @@
       "kind": "technical_reference",
       "cited_in": [
         "future-networks.md",
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
         "MSM subscription",
+        "ends with the process",
         "capability and consent requirements",
         "source NONE"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanrenameprofile",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "rename"
       ]
     },
     {
@@ -3878,12 +4787,44 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlansetprofile",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "Windows permits an overwrite without changing preference order"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlansetprofilecustomuserdata",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "WlanSetProfileCustomUserData"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_association_attributes",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "association details"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "available network row",
         "Multiple profile rows and multiple BSSIDs",
         "connectability and blocking reasons"
       ]
@@ -3892,9 +4833,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_attributes",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "active profile and state",
         "connection attributes"
       ]
     },
@@ -3915,9 +4858,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "profile and SSID",
         "pDot11Ssid"
       ]
     },
@@ -3947,9 +4892,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "WLAN_PROFILE_INFO",
         "Group Policy flags"
       ]
     },
@@ -3981,6 +4928,16 @@
       ],
       "labels": [
         "Per-link records"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_security_attributes",
+      "kind": "technical_reference",
+      "cited_in": [
+        "profile-continuity.md"
+      ],
+      "labels": [
+        "current security"
       ]
     },
     {
@@ -4021,6 +4978,16 @@
       ],
       "labels": [
         "Cached results"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "file and directory permissions"
       ]
     },
     {
@@ -4120,9 +5087,11 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/dot11-ssid",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "SSID bytes",
         "length-prefixed SSID bytes"
       ]
     },
@@ -4163,10 +5132,12 @@
       "kind": "technical_reference",
       "cited_in": [
         "future-networks.md",
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
         "location-sensitive APIs",
+        "Denied inventory access",
         "Wi-Fi change notice"
       ]
     },
@@ -4221,6 +5192,16 @@
       ],
       "labels": [
         "access list"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secbp/handling-passwords",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Microsoft's password guidance"
       ]
     },
     {
@@ -4332,6 +5313,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "known folders"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/shell/notification-area",
       "kind": "technical_reference",
       "cited_in": [
@@ -4382,6 +5373,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/vss/shadow-copies-and-shadow-copy-sets",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Backups and snapshots"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/active-accessibility-and-ui-automation",
       "kind": "technical_reference",
       "cited_in": [
@@ -4405,10 +5406,12 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/winhttp/option-flags",
       "kind": "technical_reference",
       "cited_in": [
-        "connectivity.md"
+        "connectivity.md",
+        "offline-dns.md"
       ],
       "labels": [
-        "documented options"
+        "documented options",
+        "WinHTTP response details"
       ]
     },
     {
@@ -4462,6 +5465,181 @@
       ]
     },
     {
+      "url": "https://playwright.dev/docs/actionability",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md",
+        "form-behavior.md"
+      ],
+      "labels": [
+        "actionability checks",
+        "Playwright’s action checks"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/api/class-page",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Network idle is discouraged as a readiness test"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/browser-contexts",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "isolated contexts"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/browsers",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "Playwright browser versions"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/emulation",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Browser locale emulation"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/frames",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Frames"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/input",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Filling a control"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/languages",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "Playwright's supported languages"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/locators",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md",
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Role and label locators",
+        "Browser locators",
+        "Playwright locators"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/navigations",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Hydration"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/network",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Playwright response-wait example"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/docs/test-assertions",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "retrying assertions"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/python/docs/api/class-browser",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "new nonpersistent context"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/python/docs/api/class-browsertype",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "launch option"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/python/docs/auth",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "can grant account access"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/python/docs/browsers",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "default shell and the full browser"
+      ]
+    },
+    {
+      "url": "https://playwright.dev/python/docs/network",
+      "kind": "technical_reference",
+      "cited_in": [
+        "browser-runtime.md"
+      ],
+      "labels": [
+        "Service workers can hide requests from routing"
+      ]
+    },
+    {
       "url": "https://source.android.com/docs/core/connect/android-custom-tabs-captive-portal",
       "kind": "technical_reference",
       "cited_in": [
@@ -4479,6 +5657,16 @@
       ],
       "labels": [
         "Wireless network report"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/edge/view-and-delete-browser-history-in-microsoft-edge",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "External browsers"
       ]
     },
     {
@@ -4512,12 +5700,24 @@
       ]
     },
     {
+      "url": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/windows-file-recovery",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "File deletion"
+      ]
+    },
+    {
       "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report",
       "kind": "technical_reference",
       "cited_in": [
+        "profile-continuity.md",
         "windows-recovery.md"
       ],
       "labels": [
+        "wireless report",
         "Windows wireless report"
       ]
     },
@@ -4561,6 +5761,86 @@
       ],
       "labels": [
         "Windows 11 Home in S mode"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/security/credential-manager-in-windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "local-vault.md"
+      ],
+      "labels": [
+        "Credential Manager"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/TR/html-aam-1.0/",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "HTML accessibility mappings"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/TR/html-aria/",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Password inputs have no corresponding implicit ARIA role"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/TR/webdriver2/",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "WebDriver documents stale elements"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "CAPTCHA and extra factors"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "The visible label can differ"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "Status messages"
+      ]
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/grouping/",
+      "kind": "technical_reference",
+      "cited_in": [
+        "form-behavior.md"
+      ],
+      "labels": [
+        "group legend"
       ]
     },
     {

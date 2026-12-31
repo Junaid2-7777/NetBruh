@@ -1,0 +1,192 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "scope": "Read-only API review. No device, account, profile or network tests.",
+  "decision": {
+    "approved_object": "A previously witnessed observable Wi-Fi binding for one owner or explicitly enrolled machine.",
+    "retained_after_restart": "Owner approval, local witness revision and durable denials. Never carry live network evidence forward.",
+    "cannot_prove": "An indistinguishable same-label replacement during a blind interval, unchanged credentials, access-point ownership or continuity of a Windows profile object.",
+    "avoid": [
+      "Wi-Fi secrets",
+      "profile XML",
+      "custom profile data reads or writes",
+      "private registry or file implementation details",
+      "history scraping",
+      "preference-order rewrites"
+    ]
+  },
+  "evidence": [
+    {
+      "observation": "Saved profile metadata",
+      "limitation": "No successful-join timestamp or unique saved-copy ID in these structures. Overwrite can preserve order.",
+      "sources": [
+        "wlist",
+        "wprofile",
+        "pwcm",
+        "pset"
+      ]
+    },
+    {
+      "observation": "Connection witness",
+      "limitation": "Actual association and security at one instant. Candidate defaults are distinct.",
+      "sources": [
+        "wquery",
+        "wattrs",
+        "passoc",
+        "psecurity",
+        "ssid",
+        "wentry"
+      ]
+    },
+    {
+      "observation": "Profile changes",
+      "limitation": "Live notifications, no guarantee of replay after process exit.",
+      "sources": [
+        "pcurrent",
+        "wacm",
+        "wlreg",
+        "wclose"
+      ]
+    },
+    {
+      "observation": "Other history",
+      "limitation": "Network IDs and connectivity intervals do not certify an unchanged saved copy.",
+      "sources": [
+        "pnetworkstable",
+        "pintervalstable",
+        "pinetwork",
+        "report"
+      ]
+    },
+    {
+      "observation": "Profile marker alternative",
+      "limitation": "Custom data is mutable and adding a marker changes the profile. No app-specific namespace documented.",
+      "sources": [
+        "pcusget",
+        "pcusset",
+        "pget"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": "enroll",
+      "requires": [
+        "explicit owner or machine approval",
+        "one selected physical adapter",
+        "connected and saved infrastructure profile",
+        "case-sensitive profile name",
+        "scope and policy flags",
+        "exact SSID bytes",
+        "unambiguous candidate security defaults",
+        "observed connection security and 802.1X state"
+      ],
+      "outcome": "retain_protected_witness"
+    },
+    {
+      "when": "ordinary restart or generic profile-list event",
+      "outcome": "discard_live_state_and_rematch"
+    },
+    {
+      "when": "same observable binding under same authority and no known invalidation",
+      "outcome": "eligible_for_remaining_queue_guards"
+    },
+    {
+      "when": "confirmed removal, rename, established replacement, changed scope or changed security",
+      "outcome": "retire_until_witnessed_and_reapproved"
+    },
+    {
+      "when": "AP out of range, permission unavailable, incomplete evidence or wrong session",
+      "outcome": "hold_without_inferred_deletion"
+    },
+    {
+      "when": "post-join identity mismatch or denied authentication",
+      "outcome": "no_verified_success_or_automatic_retry"
+    },
+    {
+      "when": "boot before sign-in",
+      "outcome": "require_independent_machine_grant_and_live_service_access"
+    },
+    {
+      "when": "portal transaction",
+      "outcome": "require_independent_connector_authorization"
+    }
+  ],
+  "p1_cases": [
+    {
+      "id": "P1-01",
+      "given": "Unobserved provisioned profile and historical network interval",
+      "expect": "Block until a live saved-profile association is witnessed and approved.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-02",
+      "given": "Normal restart, then a generic list change with only the profile order different",
+      "expect": "Discard earlier live state. Preserve the witnessed approval after fresh matching.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-03",
+      "given": "Two indistinguishable snapshots across downtime. One unchanged, one replaced under identical visible fields",
+      "expect": "Return the same eligibility decision for both. Never report that the profile is known unchanged.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-04",
+      "given": "Confirmed absence from a reliable saved list, then an identical profile reappears",
+      "expect": "Retire approval. A new successful association and explicit approval are required.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-05",
+      "given": "AP disappears, permission denied, service sees a different scope, or an earlier callback arrives late",
+      "expect": "Hold during uncertainty. Do not infer deletion from missing visibility or use stale evidence.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-06",
+      "given": "Rename, same SSID with different name, changed advertised defaults or unexpected negotiated security",
+      "expect": "Require renewed review. No inherited credentials, successful verification or automatic downgrade.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-07",
+      "given": "Profile changes during a pending join or the approved name covers multiple SSIDs",
+      "expect": "Check exact request target, reject stale completions and require live matching before verification.",
+      "status": "not_run"
+    },
+    {
+      "id": "P1-08",
+      "given": "Cold boot with a matching authorized machine profile, then repeat with a withdrawn machine or connector grant",
+      "expect": "Only the first eligible machine grant can proceed. No tray inheritance, implicit portal use or resurrection of revoked consent.",
+      "status": "not_run"
+    }
+  ],
+  "sources": {
+    "conn": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanconnect",
+    "loc": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes",
+    "passoc": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_association_attributes",
+    "pcurrent": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_notification_acm-r1",
+    "pcusget": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilecustomuserdata",
+    "pcusset": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlansetprofilecustomuserdata",
+    "pdel": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlandeleteprofile",
+    "pget": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofile",
+    "pinetwork": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nn-netlistmgr-inetwork",
+    "pintervalstable": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.connectionprofile.getconnectivityintervalsasync?view=winrt-26100",
+    "pnetworkstable": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.networkinformation?view=winrt-26100",
+    "prename": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanrenameprofile",
+    "psecurity": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_security_attributes",
+    "pset": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlansetprofile",
+    "pwcm": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/ns-wcmapi-wcm_profile_info",
+    "report": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report",
+    "ssid": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/dot11-ssid",
+    "wacm": "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ms706902%28v%3Dvs.85%29",
+    "wattrs": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_attributes",
+    "wclose": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanclosehandle",
+    "wentry": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network",
+    "wlist": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilelist",
+    "wlreg": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanregisternotification",
+    "wparam": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters",
+    "wprofile": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info",
+    "wquery": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanqueryinterface"
+  }
+}
