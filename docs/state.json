@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-30T23:59Z",
+  "updated_utc": "2026-12-31T00:10Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -35,17 +35,21 @@
     {
       "commit": "09b47e4",
       "work": "Capture the confirmed dorm watchdog baseline and Windows recovery boundaries"
+    },
+    {
+      "commit": "110a87d",
+      "work": "Compare Windows recovery, portal and monitoring products against pinned decision logic"
     }
   ],
   "progress": [
-    "Field notes and nine caption tracks documented. Confirmed Day 138 source and minimum watchdog captured.",
-    "38 product and platform entries documented with selected decision code and test references.",
-    "Windows, portal, outside monitoring and language feasibility research in progress."
+    "Confirmed reel, 38 alternatives and platform entries, field reports and nine YouTube tracks documented.",
+    "Offline language comparison complete with raw series, source and limits. No app or device benchmark.",
+    "Reviewing boot recovery, captivity, connectivity, deployment and customer reports."
   ],
   "open_work": [
-    "Complete primary-source technical review and offline C, C++, Rust experiment.",
-    "Develop and stress-test the product concept, v0.x policy, architecture, rollout and validation.",
-    "Verify documentation and push all checkpoint work on main."
+    "Archive measurements and reproducible methodology, review the three technical studies and deployment evidence.",
+    "Synthesize the product, detailed v0.x policy, architecture, rollout and validation after research.",
+    "Validate documentation and finish main in sync."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",

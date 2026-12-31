@@ -28,3 +28,17 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Added [38 tools and native capabilities](research/products.md) with a [structured comparison](research/products.json). Inspected pinned selection code and tests for the closest cases.
 - Queue order can be only a tiebreaker elsewhere. The proposed strict order needs a weaker-but-usable first choice test. A repeated third-miss action must never displace the sixth-miss restart.
 - The watchdog baseline reached GitHub in `09b47e4`. Technical evidence and the idle experiment follow.
+
+## 31 December 2026
+
+### 00:08 · Feasibility checks across four research tracks
+
+- The four contributors split Windows recovery, path verification, captive portals, and product and runtime research. Keep the [user-confirmed reference](research/watchdog.md) as the v0.x acceptance floor.
+- Checked the [VIT policy, PDF pages 39–40 and 48](https://vit.ac.in/wp-content/uploads/2024/08/IT-Policy-Aug-2024-Ver5.0.pdf#page=40) against the actual document. A published restriction on application password retention changes how to approach this campus. Other operators need their own evidence.
+- Five [offline workers](research/lab/sources.md) passed the warm-up and eleven rounds of 4,096 decisions per worker. Keep idle cost, network traffic and repair effectiveness separate. A longer check and platform research are in progress.
+
+### 00:10 · Five measured Windows workers
+
+- [Method and results](research/language.md) include all 11 short trials and an independent 135-second run. All 245,760 measured replies matched. Long idle cycle counters moved even where CPU time did not.
+- Median private memory after the shared loads and work was about 1.50 MiB for C and C++ and 1.53 MiB for Rust. The experiment leaves real WLAN, service, tray, TLS and battery costs unmeasured.
+- Corrected the RFC 8908 link label in the field notes. Next, integrate the feasibility findings and review installation and outside recovery.
