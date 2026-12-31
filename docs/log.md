@@ -34,7 +34,7 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 ### 00:08 · Feasibility checks across four research tracks
 
 - The four contributors split Windows recovery, path verification, captive portals, and product and runtime research. Keep the [user-confirmed reference](research/watchdog.md) as the v0.x acceptance floor.
-- Checked the [VIT policy, PDF pages 39–40 and 48](https://vit.ac.in/wp-content/uploads/2024/08/IT-Policy-Aug-2024-Ver5.0.pdf#page=40) against the actual document. A published restriction on application password retention changes how to approach this campus. Other operators need their own evidence.
+- Checked the [VIT policy, PDF pages 39–40 and 48](https://vit.ac.in/wp-content/uploads/2024/08/IT-Policy-Aug-2024-Ver5.0.pdf#page=40) against the actual document. Superseded for this project by the owner’s subsequent clarification. This document is historical. Do not apply it as a pilot restriction.
 - Five [offline workers](research/lab/sources.md) passed the warm-up and eleven rounds of 4,096 decisions per worker. Keep idle cost, network traffic and repair effectiveness separate. A longer check and platform research are in progress.
 
 ### 00:10 · Five measured Windows workers
@@ -42,3 +42,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - [Method and results](research/language.md) include all 11 short trials and an independent 135-second run. All 245,760 measured replies matched. Long idle cycle counters moved even where CPU time did not.
 - Median private memory after the shared loads and work was about 1.50 MiB for C and C++ and 1.53 MiB for Rust. The experiment leaves real WLAN, service, tray, TLS and battery costs unmeasured.
 - Corrected the RFC 8908 link label in the field notes. Next, integrate the feasibility findings and review installation and outside recovery.
+
+### 00:12 · Vellore hostel pilot and pre-sign-in recovery
+
+- The owner confirmed special VIT permission, identified the older public rules as out of date and selected **Vellore hostel Wi-Fi**. The pilot must reauthenticate using the enrolled owner’s own authorization after reboot, before Windows sign-in. This is a project requirement, without a claim of general campus policy or endorsement.
+- The [Windows review](research/windows-recovery.md) covers 19 capabilities. The service must prove privacy access, an unambiguous device binding and unattended association. The signed-in tray alone cannot deliver this.
+- The runtime series and product work reached GitHub in `2a9411b`. Next, revise the portal evidence and research pre-sign-in credentials, safe sign-out and secret deletion.

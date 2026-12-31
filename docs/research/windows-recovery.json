@@ -1,0 +1,470 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "scope": "Windows API and platform documentation. No device or network tests.",
+  "evidence": {
+    "documented": "Microsoft describes the API contract.",
+    "conditional": "The API exists. Effective access or suitable behavior requires a lab result.",
+    "proposal": "Product safeguard or target. No Windows guarantee."
+  },
+  "capabilities": [
+    {
+      "id": "boot",
+      "api": "SCM SERVICE_AUTO_START, HandlerEx, Run",
+      "evidence": "documented",
+      "capability": "Service at boot, UI at logon",
+      "on_failure": "Wait for WLAN readiness. Separate machine and owner policy.",
+      "sources": [
+        "scm",
+        "run",
+        "session",
+        "svchandler",
+        "svcmon"
+      ]
+    },
+    {
+      "id": "isolation",
+      "api": "LocalService, service SID, required privileges, local named pipe",
+      "evidence": "conditional",
+      "capability": "Workers and helpers need independent authorization",
+      "on_failure": "Deny unauthorized clients, arbitrary actions and configuration writes.",
+      "sources": [
+        "low",
+        "sid",
+        "priv",
+        "pipes",
+        "access"
+      ]
+    },
+    {
+      "id": "location",
+      "api": "WlanScan, WlanGetAvailableNetworkList, WlanGetNetworkBssList, WlanQueryInterface(current_connection)",
+      "evidence": "conditional",
+      "capability": "Precise location gate. Session 0 access unverified.",
+      "on_failure": "Unknown inventory, no implicit consent, no action requiring missing data.",
+      "sources": [
+        "loc",
+        "wversion",
+        "wlreg",
+        "wcap",
+        "wssid"
+      ]
+    },
+    {
+      "id": "inventory",
+      "api": "WlanEnumInterfaces, WLAN_AVAILABLE_NETWORK, DOT11_SSID",
+      "evidence": "documented",
+      "capability": "Group per interface by bytes, BSS type and security. Count saved and open as a union.",
+      "on_failure": "Exclude unseen, ambiguous and blocked choices from eligible totals.",
+      "sources": [
+        "wiface",
+        "wguid",
+        "wget",
+        "wentry",
+        "ssid",
+        "wopen"
+      ]
+    },
+    {
+      "id": "membership",
+      "api": "WlanGetProfileList, WLAN_PROFILE_INFO, WLAN_CONNECTION_ATTRIBUTES",
+      "evidence": "conditional",
+      "capability": "Saved metadata cannot prove prior use or working credentials.",
+      "on_failure": "Require witnessed successful join. Reconfirm when continuity is uncertain.",
+      "sources": [
+        "wlist",
+        "wprofile",
+        "wattrs",
+        "wsso",
+        "report"
+      ]
+    },
+    {
+      "id": "pre_sign_in",
+      "api": "WlanConnect in profile mode",
+      "evidence": "conditional",
+      "capability": "Machine-approved all-user profile, execute access and noninteractive authentication",
+      "on_failure": "On denial or policy control, wait and report. Leave Windows profile order unchanged.",
+      "sources": [
+        "conn",
+        "wnetsh",
+        "wprofiles",
+        "wconn"
+      ]
+    },
+    {
+      "id": "events",
+      "api": "WlanOpenHandle, WlanRegisterNotification(ACM), WlanFreeMemory, WlanCloseHandle",
+      "evidence": "documented",
+      "capability": "Callback data interpreted by source and code. Unregister and close can block.",
+      "on_failure": "Validate and copy minimal fields, drain off callback, resubscribe and resnapshot after disruption.",
+      "sources": [
+        "wlapi",
+        "wlreg",
+        "wcb",
+        "wtdata",
+        "wlfree",
+        "wclose"
+      ]
+    },
+    {
+      "id": "scan",
+      "api": "WlanScan, WlanGetAvailableNetworkList",
+      "evidence": "documented",
+      "capability": "Asynchronous. Four-second wait guidance. Scan may flush earlier results.",
+      "on_failure": "Use a freshness label. No zero-inventory inference after failure or timeout.",
+      "sources": [
+        "wscan",
+        "wget",
+        "wacm"
+      ]
+    },
+    {
+      "id": "join",
+      "api": "WlanConnect, WlanQueryInterface, WlanDisconnect",
+      "evidence": "documented",
+      "capability": "Explicit approved SSID in profile mode. Immediate return, multiple attempts possible, interface-wide disconnect.",
+      "on_failure": "Invalidate stale work and re-query before another join. Never disconnect merely to cancel.",
+      "sources": [
+        "conn",
+        "wacm",
+        "wconn",
+        "wquery",
+        "disc",
+        "wparam"
+      ]
+    },
+    {
+      "id": "intent",
+      "api": "WLAN_CONNECTION_NOTIFICATION_DATA, WLAN_REASON_CODE",
+      "evidence": "conditional",
+      "capability": "A generic disconnect does not prove who initiated it.",
+      "on_failure": "Honor known stops. Hold ambiguous interactive losses and test explicit unattended opt-in.",
+      "sources": [
+        "wconn",
+        "wcode"
+      ]
+    },
+    {
+      "id": "device",
+      "api": "MSFT_NetAdapter, GetIfEntry2, SetupDiOpenDeviceInfoW, SetupDiGetDeviceInstanceIdW, CM_Locate_DevNodeW",
+      "evidence": "conditional",
+      "capability": "Bind one physical Wi-Fi GUID to one verified present device instance.",
+      "on_failure": "Block ambiguous, disabled, changed, missing or shared targets. Re-enumerate after action.",
+      "sources": [
+        "netif",
+        "netadapter",
+        "guid2luid",
+        "irefresh",
+        "ifrow",
+        "pnpopen",
+        "pnpguid",
+        "pnpenum",
+        "deverr",
+        "pnpinstance"
+      ]
+    },
+    {
+      "id": "cycle",
+      "api": "WlanQueryInterface(radio_state), WlanSetInterface(radio_state)",
+      "evidence": "conditional",
+      "capability": "Per-PHY software state, independent hardware switch, console-user DACL exception.",
+      "on_failure": "Block unproven target, uncertain sharing, hardware off or denied rights.",
+      "sources": [
+        "wquery",
+        "wlanrad",
+        "wset",
+        "radio",
+        "wsecurity",
+        "radioaccess",
+        "wmob"
+      ]
+    },
+    {
+      "id": "restore",
+      "api": "Independent owner of the software off/on pair and protected operation journal",
+      "evidence": "proposal",
+      "capability": "Guard a worker crash. Off state alone cannot prove intent.",
+      "on_failure": "Reconcile the same operation. Hold uncertain off states and prevent further disruptive recovery.",
+      "sources": [
+        "wset",
+        "radio",
+        "wfail"
+      ]
+    },
+    {
+      "id": "pnp",
+      "api": "PnPUtil /restart-device by instance ID",
+      "evidence": "conditional",
+      "capability": "Elevated reference operation. Device restart does not establish a driver image reload.",
+      "on_failure": "Reject broad targets. Withhold reboot. Verify lifecycle and connectivity independently.",
+      "sources": [
+        "wdev",
+        "pnpdebug",
+        "ntfreg",
+        "ntfd",
+        "drvunload",
+        "localsys"
+      ]
+    },
+    {
+      "id": "setupapi",
+      "api": "SetupDiCallClassInstaller(DIF_PROPERTYCHANGE), DICS_PROPCHANGE",
+      "evidence": "conditional",
+      "capability": "Property-change mechanism invoking an administrative default handler.",
+      "on_failure": "Stop on veto, unsupported architecture, required reboot or uncertain state.",
+      "sources": [
+        "classflags",
+        "classcall",
+        "classdef"
+      ]
+    },
+    {
+      "id": "adapter",
+      "api": "MSFT_NetAdapter.Restart, Restart-NetAdapter",
+      "evidence": "conditional",
+      "capability": "CIM restart and documented cmdlet disable/enable semantics.",
+      "on_failure": "Prove targeting, rights and handling of an incomplete pair independently.",
+      "sources": [
+        "restart",
+        "psrestart"
+      ]
+    },
+    {
+      "id": "power",
+      "api": "HandlerEx, QueryUnbiasedInterruptTime",
+      "evidence": "documented",
+      "capability": "No guaranteed two-minute execution during sleep or standby.",
+      "on_failure": "Reconcile on wake, allow settling, never backfill missed samples.",
+      "sources": [
+        "svchandler",
+        "psvc",
+        "ptime"
+      ]
+    },
+    {
+      "id": "install",
+      "api": "Windows Installer ServiceInstall and ServiceControl, service failure actions",
+      "evidence": "proposal",
+      "capability": "Signed installer. Explicit service account, bounded failure handling and uninstall cleanup.",
+      "on_failure": "Test rollback and preserve opt-outs. Never restart the machine as recovery.",
+      "sources": [
+        "sign",
+        "access",
+        "msitable",
+        "msictl",
+        "wfail",
+        "rollback",
+        "smartscreen"
+      ]
+    },
+    {
+      "id": "platform",
+      "api": "Windows 11 x64 25H2 and 26H2",
+      "evidence": "proposal",
+      "capability": "Initial lab coverage only. Recheck servicing before each support claim.",
+      "on_failure": "Qualify additional editions, hardware and architectures separately.",
+      "sources": [
+        "support",
+        "supportclient",
+        "support10"
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "id": "headless",
+      "capabilities": [
+        "boot",
+        "pre_sign_in",
+        "location"
+      ],
+      "scenario": "Cold boot without sign-in, slow WLAN readiness, lock, sign-out, user switch and remote session",
+      "acceptance": "Track separate query, registration, join and radio outcomes under each actual token. Verify successful approved recovery with no user interaction.",
+      "status": "not_run"
+    },
+    {
+      "id": "privacy",
+      "capabilities": [
+        "location",
+        "inventory",
+        "membership"
+      ],
+      "scenario": "Location granted, denied, revoked, blocked by managed policy and rechecked after a signed update",
+      "acceptance": "Display unknown on denial, stop affected actions and never bypass the setting.",
+      "status": "not_run"
+    },
+    {
+      "id": "groups",
+      "capabilities": [
+        "inventory",
+        "membership",
+        "pre_sign_in"
+      ],
+      "scenario": "Multiple BSSIDs and profiles, one profile with two SSIDs, same name with different security, hidden and byte-distinct SSIDs, open plus saved overlap, imported and replaced profiles",
+      "acceptance": "Check exact group counts and independent prior-use evidence. Block ambiguous and unconfirmed entries. Never request the unapproved SSID sharing a profile.",
+      "status": "not_run"
+    },
+    {
+      "id": "event_races",
+      "capabilities": [
+        "events",
+        "join",
+        "intent",
+        "scan"
+      ],
+      "scenario": "Scan timeout, stale result, busy driver, overlapping OS autoconnect, late completion after reorder, pause, unplug and shutdown",
+      "acceptance": "One active request. No callback deadlock, memory leaks, mistaken success, forced disconnect or stale follow-up.",
+      "status": "not_run"
+    },
+    {
+      "id": "authority",
+      "capabilities": [
+        "isolation",
+        "device",
+        "cycle",
+        "pnp"
+      ],
+      "scenario": "Two real adapters of same model, renaming, changed index, virtual adapter, unplug, disabled device, foreign user and unauthorized client",
+      "acceptance": "Zero actions on unintended devices. A denied or ambiguous target remains unchanged.",
+      "status": "not_run"
+    },
+    {
+      "id": "third_miss",
+      "capabilities": [
+        "cycle",
+        "restore",
+        "intent"
+      ],
+      "scenario": "Three qualifying misses at 120 s cadence, active hotspot, airplane mode, mixed PHY state and deliberate concurrent off",
+      "acceptance": "One verified cycle in an eligible case. No override of stop intent. Record and block any unresolved cases.",
+      "status": "not_run"
+    },
+    {
+      "id": "crash",
+      "capabilities": [
+        "restore",
+        "cycle",
+        "adapter",
+        "install"
+      ],
+      "scenario": "Terminate worker and helper separately before and after each write, journal update and verification. Repeat with interruption by suspend or loss of power.",
+      "acceptance": "Surviving owner completes only its own pair. No blind enable or replay. Any case needing human recovery cannot be scored as unattended success.",
+      "status": "not_run"
+    },
+    {
+      "id": "sixth_miss",
+      "capabilities": [
+        "pnp",
+        "setupapi",
+        "adapter",
+        "device"
+      ],
+      "scenario": "Six qualifying misses through first action, device hang, restart veto, reboot request and failure to reappear",
+      "acceptance": "One approved request. Require independent device lifecycle evidence, same-path internet and remote workload verification for full recovery. Never reboot.",
+      "status": "not_run"
+    },
+    {
+      "id": "sleep",
+      "capabilities": [
+        "power",
+        "boot",
+        "intent"
+      ],
+      "scenario": "Suspend, hibernation, Modern Standby, fast startup and missed scheduler deadlines",
+      "acceptance": "No catch-up actions. Reconcile fresh mapping, user state, link health and journal before resuming.",
+      "status": "not_run"
+    },
+    {
+      "id": "deployment",
+      "capabilities": [
+        "platform",
+        "install",
+        "isolation"
+      ],
+      "scenario": "Install, repair, crash loop, upgrade while disabled, rollback and uninstall during a pending operation",
+      "acceptance": "Preserve opt-outs, finish or explicitly surface incomplete restoration, remove registered services and startup hooks.",
+      "status": "not_run"
+    }
+  ],
+  "sources": {
+    "access": "https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights",
+    "classcall": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdicallclassinstaller",
+    "classdef": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdichangestate",
+    "classflags": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/ns-setupapi-sp_propchange_params",
+    "conn": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanconnect",
+    "deverr": "https://learn.microsoft.com/en-us/Windows-hardware/drivers/install/retrieving-the-status-and-problem-code-for-a-device-instance",
+    "disc": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlandisconnect",
+    "drvunload": "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/unload-routine-environment",
+    "guid2luid": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/convertinterfaceguidtoluid",
+    "ifrow": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/ns-netioapi-mib_if_row2",
+    "irefresh": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getifentry2",
+    "loc": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes",
+    "localsys": "https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account",
+    "low": "https://learn.microsoft.com/en-us/windows/win32/services/localservice-account",
+    "msictl": "https://learn.microsoft.com/en-us/windows/win32/msi/servicecontrol-table",
+    "msitable": "https://learn.microsoft.com/en-us/windows/win32/msi/serviceinstall-table",
+    "netadapter": "https://learn.microsoft.com/en-us/windows/win32/fwp/wmi/netadaptercimprov/msft-netadapter",
+    "netif": "https://learn.microsoft.com/en-us/windows/win32/network-interfaces",
+    "ntfd": "https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/ne-cfgmgr32-cm_notify_action",
+    "ntfreg": "https://learn.microsoft.com/en-us/windows/desktop/api/cfgmgr32/nf-cfgmgr32-cm_register_notification",
+    "pipes": "https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights",
+    "pnpdebug": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-return-values",
+    "pnpenum": "https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_locate_devnodew",
+    "pnpguid": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdigetdeviceinstanceidw",
+    "pnpinstance": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-instance-ids",
+    "pnpopen": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdiopendeviceinfow",
+    "priv": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_required_privileges_infow",
+    "psrestart": "https://learn.microsoft.com/en-us/powershell/module/netadapter/restart-netadapter",
+    "psvc": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/integrating-apps-with-modern-standby",
+    "ptime": "https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttime",
+    "radio": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_phy_radio_state",
+    "radioaccess": "https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.requestaccessasync?view=winrt-26100",
+    "report": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report",
+    "restart": "https://learn.microsoft.com/en-us/windows/win32/fwp/wmi/netadaptercimprov/restart-msft-netadapter",
+    "rollback": "https://learn.microsoft.com/en-us/windows/desktop/msi/rollback-installation",
+    "run": "https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys",
+    "scm": "https://learn.microsoft.com/en-us/windows/win32/services/automatically-starting-services",
+    "session": "https://learn.microsoft.com/en-us/windows/win32/services/interactive-services",
+    "sid": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info",
+    "sign": "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options",
+    "smartscreen": "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation",
+    "ssid": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/dot11-ssid",
+    "support": "https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information",
+    "support10": "https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro",
+    "supportclient": "https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro",
+    "svchandler": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nc-winsvc-lphandler_function_ex",
+    "svcmon": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_status",
+    "wacm": "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ms706902%28v%3Dvs.85%29",
+    "wattrs": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_attributes",
+    "wcap": "https://learn.microsoft.com/en-us/uwp/api/windows.devices.wifi.wifiadapter.requestaccessasync?view=winrt-26100",
+    "wcb": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nc-wlanapi-wlan_notification_callback",
+    "wclose": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanclosehandle",
+    "wcode": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-reason-code",
+    "wconn": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_notification_data",
+    "wdev": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax",
+    "wentry": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network",
+    "wfail": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw",
+    "wget": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetavailablenetworklist",
+    "wguid": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_interface_info",
+    "wiface": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanenuminterfaces",
+    "wlanrad": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_radio_state",
+    "wlapi": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle",
+    "wlfree": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanfreememory",
+    "wlist": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilelist",
+    "wlreg": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanregisternotification",
+    "wmob": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators.networkoperatortetheringmanager?view=winrt-26100",
+    "wnetsh": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan",
+    "wopen": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wlantypes/ne-wlantypes-_dot11_auth_algorithm",
+    "wparam": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters",
+    "wprofile": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info",
+    "wprofiles": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-profileschema-wlanprofile-element",
+    "wquery": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanqueryinterface",
+    "wscan": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan",
+    "wsecurity": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_securable_object",
+    "wset": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlansetinterface",
+    "wssid": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.wlanconnectionprofiledetails.getconnectedssid?view=winrt-26100",
+    "wsso": "https://learn.microsoft.com/en-us/intune/intune-service/configuration/wi-fi-settings-windows",
+    "wtdata": "https://learn.microsoft.com/en-us/windows/win32/api/l2cmn/ns-l2cmn-l2_notification_data",
+    "wversion": "https://learn.microsoft.com/en-us/windows/client-management/manage-desktop-app-privacy-access"
+  }
+}

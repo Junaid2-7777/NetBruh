@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-31T00:10Z",
+  "updated_utc": "2026-12-31T00:12Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -39,17 +39,21 @@
     {
       "commit": "110a87d",
       "work": "Compare Windows recovery, portal and monitoring products against pinned decision logic"
+    },
+    {
+      "commit": "2a9411b",
+      "work": "Compare five Windows runtimes with reproducible offline measurements"
     }
   ],
   "progress": [
-    "Confirmed reel, 38 alternatives and platform entries, field reports and nine YouTube tracks documented.",
-    "Offline language comparison complete with raw series, source and limits. No app or device benchmark.",
-    "Reviewing boot recovery, captivity, connectivity, deployment and customer reports."
+    "Dorm reel floor, nine video tracks, social and implementation comparisons recorded.",
+    "Measured five small desktop workers. Results and sources on main.",
+    "Windows feasibility evidence recorded. VIT pilot clarification supersedes the historical policy inference."
   ],
   "open_work": [
-    "Archive measurements and reproducible methodology, review the three technical studies and deployment evidence.",
-    "Synthesize the product, detailed v0.x policy, architecture, rollout and validation after research.",
-    "Validate documentation and finish main in sync."
+    "Research authorized Vellore hostel pre-sign-in connector, deployment and recovery dependencies.",
+    "Integrate remaining primary evidence, then synthesize and stress-test the product, plans and tests.",
+    "Validate all documents and synchronize main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -65,5 +69,13 @@
     "status": "confirmed",
     "source": "docs/research/reference.json",
     "v0x_minimum": "Unattended recovery including the 120-second, three/six local watchdog and outside missed check-ins. Account for recovery after boot."
+  },
+  "pilot": {
+    "network": "VIT Vellore hostel Wi-Fi",
+    "source": "Project owner confirmed on 2026-12-31 UTC",
+    "authorization": "Special permission for this pilot. Older public documents are historical. No general endorsement inferred.",
+    "requirement": "Automatically reauthenticate with the enrolled owner's authorization, including after a reboot before Windows sign-in.",
+    "scope": "Plan the connector. Do not collect credentials or access a live portal during research.",
+    "release_status": "Required in v0.x. No device or site demonstration yet."
   }
 }
