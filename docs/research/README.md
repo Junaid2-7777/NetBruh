@@ -17,7 +17,7 @@ A person leaves a laptop running and returns to a dead transfer. Sometimes the W
 | Who runs the checks? | [Hosting, capacity and metadata](probe-hosting.md) | [Price assumptions and demand scenarios](probe-hosting.json) |
 | How does real sign-in differ from Wi-Fi association? | [Captive access](portals.md) · [Vellore hostel boot access](vellore.md) | [Portal matrix](portals.json) · [Vellore qualification](vellore.json) |
 | Which setup choices have worked or confused owners? | [Five sign-in tools and firsthand reports](portal-ux.md) | [Six proposed comparisons](portal-ux.json) |
-| How can an owner teach NetBruh a sign-in page? | [Field and action behavior](form-behavior.md) · [Choosing a browser](browser-runtime.md) | [32 proposed cases](form-behavior.json) · [Ten measured launches](lab/browser-results.json) · [Experiment source](lab/browser.md) |
+| How can an owner teach NetBruh a sign-in page? | [Field and action behavior](form-behavior.md) · [Choosing a browser](browser-runtime.md) | [32 proposed cases](form-behavior.json) · [40 local event traces](lab/forms.md) · [Ten measured launches](lab/browser-results.json) · [Experiment source](lab/browser.md) |
 | How can an owner remember and delete the values? | [Local storage and its limits](local-vault.md) | [Six synthetic round trips](lab/owner.md) · [Recorded sizes](lab/owner-results.json) · [13 proposed lifecycle checks](local-vault.json) |
 | How does a remote owner know the job survived? | [Power, boot and remote access](remote-readiness.md) | [Trial worksheet](remote-readiness.json) |
 | Is C materially lighter? | [Five-worker experiment](language.md) | [Measurements](lab/results.json) · [Reproduction sources](lab/sources.md) |

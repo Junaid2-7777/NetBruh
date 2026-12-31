@@ -1,0 +1,440 @@
+{
+  "tested_utc": "2026-12-31",
+  "guide": "forms.md",
+  "related": "../form-behavior.json",
+  "scope": "Two branded Chromium channels using one Playwright version. No external site, account or network test. Attribute and event observations only.",
+  "examples_per_channel": 20,
+  "total_example_runs": 40,
+  "prior_expectation_matches": 38,
+  "disagreements": 2,
+  "disagreement_explanation": "The provisional Playwright lookup prediction for the empty password field was wrong on both channels. Both text and password matched textbox. Check the native type, owner-approved purpose, current form and label.",
+  "original_trial": {
+    "scope": "Fixed synthetic pages only. No real login, Wi-Fi, outbound page request or product.",
+    "playwright": "1.63.0",
+    "channels": {
+      "chrome": {
+        "version": "159.0.8154.113",
+        "page_requests": 0,
+        "script_errors": 0,
+        "matches": 19,
+        "observations": [
+          {
+            "example": "enter_default",
+            "related": "FORM-13",
+            "events": [
+              "click:a",
+              "submit:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "enter_disabled",
+            "related": "FORM-13",
+            "events": [],
+            "matches": true
+          },
+          {
+            "example": "enter_single",
+            "related": "FORM-14",
+            "events": [
+              "submit:none"
+            ],
+            "matches": true
+          },
+          {
+            "example": "enter_two",
+            "related": "FORM-15",
+            "events": [],
+            "matches": true
+          },
+          {
+            "example": "required_empty",
+            "related": "FORM-16",
+            "events": [
+              "click:a",
+              "invalid:x"
+            ],
+            "matches": true
+          },
+          {
+            "example": "associated_external",
+            "related": "FORM-08",
+            "events": [
+              "click:a",
+              "submit:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "ordinary_button",
+            "related": "FORM-09",
+            "events": [
+              "click:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "aria_button",
+            "related": "FORM-09",
+            "events": [
+              "click:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "duplicate_action",
+            "related": "FORM-09",
+            "events": [
+              "matches:2"
+            ],
+            "matches": true
+          },
+          {
+            "example": "method_override",
+            "related": "FORM-10",
+            "events": [
+              "form:post",
+              "button:get"
+            ],
+            "matches": true
+          },
+          {
+            "example": "hint_only",
+            "related": "FORM-13",
+            "events": [],
+            "matches": true
+          },
+          {
+            "example": "entry_completes",
+            "related": "FORM-19",
+            "events": [
+              "input:x",
+              "submit:none"
+            ],
+            "matches": true
+          },
+          {
+            "example": "field_replaced",
+            "related": "FORM-18",
+            "events": [
+              "input:x",
+              "replaced"
+            ],
+            "matches": true
+          },
+          {
+            "example": "delayed_result",
+            "related": "FORM-25",
+            "events": [
+              "baseline:Pending",
+              "click:a",
+              "submit:a",
+              "after:Accepted"
+            ],
+            "matches": true
+          },
+          {
+            "example": "old_banner",
+            "related": "FORM-32",
+            "events": [
+              "baseline:Accepted",
+              "click:a",
+              "submit:a",
+              "after:Accepted"
+            ],
+            "matches": true
+          },
+          {
+            "example": "no_button_status",
+            "related": "FORM-26",
+            "events": [
+              "baseline:Pending",
+              "click:a",
+              "submit:a",
+              "after:Pending"
+            ],
+            "matches": true
+          },
+          {
+            "example": "label_not_textbox",
+            "related": "FORM-02",
+            "events": [
+              "labels:1",
+              "textboxes:1"
+            ],
+            "matches": false
+          },
+          {
+            "example": "hidden_is_not_visible",
+            "related": "FORM-04",
+            "events": [
+              "inputs:2",
+              "visible:1"
+            ],
+            "matches": true
+          },
+          {
+            "example": "duplicate_label",
+            "related": "FORM-03",
+            "events": [
+              "placeholders:2"
+            ],
+            "matches": true
+          },
+          {
+            "example": "fresh_row_order",
+            "related": "FORM-01",
+            "events": [
+              "first:x",
+              "after:x"
+            ],
+            "matches": true
+          }
+        ]
+      },
+      "msedge": {
+        "version": "159.0.4402.78",
+        "page_requests": 0,
+        "script_errors": 0,
+        "matches": 19,
+        "observations": [
+          {
+            "example": "enter_default",
+            "related": "FORM-13",
+            "events": [
+              "click:a",
+              "submit:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "enter_disabled",
+            "related": "FORM-13",
+            "events": [],
+            "matches": true
+          },
+          {
+            "example": "enter_single",
+            "related": "FORM-14",
+            "events": [
+              "submit:none"
+            ],
+            "matches": true
+          },
+          {
+            "example": "enter_two",
+            "related": "FORM-15",
+            "events": [],
+            "matches": true
+          },
+          {
+            "example": "required_empty",
+            "related": "FORM-16",
+            "events": [
+              "click:a",
+              "invalid:x"
+            ],
+            "matches": true
+          },
+          {
+            "example": "associated_external",
+            "related": "FORM-08",
+            "events": [
+              "click:a",
+              "submit:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "ordinary_button",
+            "related": "FORM-09",
+            "events": [
+              "click:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "aria_button",
+            "related": "FORM-09",
+            "events": [
+              "click:a"
+            ],
+            "matches": true
+          },
+          {
+            "example": "duplicate_action",
+            "related": "FORM-09",
+            "events": [
+              "matches:2"
+            ],
+            "matches": true
+          },
+          {
+            "example": "method_override",
+            "related": "FORM-10",
+            "events": [
+              "form:post",
+              "button:get"
+            ],
+            "matches": true
+          },
+          {
+            "example": "hint_only",
+            "related": "FORM-13",
+            "events": [],
+            "matches": true
+          },
+          {
+            "example": "entry_completes",
+            "related": "FORM-19",
+            "events": [
+              "input:x",
+              "submit:none"
+            ],
+            "matches": true
+          },
+          {
+            "example": "field_replaced",
+            "related": "FORM-18",
+            "events": [
+              "input:x",
+              "replaced"
+            ],
+            "matches": true
+          },
+          {
+            "example": "delayed_result",
+            "related": "FORM-25",
+            "events": [
+              "baseline:Pending",
+              "click:a",
+              "submit:a",
+              "after:Accepted"
+            ],
+            "matches": true
+          },
+          {
+            "example": "old_banner",
+            "related": "FORM-32",
+            "events": [
+              "baseline:Accepted",
+              "click:a",
+              "submit:a",
+              "after:Accepted"
+            ],
+            "matches": true
+          },
+          {
+            "example": "no_button_status",
+            "related": "FORM-26",
+            "events": [
+              "baseline:Pending",
+              "click:a",
+              "submit:a",
+              "after:Pending"
+            ],
+            "matches": true
+          },
+          {
+            "example": "label_not_textbox",
+            "related": "FORM-02",
+            "events": [
+              "labels:1",
+              "textboxes:1"
+            ],
+            "matches": false
+          },
+          {
+            "example": "hidden_is_not_visible",
+            "related": "FORM-04",
+            "events": [
+              "inputs:2",
+              "visible:1"
+            ],
+            "matches": true
+          },
+          {
+            "example": "duplicate_label",
+            "related": "FORM-03",
+            "events": [
+              "placeholders:2"
+            ],
+            "matches": true
+          },
+          {
+            "example": "fresh_row_order",
+            "related": "FORM-01",
+            "events": [
+              "first:x",
+              "after:x"
+            ],
+            "matches": true
+          }
+        ]
+      }
+    }
+  },
+  "follow_up": {
+    "playwright": "1.63.0",
+    "comparison": {
+      "chrome": {
+        "version": "159.0.8154.113",
+        "controls": [
+          {
+            "input_type": "text",
+            "typed_id": "x",
+            "actual_type": "text",
+            "explicit_role": null,
+            "matches_by_label": 1,
+            "matches_by_role": 1,
+            "ids_by_role": [
+              "x"
+            ],
+            "snapshot": "- text: Example\n- textbox \"Example\""
+          },
+          {
+            "input_type": "password",
+            "typed_id": "x",
+            "actual_type": "password",
+            "explicit_role": null,
+            "matches_by_label": 1,
+            "matches_by_role": 1,
+            "ids_by_role": [
+              "x"
+            ],
+            "snapshot": "- text: Example\n- textbox \"Example\""
+          }
+        ]
+      },
+      "msedge": {
+        "version": "159.0.4402.78",
+        "controls": [
+          {
+            "input_type": "text",
+            "typed_id": "x",
+            "actual_type": "text",
+            "explicit_role": null,
+            "matches_by_label": 1,
+            "matches_by_role": 1,
+            "ids_by_role": [
+              "x"
+            ],
+            "snapshot": "- text: Example\n- textbox \"Example\""
+          },
+          {
+            "input_type": "password",
+            "typed_id": "x",
+            "actual_type": "password",
+            "explicit_role": null,
+            "matches_by_label": 1,
+            "matches_by_role": 1,
+            "ids_by_role": [
+              "x"
+            ],
+            "snapshot": "- text: Example\n- textbox \"Example\""
+          }
+        ]
+      }
+    }
+  }
+}

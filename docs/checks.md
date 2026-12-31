@@ -6,13 +6,13 @@
 
 | Level | What ran | What the result supports |
 | --- | --- | --- |
-| Local experiments | [Five Windows workers](research/lab/sources.md), [two browser channels](research/lab/browser.md) and [six in-memory protection round trips](research/lab/owner.md) | Only the stated synthetic task, device and versions. No shipped resource or security guarantee. |
+| Local experiments | [Five Windows workers](research/lab/sources.md), [two browser channels](research/lab/browser.md), [40 inert form examples](research/lab/forms.md) and [six in-memory protection round trips](research/lab/owner.md) | Only the stated synthetic task, device and versions. No shipped resource or security guarantee. |
 | Model | [Named and generated policy checks](plan/replay.md) | Recorded decisions follow the finite examples. The model cannot validate signals, a driver, concurrency or a campus session. |
 | Interaction | [Standalone rehearsal checks](product/rehearsal.md) | Fictional controls, selected layout sizes, no additional page requests observed. No hardware or browser integration in a product. |
 | Consistency | The offline checker below | Structured files parse. Links and source index agree. Task estimates, lab references, selected arithmetic and recorded experiment summaries reconcile. |
 | Still planned | [Qualification campaigns](plan/device-lab.json), [owner study](product/discovery.md) and field pilots | No results. Do not convert acceptance criteria, sample scenes, hypotheses or thresholds into findings. |
 
-A separate public documentation check received HTTP 200 for 492 distinct URL keys from the [catalog](research/sources.json). The [Apple guide issue](research/portals.md) returned HTTP 500 when rechecked. Remaining entries were not part of that HTTP pass. Responses can change or redirect. Status codes do not validate a claim. No authenticated or private URL is needed for the offline checker.
+A separate public documentation check received HTTP 200 for 494 distinct URL keys from the [catalog](research/sources.json). The [Apple guide issue](research/portals.md) returned HTTP 500 when rechecked. Remaining entries were not part of that HTTP pass. Responses can change or redirect. Status codes do not validate a claim. No authenticated or private URL is needed for the offline checker.
 
 ## Reproduction
 
@@ -254,6 +254,17 @@ for channel,summary in browser['medians'].items():
         same(h['routed_requests'],0,'page requests')
         same(h['after_close']['processes'],1,'driver remains')
 same(browser['after_driver_exit']['processes'],0,'descendants after teardown')
+forms=doc('research/lab/forms')
+form_examples=[row for channel in forms['original_trial']['channels'].values() for row in channel['observations']]
+same(len(form_examples),forms['total_example_runs'],'page examples')
+same(sum(q['matches'] for q in form_examples),forms['prior_expectation_matches'],'page predictions')
+same([q['example'] for q in form_examples if not q['matches']],['label_not_textbox']*2,'retained discrepancies')
+check(all(x['related'] in linked['forms'] for x in form_examples),'example design references')
+for k,trial in forms['follow_up']['comparison'].items():
+    a,b=trial['controls']
+    same((a['actual_type'],b['actual_type']),('text','password'),'follow-up types')
+    same(a['snapshot'],b['snapshot'],'role ambiguity')
+    same((a['matches_by_role'],b['matches_by_role']),(1,1),'tool observation')
 owner=doc('research/lab/owner-results')['observations']
 check(len(owner)==6 and all(x['equal_after_return'] for x in owner),'synthetic values')
 same(owner[-1]['clear_bytes'],doc('plan/portal-builder')['limits']['max_serialized_plaintext_bytes'],'input boundary')
@@ -309,6 +320,7 @@ print(json.dumps(dict(result='pass',markdown_it_py=version('markdown-it-py'),
       mapped_collections=len(linked),mapped_items=num_items,device_campaigns_run=sum(c['status']!='not_run' for c in campaigns['cases']),
       native_and_managed_worker_replies=replies,browser_samples=len(browser['observations']),
       synthetic_dpapi_roundtrips=len(owner),hosting_scenarios=len(hosting['scenarios']),
+      event_observations=len(form_examples),event_prediction_mismatches=sum(not q['matches'] for q in form_examples),
       offline_policy_comparisons=rep['comparisons'],walkthrough_checks=sum(x['checks'] for x in demo['runs'].values())),
       indent=2))
 ~~~

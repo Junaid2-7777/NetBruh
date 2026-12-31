@@ -5,9 +5,9 @@
   ],
   "scope": "External Markdown links in research chapters. One record per exact URL after removing fragments. Query strings retained. Different pages, locale variants and revisions may describe the same source. Counts do not measure independent corroboration.",
   "note": "Use the linked chapter for context, caveats and implications. Categories aid navigation only. The paper identified as outdated by the owner is historical for this pilot.",
-  "unique_url_keys": 564,
+  "unique_url_keys": 566,
   "distinct_hosts": 82,
-  "total_mentions": 724,
+  "total_mentions": 727,
   "by_chapter": {
     "browser-runtime.md": 14,
     "connectivity.md": 73,
@@ -16,6 +16,7 @@
     "field-notes.md": 46,
     "form-behavior.md": 48,
     "future-networks.md": 52,
+    "lab/forms.md": 3,
     "lab/owner.md": 4,
     "language.md": 20,
     "local-vault.md": 34,
@@ -40,7 +41,7 @@
     "public_discussion": 36,
     "research_and_methods": 8,
     "standards_and_alliances": 22,
-    "technical_reference": 340,
+    "technical_reference": 342,
     "timecoded_captions": 9
   },
   "entries": [
@@ -2701,6 +2702,16 @@
       ],
       "labels": [
         "Sandboxed frames"
+      ]
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/password",
+      "kind": "technical_reference",
+      "cited_in": [
+        "lab/forms.md"
+      ],
+      "labels": [
+        "MDN password reference"
       ]
     },
     {
@@ -5682,6 +5693,16 @@
       ]
     },
     {
+      "url": "https://playwright.dev/python/docs/locators",
+      "kind": "technical_reference",
+      "cited_in": [
+        "lab/forms.md"
+      ],
+      "labels": [
+        "Playwright's locator"
+      ]
+    },
+    {
       "url": "https://playwright.dev/python/docs/network",
       "kind": "technical_reference",
       "cited_in": [
@@ -5839,10 +5860,12 @@
       "url": "https://www.w3.org/TR/html-aria/",
       "kind": "technical_reference",
       "cited_in": [
-        "form-behavior.md"
+        "form-behavior.md",
+        "lab/forms.md"
       ],
       "labels": [
-        "Password inputs have no corresponding implicit ARIA role"
+        "Password inputs have no corresponding implicit ARIA role",
+        "ARIA in HTML table"
       ]
     },
     {

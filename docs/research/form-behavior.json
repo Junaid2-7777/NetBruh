@@ -2,7 +2,7 @@
   "title": "NetBruh owner-approved portal interaction",
   "reviewed_utc": "2026-12-31",
   "scope": "After v0.1. General sign-in mapping, distinct from machine enrollment.",
-  "status": "Desk research and proposed interaction. No browser runs, live portals, accounts or test results.",
+  "status": "Proposed full workflow cases remain unrun. Separate partial browser observations on inert fictional documents are in lab/forms.json.",
   "notes": "form-behavior.md",
   "concept_flow": [
     "select_approved_profile_and_verified_origin",
@@ -163,7 +163,7 @@
     {
       "id": "FORM-02",
       "source_group": "field_identity",
-      "fixture": "Password control has an associated label but lacks a textbox role.",
+      "fixture": "Password control with an associated label and no explicit ARIA role. A test tool may or may not include it in a textbox search.",
       "expected": "ready_for_review",
       "max_explicit_final_gestures": 0,
       "check": "Label, native type and owner identify the control without requiring the textbox role."
@@ -408,5 +408,6 @@
       "max_explicit_final_gestures": 1,
       "check": "A stale message cannot prove a fresh result."
     }
-  ]
+  ],
+  "browser_event_samples": "lab/forms.json"
 }

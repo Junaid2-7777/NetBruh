@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "Documentation and final validation",
-  "updated_utc": "2026-12-31T01:14Z",
+  "stage": "Research, product design and planning complete",
+  "updated_utc": "2026-12-31T01:18Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -107,14 +107,18 @@
     {
       "commit": "19e334c",
       "work": "Preflight service ownership, qualify Windows visibility and measure local field storage"
+    },
+    {
+      "commit": "dc17852",
+      "work": "Index the research and reconcile links, measurements, release dependencies and planned checks"
     }
   ],
   "progress": [
-    "Evidence, operating contracts, lab plans and release estimates recorded. Finite policy model checked."
+    "Research, decision register, architecture, release dependencies, estimates and 21 lab campaigns documented.",
+    "Offline walkthrough, finite policy checks, worker measurements, browser behavior and storage experiments preserved and checked.",
+    "The study has no live software release, real connection, driver change, portal login, hosting deployment or on-device qualification."
   ],
-  "open_work": [
-    "Check native page behavior on static invented examples, refresh results and confirm main."
-  ],
+  "open_work": [],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
     "Treat comparative measurements as scoped experiments and all product targets as proposals."
@@ -150,13 +154,14 @@
   "research": {
     "index": "docs/research/README.md",
     "source_register": "docs/research/sources.json",
-    "references_grouped_by_url": 564,
+    "references_grouped_by_url": 566,
     "hosts": 82,
-    "mentions": 724,
+    "mentions": 727,
     "external_url_count_excludes_fragments": true,
     "live_product_or_site_tests": false,
     "roundtrip": "docs/research/lab/owner-results.json",
-    "link_validation_http_200": 492
+    "link_validation_http_200": 494,
+    "form_examples": "docs/research/lab/forms.json"
   },
   "portal_builder": {
     "required_after_v0_1": true,
@@ -203,5 +208,20 @@
     ],
     "fixture_only": true
   },
-  "integrity_check": "docs/checks.md"
+  "integrity_check": "docs/checks.md",
+  "form_observations": {
+    "channels": 2,
+    "examples_per_channel": 20,
+    "prediction_matches": 38,
+    "prediction_disagreements": 2,
+    "assessment": "Textbox-only identification confused the role of two empty field types. Require a checked native type, label, purpose and owner binding. No actual login test."
+  },
+  "future_build": [
+    "P1. Compare Windows alone on a disposable device, same approved profiles, real drops and useful workload progress.",
+    "P2. Prototype the Rust / Win32 path and equivalent C++ control after replaying the saved cases.",
+    "P3. Prove attributed negative and positive controls on a real approved Wi-Fi path.",
+    "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
+  ],
+  "validation": "docs/checks.json",
+  "latest_checkpoint": "The newest study commit can be identified with git log -1 -- docs. Earlier checkpoint IDs are listed here to avoid a self-reference."
 }

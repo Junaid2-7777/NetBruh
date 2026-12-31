@@ -152,3 +152,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - The top-level docs guide gives the owner decisions and first lab protocol. The offline checker parsed 37 JSON files, checked 455 local links, recomputed costs and timing, and accounted for 193 pending checks across 21 planned campaigns.
 - Reran the walkthrough directly from the embedded source. Both Chrome and Edge returned the same complete result. No login or personal account data was used.
 - One final study will compare native completion behavior on inert invented pages against the proposed interaction rules.
+
+### 01:18 · Verify form events and record the planning handoff
+
+- Compared 20 fixed in-memory pages in each browser channel. The two mismatches from 40 checks were the same Playwright role prediction. A matched follow-up found that both empty plain and password inputs appeared as textboxes. Keep exact native type and owner-approved context in the field contract. Both runs reproduced from the Markdown blocks.
+- The final guide now points to 566 URL keys on 82 hosts, including 494 public documentation and project links that returned HTTP 200. One indexed Apple guide was unavailable directly. Other materials include the confirmed Instagram reel, caption reviews and qualitative reports. No exhaustive coverage or independent-source count is implied.
+- The owner-facing entry is docs/README.md. The live implementation, operator pilot, hardware, battery, installer and field trials belong to a future build. The walkthrough, physical trial plan, measurements, source index and reproducible checks have separate scopes. Use the latest main commit for the complete study.

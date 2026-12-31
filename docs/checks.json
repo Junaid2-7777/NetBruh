@@ -3,12 +3,12 @@
   "markdown_it_py": "4.2.0",
   "files": {
     ".html": 1,
-    ".json": 37,
-    ".md": 41
+    ".json": 38,
+    ".md": 42
   },
-  "local_markdown_links": 455,
-  "research_urls": 564,
-  "mentions": 724,
+  "local_markdown_links": 466,
+  "research_urls": 566,
+  "mentions": 727,
   "hosts": 82,
   "product_and_platform_entries": 38,
   "reviewed_video_caption_tracks": 9,
@@ -24,6 +24,8 @@
   "browser_samples": 10,
   "synthetic_dpapi_roundtrips": 6,
   "hosting_scenarios": 9,
+  "event_observations": 40,
+  "event_prediction_mismatches": 2,
   "offline_policy_comparisons": 1206241,
   "walkthrough_checks": 5346
 }

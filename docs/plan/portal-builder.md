@@ -47,7 +47,7 @@ Treat numbering as the user's chosen interaction order. A DOM index is never the
 | Purpose | What the user supplies | Behavior |
 | --- | --- | --- |
 | Identifier, email, room, organization, named text | Exact text or **Ask me** | Preserve spelling, Unicode, leading zeros and whitespace. Do not infer account data from Windows. |
-| Password or other reusable secret | A masked value or **Ask me** | Mask the editor and review. Never copy into activity, page diagnostics or a command line. Use the browser's normal password input only. |
+| Password or other reusable secret | A masked value or **Ask me** | Mask the editor and review. Never copy into activity, page diagnostics or a command line. Verify the native password type at use time. A [generic role lookup returned the same result](../research/lab/forms.md) for plain and password controls. A change to plain text requires review. |
 | Select or radio choice | One visible option confirmed on the page | Bind meaning **and** option identity. A reordered list is harmless if identity is unique. A different value under the same label needs review. |
 | Optional preference | Explicit owner choice where its purpose is known | Leave it untouched by default. No accepting terms, privacy waivers, charges or device displacement on the owner's behalf. |
 | One-time code, challenge, new terms, certificate choice, federated sign-in | A person or the operator's standard method | No saving a code or answering a challenge in the background. Pause and let the person finish. |
