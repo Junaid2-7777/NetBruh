@@ -4,9 +4,9 @@
 
 [Open the desktop guide](desktop.md) · [See the mascots](../branding/README.md) · [Try the earlier walkthrough](product/rehearsal.md) · [Read the research](research/README.md) · [Review the release plan](plan/releases.md) · [Resume the project](state.json)
 
-The [v0.1.3 Windows development build](../README.md) includes a native tray app and an isolated [offline preview](product/desktop-preview.jpeg) with invented networks. The [order editor](product/desktop-order.jpeg) lets you drag a network into place. [Saved profile search](product/desktop-profiles.jpeg) filters the list as you type. The [desktop guide](desktop.md#getting-around) covers the taskbar, sidebar meters and keyboard shortcuts.
+The [v0.1.4 Windows development build](../README.md) includes a native tray app and an isolated [offline preview](product/desktop-preview.png) with invented networks. The [order editor](product/desktop-order.png) lets you drag a network into place. [Saved profile search](product/desktop-profiles.png) filters the list as you type. The [desktop guide](desktop.md#getting-around) covers the taskbar, sidebar meters and keyboard shortcuts.
 
-The [memory comparison](desktop.md#preview-memory) covers two preview runs each for v0.1.1 and v0.1.2. Live recovery remains untested. No installer or campus deployment is available. The original [browser walkthrough](product/rehearsal.html) is a separate planning artifact.
+The [v0.1.4 performance audit](optimization.md) covers idle work, rendering, search and storage. The [earlier comparison](desktop.md#preview-memory) covers two preview runs each for v0.1.1 and v0.1.2. Live recovery remains untested. No installer or campus deployment is available. The [browser walkthrough](product/rehearsal.html) is an earlier planning artifact.
 
 ## Start with one bad night
 

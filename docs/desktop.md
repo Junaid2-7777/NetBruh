@@ -1,8 +1,8 @@
-# Windows desktop · 0.1.3
+# Windows desktop · 0.1.4
 
 [Project](../README.md) · [Recovery contract](plan/recovery.md) · [Decision rules](plan/policy.json) · [Device work still pending](plan/device-lab.md) · [Visual identity](../branding/README.md)
 
-This is a local, unsigned development build for Windows x64. The Rust sources and both executables compile. Visual work used the offline preview on a Windows desktop. This review did not launch or interact with the live executable. The [memory comparison](#preview-memory) covers only the offline UI. No device trial, automated test suite, endpoint check, startup registration, external deployment or installer release took place.
+This unsigned Windows x64 development build includes the live app and a separate offline preview. The [v0.1.4 performance audit](optimization.md) covers the code, build sizes and measurements. Visual inspection used the isolated preview and offscreen Win32 rendering. The live executable, test suite, endpoint checks and startup registration were left untouched. There was no installer release or deployment.
 
 ## Which window to open
 
@@ -18,13 +18,15 @@ This is a local, unsigned development build for Windows x64. The Rust sources an
 
 ## Getting around
 
-[Overview](product/desktop-preview.jpeg) · [Recovery order](product/desktop-order.jpeg) · [Other saved profiles](product/desktop-profiles.jpeg) · [Sidebar tooltip](product/desktop-tooltip.jpeg) · [Fullscreen](product/desktop-fullscreen.jpeg) · [First launch](product/desktop-setup.jpeg) · [Watch the intro](product/desktop-launch.gif)
+[Overview](product/desktop-preview.png) · [Recovery order](product/desktop-order.png) · [Other saved profiles](product/desktop-profiles.png) · [Collapsed sidebar](product/desktop-collapsed.png) · [Sidebar tooltip](product/desktop-tooltip.png) · [Fullscreen](product/desktop-fullscreen.png) · [First launch](product/desktop-setup.png) · [Watch the intro](product/desktop-launch.gif)
+
+The still images use the native offline renderer with fictional data and fixed meter readings. They illustrate the different scales at 1.00% CPU and 0.017% RAM.
 
 **Workspace** contains Overview, Recovery order, Outage preview and History. **Preferences** contains Wi-Fi adapter, Internet checks, Recovery rules and Settings. During first launch a four-step guide takes the place of the normal sidebar. **Offline preview → First launch** opens that guide with sample data.
 
 | Action | Control |
 | --- | --- |
-| Collapse or expand the sidebar | Click the top-left **NetBruh** logo or the compact **N//**, press **Ctrl + B** or use **Settings → Compact sidebar**. Hover over any sidebar icon to see its section name. |
+| Collapse or expand the sidebar | Click the top-left **Small NetBruh Head** or the name beside it, press **Ctrl + B** or use **Settings → Compact sidebar**. Hover over any sidebar icon to see its section name. |
 | Enter or leave fullscreen | **F11**, **Alt + Enter**, the title-bar button or **Settings → Fullscreen**. The window fills the current monitor’s work area and leaves the taskbar available. Leaving restores the previous position when space allows. |
 | Find a saved profile | Use **Ctrl + F** in Recovery order or Add current Wi-Fi. Type part of the name. **Esc** clears the query. |
 | Go back | **Esc** first cancels a drag or clears a search. Otherwise it dismisses the current dialog, leaves fullscreen or goes back. On Overview it closes the window. |
@@ -35,11 +37,11 @@ Window choices last for this session. The silent 1.72-second intro plays on the 
 
 ### Recovery order and saved profiles
 
-Grab a [network row](product/desktop-order.jpeg) anywhere between the grip and the right chevron. The row follows your hand vertically. The other rows slide aside as you cross them. Hold at the top or bottom to reach more rows. Drop inside the window to update the draft. Press **Esc**, right-click or release outside the window to cancel the drag. A click without dragging opens network details.
+Grab a [network row](product/desktop-order.png) anywhere between the grip and the right chevron. The row follows your hand vertically. The other rows slide aside as you cross them. Hold at the top or bottom to reach more rows. Drop inside the window to update the draft. Press **Esc**, right-click or release outside the window to cancel the drag. A click without dragging opens network details.
 
 The arrow buttons and **Ctrl + ↑ / ↓** move a focused row one place. **Save order** applies the draft. Moving an entry does not request a connection. The next eligible backup can differ from the top entry because the app also checks the current connection, availability and permissions.
 
-**Other saved profiles** opens [the search field](product/desktop-profiles.jpeg) on Add current Wi-Fi. Results update locally as you type and ignore capitalization. The current connection and profiles already in your order are excluded. The preview supplies sixteen additional fictional profiles, including two with “Campus” in their names.
+**Other saved profiles** opens [the search field](product/desktop-profiles.png) on Add current Wi-Fi. Results update locally as you type and ignore capitalization. The current connection and profiles already in your order are excluded. The preview supplies sixteen additional fictional profiles, including two with “Campus” in their names.
 
 - Use the wheel or touchpad, drag the yellow thumb or click the track to page. The thumb appears when the list exceeds four rows.
 - **↑ / ↓** move a row at a time. **Page Up / Down** move a screen at a time. Use **Home / End** in the list, or **Ctrl + Home / End** in the search field.
@@ -47,9 +49,9 @@ The arrow buttons and **Ctrl + ↑ / ↓** move a focused row one place. **Save 
 
 ### Sidebar and Windows icons
 
-The expanded sidebar shows the version below the wordmark and **Made By [Junaid](https://junaidahamed.cv/)** below the meters. The link opens the site in the default browser. The compact sidebar keeps the two meters and a **J** link.
+The [collapsed header](product/desktop-collapsed.png) shows the Small NetBruh Head. Click it to reveal **NetBruh** beside the head, with the version below the name. Click again to collapse. At the bottom, **Made By [Junaid](https://junaidahamed.cv/)** opens the site in your default browser. The compact sidebar keeps both meters and a **J** link.
 
-The ten slashes show NetBruh’s share of the computer’s capacity. **CPU fills at 2%**, with 0.2 percentage points per slash. **RAM fills at 1%**, with 0.1 percentage points per slash. At 1% usage the CPU meter shows five slashes and the RAM meter shows ten. Zero leaves both empty. The numbers keep showing actual usage above each scale. A dash means a reading is unavailable. CPU needs two samples to establish an interval.
+The [ten slashes on each meter](product/desktop-meters.png) show NetBruh’s share of the computer’s capacity. **CPU fills at 2%**, with 0.2 percentage points per slash. **RAM fills at 1%**, with 0.1 percentage points per slash. At 1% usage the CPU meter shows five slashes and the RAM meter shows ten. Zero leaves both empty. The numbers keep showing actual usage above each scale. A dash means a reading is unavailable. CPU needs two samples to establish an interval.
 
 | Meter | Calculation |
 | --- | --- |
@@ -58,7 +60,7 @@ The ten slashes show NetBruh’s share of the computer’s capacity. **CPU fills
 
 The visible window samples about every two seconds after the intro on its existing message loop. A changed reading normally repaints only the meters. Hiding or minimizing the window stops sampling. The preview’s counters describe the preview process even though its networks are fictional.
 
-The [Big NetBruh Head](../branding/README.md) is the side profile with the J earring. The **Small NetBruh Head** is the front-facing Windows icon. The notification area uses the [Windows small icon size](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-loadiconmetric), including in the hidden-icons panel. Pausing changes the tooltip and menu while the head stays the same. Both v0.1.3 executables yielded the same 16 px icon on extraction. The live notification area still needs visual verification.
+The [Big NetBruh Head](../branding/README.md) is the side profile with the J earring. The front-facing **Small NetBruh Head** is shared by the sidebar, file, taskbar and notification area. The notification area uses the [Windows small icon size](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-loadiconmetric), including in the hidden-icons panel. Pausing changes the tooltip and menu while the head stays the same. Both v0.1.4 executables yielded the same 16 px icon on extraction. The live notification area still needs visual verification.
 
 ## Using the live build later
 
@@ -105,7 +107,7 @@ The live worker targets the signed-in active console owner, including lock while
 
 ## Preview memory
 
-These figures cover **v0.1.1 and v0.1.2 only**. The v0.1.3 screenshots show individual readings during UI inspection. Accessibility clients and interactions can change the samples. The newer fullscreen capture measures 1707 × 920 px, leaving 40 px of the 1707 × 960 desktop for the taskbar.
+The table below compares **v0.1.1 and v0.1.2**. See the [v0.1.4 audit](optimization.md) for the newer measurements. The fullscreen layout now uses the work area. In the [example](product/desktop-fullscreen.png) it measures 1707 × 920 px, leaving 40 px of the 1707 × 960 desktop for the taskbar.
 
 The earlier comparison used two fresh launches of each packaged **offline preview** on the same Windows desktop, 31 December 2026. Each run opened Overview, visited Recovery order and Internet checks, returned to Overview, entered fullscreen with F11, left with Esc and minimized. The window measured 1048 × 706 px and fullscreen measured 1707 × 960 px. The minimized samples were taken about 15 seconds after minimizing.
 
@@ -118,7 +120,7 @@ The earlier comparison used two fresh launches of each packaged **offline previe
 
 The private columns use the Windows process counter `WorkingSetPrivate`, which measures resident pages private to this process. Total working set includes shared pages and comes from `WorkingSet64`. Both were sampled by process ID. Percentages use the unrounded means. Timing, accessibility clients and Windows caching can change the readings. The live worker, tray, wireless drivers and HTTPS checks remain unmeasured. A subsequent symbol correction affects only the fallback used when Windows blocks the private icon font. These readings used Lucide.
 
-The renderer paints labels and buttons together into a temporary buffer sized to the damaged region. The old renderer held a full-window bitmap between paints. At 32 bits per pixel that surface alone had room for 2.82 MiB windowed or 6.25 MiB fullscreen. GDI allocations can sit outside the process counters, so these estimates are separate from the table. A section change reuses the page layout. The portrait is decoded only for drawing and its temporary copy is released when motion ends.
+The renderer paints labels and buttons together. v0.1.1 kept a window-sized bitmap between paints. v0.1.2 used temporary buffers sized to the damaged region. v0.1.4 divides large regions into horizontal bands and limits the reusable paint buffer to 192 × 1024 pixels, up to 768 KiB at 32 bits per pixel for typical displays. The portrait uses a separate 225 KiB index plane while drawing. The scaled artwork is released when motion ends. GDI allocations and process counters measure different things.
 
 Minimizing or hiding the app stops UI timers, releases native controls, fonts and artwork, and asks the [Windows heap](https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heapsetinformation) to return unused pages. Unsaved form data stays in memory. The live driver shares immutable lists and saved revisions across updates. An edit still works on a private draft.
 
@@ -137,4 +139,4 @@ Minimizing or hiding the app stops UI timers, releases native controls, fonts an
 | [usage.rs](../src/ui/usage.rs) · [tray.rs](../src/ui/tray.rs) | Process samples, meter drawing and Windows notification icon |
 | [icons.rs](../src/ui/icons.rs) · [portrait.rs](../src/ui/portrait.rs) | Embedded glyphs, fallback symbols and the in-app mascot |
 
-Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico), one [portrait](../assets/portrait.rle) shared by the headers and intro, and [36 Lucide icons](../branding/README.md#windows-resources). The compact v0.1.3 build produced a 595 KiB live EXE and a 430 KiB preview. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
+Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico), one [portrait](../assets/portrait.rle) shared by the headers and intro, and [36 Lucide icons](../branding/README.md#windows-resources). The compact v0.1.4 build produced a 574 KiB live EXE and a 394.5 KiB preview. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
