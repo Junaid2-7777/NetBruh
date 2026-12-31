@@ -5,7 +5,7 @@
   "reviewed_utc": "2026-12-30",
   "match": "User confirmed this exact reel.",
   "method": "Public reel in the browser. Read on-screen diagrams, captions and time labels across passes. Approximate elapsed positions, not an audio transcript.",
-  "requirements_status": "Requested v0.x capability baseline. No implementation yet.",
+  "requirements_status": "Required in the v0.x line after the reconnect-only v0.1 release. No implementation yet.",
   "observed": [
     {
       "at": "~00:06–00:20",

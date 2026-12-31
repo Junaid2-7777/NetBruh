@@ -1,0 +1,4658 @@
+{
+  "reviewed_utc": [
+    "2026-12-30",
+    "2026-12-31"
+  ],
+  "scope": "External Markdown links in research chapters. One record per exact URL after removing fragments. Query strings retained. Different pages, locale variants and revisions may describe the same source. Counts do not measure independent corroboration.",
+  "note": "Use the linked chapter for context, caveats and implications. Categories aid navigation only. The paper identified as outdated by the owner is historical for this pilot.",
+  "unique_url_keys": 441,
+  "distinct_hosts": 68,
+  "total_mentions": 551,
+  "by_chapter": {
+    "connectivity.md": 73,
+    "distribution.md": 25,
+    "feedback.md": 16,
+    "field-notes.md": 46,
+    "future-networks.md": 52,
+    "language.md": 20,
+    "portals.md": 52,
+    "probe-hosting.md": 35,
+    "products.md": 58,
+    "remote-readiness.md": 24,
+    "timing.md": 5,
+    "vellore.md": 39,
+    "watchdog.md": 21,
+    "windows-recovery.md": 85
+  },
+  "by_kind": {
+    "confirmed_reel": 1,
+    "institution_and_operator": 10,
+    "listing": 5,
+    "product_guide_or_publisher": 78,
+    "project_and_source": 34,
+    "public_discussion": 34,
+    "research_and_methods": 8,
+    "standards_and_alliances": 21,
+    "technical_reference": 241,
+    "timecoded_captions": 9
+  },
+  "entries": [
+    {
+      "url": "https://www.instagram.com/p/Dg2E3GvTKAo/",
+      "kind": "confirmed_reel",
+      "cited_in": [
+        "watchdog.md"
+      ],
+      "labels": [
+        "Day 138 by @aidendjohnston"
+      ]
+    },
+    {
+      "url": "https://eduroam.org/edmonton-public-library-becomes-first-public-institution-in-alberta-to-offer-eduroam/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Edmonton Public Library"
+      ]
+    },
+    {
+      "url": "https://eduroam.org/eduroam-openroaming-end-user-information/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "eduroam's separate OpenRoaming guidance"
+      ]
+    },
+    {
+      "url": "https://eduroam.org/eduroam-security/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "eduroam explicitly warns"
+      ]
+    },
+    {
+      "url": "https://eduroam.org/geteduroam-get-connected-quickly-and-safely/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "onboarding tool"
+      ]
+    },
+    {
+      "url": "https://helpdesk.arcadia.edu/hc/en-us/articles/4411871058829-Campus-Wi-Fi-Ethernet-and-Troubleshooting",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Arcadia University’s support guide"
+      ]
+    },
+    {
+      "url": "https://hostelwifi.vit.ac.in/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "Vellore hostel help desk"
+      ]
+    },
+    {
+      "url": "https://resetpwd.vit.ac.in/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "field-notes.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "VIT’s support page",
+        "VIT support"
+      ]
+    },
+    {
+      "url": "https://vit.ac.in/wp-content/uploads/2024/08/IT-Policy-Aug-2024-Ver5.0.pdf",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "VIT Vellore IT Policy, August 2024 v5.0, scope on PDF page 39",
+        "PDF page 40",
+        "PDF page 48"
+      ],
+      "fragments": [
+        "page=39",
+        "page=40",
+        "page=48"
+      ]
+    },
+    {
+      "url": "https://www.geteduroam.app/enduser/connecting/",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "geteduroam"
+      ]
+    },
+    {
+      "url": "https://www.ohio.edu/oit/connect-confidence/register-device",
+      "kind": "institution_and_operator",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Ohio University"
+      ]
+    },
+    {
+      "url": "https://addons.mozilla.org/en-US/firefox/addon/vit-connect/",
+      "kind": "listing",
+      "cited_in": [
+        "field-notes.md",
+        "products.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "a Vellore extension",
+        "VIT-Connect"
+      ]
+    },
+    {
+      "url": "https://chromewebstore.google.com/detail/pronto-auto-login/khoooekfjeadpjimigdbbalnbdcbapbm?hl=en-US",
+      "kind": "listing",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Pronto Auto Login"
+      ]
+    },
+    {
+      "url": "https://chromewebstore.google.com/detail/vit-instaconnect/falnbkniajepnbgnmoihdpngigenhcfi?hl=en",
+      "kind": "listing",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "VIT InstaConnect"
+      ]
+    },
+    {
+      "url": "https://f-droid.org/en/packages/com.juliansparber.captiveportallogin/",
+      "kind": "listing",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "CaptivePortalLogin"
+      ]
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?hl=en-GB&id=com.androidyou.wifiloginnew",
+      "kind": "listing",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WiFi Web Login"
+      ]
+    },
+    {
+      "url": "https://aws.amazon.com/agreement/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "AWS terms"
+      ]
+    },
+    {
+      "url": "https://aws.amazon.com/aup/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "acceptable use"
+      ]
+    },
+    {
+      "url": "https://aws.amazon.com/blogs/compute/aws-lambda-standardizes-billing-for-init-phase/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "initialization"
+      ]
+    },
+    {
+      "url": "https://aws.amazon.com/ec2/pricing/on-demand/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "EC2 data transfer"
+      ]
+    },
+    {
+      "url": "https://aws.amazon.com/lambda/pricing/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "AWS’s N. Virginia x86 example"
+      ]
+    },
+    {
+      "url": "https://aws.amazon.com/vpn/pricing/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "AWS’s Ohio example"
+      ]
+    },
+    {
+      "url": "https://betterstack.com/docs/uptime/cron-and-heartbeat-monitor/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "Better Stack"
+      ]
+    },
+    {
+      "url": "https://blogs.cisco.com/networking/wi-fi-7s-multi-link-operation-mlo-dissection-from-packets-to-performance",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Cisco's frame-level explanation"
+      ]
+    },
+    {
+      "url": "https://caddyserver.com/docs/automatic-https",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Caddy HTTPS manager"
+      ]
+    },
+    {
+      "url": "https://caddyserver.com/docs/caddyfile/directives/log",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "access logs"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/data-localization/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Enterprise add-on"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/data-localization/how-to/workers/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "regional processing and metadata controls"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/observability/pricing/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "shared observability billing"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/configuration/placement/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Default placement"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/configuration/routing/custom-domains/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "custom domain in an owned zone"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/configuration/routing/workers-dev/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Cloudflare recommends a production domain"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/observability/logs/workers-logs/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Workers Logs"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/platform/limits/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Workers Free"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Workers pricing"
+      ]
+    },
+    {
+      "url": "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Workers rate limits"
+      ]
+    },
+    {
+      "url": "https://dl.dell.com/manuals/common/dell-emc-remote-wake-up-config-dell-client-cmd-suite.pdf",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Dell's firmware guide, page 6"
+      ],
+      "fragments": [
+        "page=6"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "CloudWatch Logs"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Free account plans expire"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Budget alerts can lag"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "direct URL"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-log-level.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Filter system and application logs"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "public Lambda URL"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "AWS regional HTTPS hostname",
+        "Reserved concurrency"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-invocation.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "function URL event"
+      ]
+    },
+    {
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/urls-monitoring.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "URL metrics"
+      ]
+    },
+    {
+      "url": "https://docs.digitalocean.com/platform/regional-availability/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Bangalore BLR1"
+      ]
+    },
+    {
+      "url": "https://docs.digitalocean.com/products/droplets/details/pricing/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Transfer rules"
+      ]
+    },
+    {
+      "url": "https://docs.digitalocean.com/products/networking/ipv6/getting-started/quickstart/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "IPv6 enablement"
+      ]
+    },
+    {
+      "url": "https://docs.firegiant.com/wix/osmf/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "WiX version-specific terms"
+      ]
+    },
+    {
+      "url": "https://docs.firegiant.com/wix/tools/burn/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "WiX Burn"
+      ]
+    },
+    {
+      "url": "https://docs.kernel.org/networking/mptcp.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Linux socket option"
+      ]
+    },
+    {
+      "url": "https://docs.opnsense.org/manual/captiveportal.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md",
+        "portals.md"
+      ],
+      "labels": [
+        "OPNsense"
+      ]
+    },
+    {
+      "url": "https://healthchecks.io/docs/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "connectivity.md",
+        "products.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "unique ping URL",
+        "Healthchecks.io"
+      ]
+    },
+    {
+      "url": "https://healthchecks.io/docs/configuring_checks/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "connectivity.md",
+        "feedback.md",
+        "remote-readiness.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "Filtering and pause settings",
+        "Healthchecks scheduling",
+        "grace period",
+        "Period and grace"
+      ]
+    },
+    {
+      "url": "https://healthchecks.io/docs/http_api/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "connectivity.md",
+        "remote-readiness.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "hosted API",
+        "external check-in",
+        "ping API"
+      ]
+    },
+    {
+      "url": "https://healthchecks.io/pricing/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "timing.md"
+      ],
+      "labels": [
+        "The provider's current Hobbyist page"
+      ]
+    },
+    {
+      "url": "https://healthchecks.io/privacy/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "connectivity.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "provider's metadata and rolling history",
+        "privacy notice"
+      ]
+    },
+    {
+      "url": "https://jrsoftware.org/inno-setup/documentation/topic_setup_privilegesrequired.htm",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Inno Setup's non-administrative mode"
+      ]
+    },
+    {
+      "url": "https://jrsoftware.org/inno-setup/documentation/topic_setup_signeduninstaller.htm",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "uninstaller"
+      ]
+    },
+    {
+      "url": "https://jrsoftware.org/inno-setup/purchase",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "requests commercial purchases"
+      ]
+    },
+    {
+      "url": "https://mobilenetswitch.com/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Mobile Net Switch"
+      ]
+    },
+    {
+      "url": "https://netuptimemonitor.com/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Net Uptime Monitor"
+      ]
+    },
+    {
+      "url": "https://netuptimemonitor.com/details/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Net Uptime Monitor"
+      ]
+    },
+    {
+      "url": "https://netuptimemonitor.com/num-says-my-connection-is-down/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "support page"
+      ]
+    },
+    {
+      "url": "https://opennds.readthedocs.io/en/latest/howitworks.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "openNDS"
+      ]
+    },
+    {
+      "url": "https://research.dial.uclouvain.be/entities/publication/242cfe11-45dc-44c0-8e8f-cf2002fb5c59",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "2025 deployment study"
+      ]
+    },
+    {
+      "url": "https://support.google.com/chrome/answer/1649523?hl=en",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "PIN-based remote access from one-time sharing"
+      ]
+    },
+    {
+      "url": "https://support.speedify.com/article/273-how-speedify-works",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Speedify"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/features/access-control/auth-keys",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "enrollment key"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/features/access-control/grants",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Access grants"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/features/access-control/key-expiry",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "180-day device key expiry"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/features/sharing/how-to/remove-team-members",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "suspended user's device"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/how-to/run-unattended",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Tailscale's Windows client"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/how-to/run-unattended?tab=tailscale+ui",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "watchdog.md"
+      ],
+      "labels": [
+        "Tailscale's Windows guidance"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/reference/device-connectivity",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Direct and relayed overlay connections"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/reference/ping-types",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "peer ping"
+      ]
+    },
+    {
+      "url": "https://tailscale.com/docs/solutions/access-remote-desktops-using-windows-rdp?tab=windows",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "private Remote Desktop setup"
+      ]
+    },
+    {
+      "url": "https://varo-industries.com/tools/chameleon",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Chameleon"
+      ]
+    },
+    {
+      "url": "https://wballiance.com/openroaming/how-it-works/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "OpenRoaming"
+      ]
+    },
+    {
+      "url": "https://wballiance.com/openroaming/legal-framework-detail/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "participation agreements"
+      ]
+    },
+    {
+      "url": "https://wballiance.com/wba-validates-wifi-7-mlo-reliability-att-intel-ruckus/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Wireless Broadband Alliance field trial"
+      ]
+    },
+    {
+      "url": "https://www.asus.com/us/support/faq/1049855/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "ASUS's motherboard example"
+      ]
+    },
+    {
+      "url": "https://www.cisco.com/c/en/us/support/docs/wireless-mobility/wireless-lan-wlan/116493-technote-technology-00.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Cisco's roaming guide"
+      ]
+    },
+    {
+      "url": "https://www.cloudflare.com/privacypolicy/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "IP and routing metadata"
+      ]
+    },
+    {
+      "url": "https://www.cloudflare.com/terms/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "Cloudflare’s self-serve terms, section 2.2.1"
+      ]
+    },
+    {
+      "url": "https://www.dell.com/support/manuals/en-uk/latitude-14-7480-laptop/latitude_7480_ownersmanual/power-management-screen-options?guid=guid-c13905ac-3eea-4640-b14d-33aaf4fbc172&lang=en-us",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Latitude 7480"
+      ]
+    },
+    {
+      "url": "https://www.digitalocean.com/legal/acceptable-use-policy",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "acceptable use"
+      ]
+    },
+    {
+      "url": "https://www.digitalocean.com/pricing/droplets",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "probe-hosting.md"
+      ],
+      "labels": [
+        "DigitalOcean’s bundled Basic listing"
+      ]
+    },
+    {
+      "url": "https://www.johnson-creative.com/shop/keep-connect/keep-connect-auto-router-rebooter/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "feedback.md",
+        "products.md"
+      ],
+      "labels": [
+        "Keep Connect · seller-hosted review",
+        "Keep Connect description",
+        "Keep Connect"
+      ]
+    },
+    {
+      "url": "https://www.netsetman.com/en/help",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "NetSetMan AutoSwitch"
+      ]
+    },
+    {
+      "url": "https://www.nirsoft.net/utils/wifi_diagnostics_view.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WifiDiagnosticsView"
+      ]
+    },
+    {
+      "url": "https://www.nirsoft.net/utils/wifi_history_view.html",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WifiHistoryView"
+      ]
+    },
+    {
+      "url": "https://www.wireguard.com/",
+      "kind": "product_guide_or_publisher",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "WireGuard"
+      ]
+    },
+    {
+      "url": "https://github.com/Aftab-Raza/WifiFlip-Automatic-WiFi-switching-for-Computers/blob/b7b30dc89036336322db9d02d185e7faaf335a27/README.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WifiFlip"
+      ]
+    },
+    {
+      "url": "https://github.com/DukeAvi/Wifix/blob/b3c10d12c5e4a18cc20de3da76a706b500bb0f9d/README.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Wifix"
+      ]
+    },
+    {
+      "url": "https://github.com/FYJ2024/wifi-fallback/blob/0df6c6eb8d7718e1fd9c6e91eef7afd33b186169/WifiFallback.ps1",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "wifi-fallback defaults",
+        "selection logic",
+        "post-connect path"
+      ],
+      "fragments": [
+        "L315-L335",
+        "L798-L852",
+        "L1096-L1125"
+      ]
+    },
+    {
+      "url": "https://github.com/FYJ2024/wifi-fallback/blob/0df6c6eb8d7718e1fd9c6e91eef7afd33b186169/tests/WifiFallback.Tests.ps1",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Tests"
+      ],
+      "fragments": [
+        "L163-L180"
+      ]
+    },
+    {
+      "url": "https://github.com/FYJ2024/wifi-fallback/tree/0df6c6eb8d7718e1fd9c6e91eef7afd33b186169",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "wifi-fallback"
+      ]
+    },
+    {
+      "url": "https://github.com/GunturThunder/Thunder-WiFi-Switcher/blob/5846a17e41aa486d2b3326d8ff824a9c2ef23acc/crates/thunder-core/src/rules.rs",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "leaves unselected connections alone",
+        "selection rule"
+      ],
+      "fragments": [
+        "L51-L74",
+        "L102-L136"
+      ]
+    },
+    {
+      "url": "https://github.com/GunturThunder/Thunder-WiFi-Switcher/blob/5846a17e41aa486d2b3326d8ff824a9c2ef23acc/crates/thunder-core/tests/scenarios.rs",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "test suite"
+      ],
+      "fragments": [
+        "L320-L458"
+      ]
+    },
+    {
+      "url": "https://github.com/GunturThunder/Thunder-WiFi-Switcher/tree/5846a17e41aa486d2b3326d8ff824a9c2ef23acc",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Thunder",
+        "Thunder WiFi Switcher"
+      ]
+    },
+    {
+      "url": "https://github.com/GustavoMFreitas/WifiAutoSwitcher",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WifiAutoSwitcher"
+      ]
+    },
+    {
+      "url": "https://github.com/KrishGarg/campnet_autologin",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "CampNet Auto Login"
+      ]
+    },
+    {
+      "url": "https://github.com/Mefamex/wifisentinel/blob/730da0c889703f721fe3989f7dcf532694393c32/docs/features/recovery-ladder.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "recovery notes"
+      ],
+      "fragments": [
+        "L12-L52"
+      ]
+    },
+    {
+      "url": "https://github.com/Mefamex/wifisentinel/tree/730da0c889703f721fe3989f7dcf532694393c32",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WiFi Sentinel"
+      ]
+    },
+    {
+      "url": "https://github.com/VivrerviV/campus-wifi-guard",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Campus WiFi Guard"
+      ]
+    },
+    {
+      "url": "https://github.com/branhill/captive-portal-assistant",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Captive Portal Assistant"
+      ]
+    },
+    {
+      "url": "https://github.com/calanchenlins/WiFiManager",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "WiFiManager"
+      ]
+    },
+    {
+      "url": "https://github.com/emoacht/Wifinian",
+      "kind": "project_and_source",
+      "cited_in": [
+        "feedback.md",
+        "products.md"
+      ],
+      "labels": [
+        "Wifinian’s README",
+        "Wifinian"
+      ]
+    },
+    {
+      "url": "https://github.com/giuliohome/UplinkAutoSwitch",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "UplinkAutoSwitch"
+      ]
+    },
+    {
+      "url": "https://github.com/healthchecks/healthchecks",
+      "kind": "project_and_source",
+      "cited_in": [
+        "watchdog.md"
+      ],
+      "labels": [
+        "Self-hosted Healthchecks"
+      ]
+    },
+    {
+      "url": "https://github.com/jtgcyber/wifi-watchdog/blob/8b117fa49bacdb08dce6c9c9b77286c459f8f094/README.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "field-notes.md",
+        "products.md"
+      ],
+      "labels": [
+        "an unattended telescope PC loses remote access",
+        "WiFi Watchdog for a headless PC"
+      ]
+    },
+    {
+      "url": "https://github.com/kekawia/net-switch",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Net Switch"
+      ]
+    },
+    {
+      "url": "https://github.com/kumaranurag00748-byte/Auto_Wifi_Connector",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Auto WiFi Connector"
+      ]
+    },
+    {
+      "url": "https://github.com/libook/wifi_login",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "wifi_login"
+      ]
+    },
+    {
+      "url": "https://github.com/libook/wifi_login/blob/557071e4fde6fa9c609a3733b96a64e2c3703dae/WifiAutoLogin/Services/NetworkMonitor.cs",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "wifi_login monitor"
+      ],
+      "fragments": [
+        "L16-L53"
+      ]
+    },
+    {
+      "url": "https://github.com/louislam/uptime-kuma",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "Uptime Kuma"
+      ]
+    },
+    {
+      "url": "https://github.com/microsoft/msquic/blob/main/docs/Settings.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "MsQuic"
+      ]
+    },
+    {
+      "url": "https://github.com/microsoft/windows-rs",
+      "kind": "project_and_source",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "windows-rs project"
+      ]
+    },
+    {
+      "url": "https://github.com/misaalanshori/LinkManager",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "LinkManager"
+      ]
+    },
+    {
+      "url": "https://github.com/notaayushsrivastava/Loqin",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "Loqin",
+        "Loqin PC"
+      ]
+    },
+    {
+      "url": "https://github.com/notaayushsrivastava/Loqin/blob/754828dd4377a7565f033be197f1db592f15e272/loqin_installer_script.iss",
+      "kind": "project_and_source",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "ordinary"
+      ],
+      "fragments": [
+        "L49-L57"
+      ]
+    },
+    {
+      "url": "https://github.com/notaayushsrivastava/Loqin/blob/754828dd4377a7565f033be197f1db592f15e272/loqin_installer_winget.iss",
+      "kind": "project_and_source",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "WinGet"
+      ],
+      "fragments": [
+        "L36-L42"
+      ]
+    },
+    {
+      "url": "https://github.com/notaayushsrivastava/Loqin/blob/754828dd4377a7565f033be197f1db592f15e272/network_monitor.py",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Wi-Fi callbacks",
+        "network listener"
+      ],
+      "fragments": [
+        "L136-L178",
+        "L182-L223"
+      ]
+    },
+    {
+      "url": "https://github.com/pengfeiu/windows-wifi-watchdog/blob/main/README.md",
+      "kind": "project_and_source",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Windows WiFi Watchdog"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/healthchecks/healthchecks/v5.1/hc/api/tests/test_ping.py",
+      "kind": "project_and_source",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "its POST-only test"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/healthchecks/healthchecks/v5.1/hc/api/views.py",
+      "kind": "project_and_source",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "open-source v5.1 handler"
+      ]
+    },
+    {
+      "url": "https://forum.mikrotik.com/t/router-fails-to-ping-next-hop-watchdog-reboot/169255",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "MikroTik 951-2n · community thread"
+      ]
+    },
+    {
+      "url": "https://github.com/emoacht/Wifinian/issues/12",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Wifinian · issue 12"
+      ]
+    },
+    {
+      "url": "https://github.com/emoacht/Wifinian/issues/39",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Wifinian · issue 39"
+      ]
+    },
+    {
+      "url": "https://github.com/emoacht/Wifinian/issues/45",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Wifinian · issue 45"
+      ]
+    },
+    {
+      "url": "https://github.com/healthchecks/healthchecks/issues/1247",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "issue 1247"
+      ]
+    },
+    {
+      "url": "https://github.com/healthchecks/healthchecks/issues/363",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Healthchecks · issue 363"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/answers/questions/4306827/wi-fi-auto-connection-priority",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a Windows user asks for live priority changes"
+      ]
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=38763174",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a managed laptop with network restrictions"
+      ]
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=46372265",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a hotel discussion covers travel routers"
+      ]
+    },
+    {
+      "url": "https://superuser.com/questions/1753228/connect-automatically-to-wifi-as-soon-as-available-and-if-it-gets-disconnected-c",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a request for repeated reconnects"
+      ]
+    },
+    {
+      "url": "https://www.donationcoder.com/forum/topic/52188/",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "A preferred network reappears"
+      ]
+    },
+    {
+      "url": "https://www.netsetman.com/support/viewtopic.php?pid=4358",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "NetSetMan · support thread"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/BITSPilani/comments/1vv3ptf",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "BITS Pilani developer announcement, August 2026"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/HomeNetworking/comments/1ruwrr0",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Net Uptime Monitor · community post"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/HomeNetworking/comments/1w3p3y8/comment/p71suoc/",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "Net Uptime Monitor · community reply"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/NITJalandhar/comments/1ox6yv0",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "NIT Jalandhar, November 2025"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/Ubiquiti/comments/11bkacr/comment/ja2v4wa/",
+      "kind": "public_discussion",
+      "cited_in": [
+        "feedback.md"
+      ],
+      "labels": [
+        "UniFi Smart Power Plug · community reply"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/Vit/comments/1h9l47a",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "VIT discussion, December 2024"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/Windows11/comments/yhvk4k",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Another",
+        "Local Wi-Fi should survive internet loss"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/WindowsHelp/comments/12aye09",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Ethernet still wins while a hotspot works"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/sysadmin/comments/yfp6kf",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a team wants a private network first"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/techsupport/comments/155zehr",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Large downloads trigger drops"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/techsupport/comments/1b2iwxh",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "A gamer wants hotspot backup"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/techsupport/comments/1d0iqgz",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Router returns before its internet link"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/techsupport/comments/1nctaf5",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Windows 11 hotel trouble despite troubleshooting"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/techsupport/comments/1qdkodz",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Wi-Fi was intentionally off"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/techsupport/comments/1qy2qhe",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "One owner",
+        "Automatic connection enabled, manual action still needed"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/vitap/comments/1fkcbkm",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "VIT-AP device handoff, September 2024"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/vitap/comments/1nhl2ep",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a concurrent-session limit, September 2025"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/wifi/comments/1vnmhll",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a laptop has an IP but no web access"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/wifi/comments/m5s65c/wifi_wont_connect_automatically/",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "an owner needs wired and wireless for separate jobs"
+      ]
+    },
+    {
+      "url": "https://www.reddit.com/r/wifi/comments/yiejvs",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "A hotel guest expects a network key"
+      ]
+    },
+    {
+      "url": "https://x.com/Tibbzzee/status/2103254891611213913",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "A traveler built their own login-page opener"
+      ]
+    },
+    {
+      "url": "https://x.com/krunkosaurus/status/2057532792054181934",
+      "kind": "public_discussion",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a traveler reports phone success and laptop failure"
+      ]
+    },
+    {
+      "url": "https://arxiv.org/abs/1907.02142",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Ali and colleagues"
+      ]
+    },
+    {
+      "url": "https://arxiv.org/abs/2305.02052",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Carrascosa and colleagues"
+      ]
+    },
+    {
+      "url": "https://arxiv.org/abs/2412.09711",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Baltra and colleagues"
+      ]
+    },
+    {
+      "url": "https://conferences.sigcomm.org/imc/2013/papers/imc061-groverA.pdf",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "timing.md"
+      ],
+      "labels": [
+        "Grover et al."
+      ],
+      "fragments": [
+        "page=4"
+      ]
+    },
+    {
+      "url": "https://thunderping.cs.umd.edu/papers/imc18-outages.pdf",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "timing.md"
+      ],
+      "labels": [
+        "Richter et al."
+      ],
+      "fragments": [
+        "page=1"
+      ]
+    },
+    {
+      "url": "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/propconf.htm",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "timing.md"
+      ],
+      "labels": [
+        "NIST exact binomial method"
+      ]
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/research/publication/low-power-pervasive-wi-fi-connectivity-using-wiscan/",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "WiScan research"
+      ]
+    },
+    {
+      "url": "https://www.wi.uni-muenster.de/research/publications/142068588",
+      "kind": "research_and_methods",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "HotspotCheck"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/info/rfc10069/",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "RFC 10069"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc8910.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Verified erratum 6620"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc10084.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "timing.md"
+      ],
+      "labels": [
+        "RFC 10084"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc3927.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "IPv4 link-local address"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc4555.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "IKEv2 MOBIKE"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc6585.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "HTTP 511"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7009.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "operator revocation",
+        "revocation path"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8110.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "encryption without authenticating the hotspot"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8252.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "use an external browser and PKCE",
+        "native-app flow"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8305.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "RFC 8305"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8684.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "RFC 8684"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8908.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "field-notes.md",
+        "future-networks.md",
+        "portals.md"
+      ],
+      "labels": [
+        "RFC 8908 section 5",
+        "RFC 8908"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8910.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md",
+        "portals.md"
+      ],
+      "labels": [
+        "RFC 8910"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc8952.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "RFC 8952"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "RFC 9000"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Range and If-Range"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "HTTP caching rules"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "TCP"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9308.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "restricted UDP and secure fallback"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9525.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "an exact IP address in the certificate",
+        "IP identity"
+      ]
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9700.html",
+      "kind": "standards_and_alliances",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "RFC 9700",
+        "current security practice"
+      ]
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Exclude"
+      ]
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "OWASP’s destination validation guidance"
+      ]
+    },
+    {
+      "url": "https://curl.se/docs/sslcerts.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Schannel"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_HTTP_VERSION.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "HTTP/1.1"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_INTERFACE.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Interface names"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_OPENSOCKETFUNCTION.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "open"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_RESOLVE.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "resolved host entry"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_SOCKOPTFUNCTION.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "socket option"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_SSLVERSION.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "TLS policy"
+      ]
+    },
+    {
+      "url": "https://curl.se/libcurl/c/CURLOPT_SSL_OPTIONS.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "automatic client certificate"
+      ]
+    },
+    {
+      "url": "https://developer.android.com/develop/connectivity/network-ops/reading-network-state",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Android's network-state guide"
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/news/?id=q78sq5rv",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Apple’s 2020 guide"
+      ]
+    },
+    {
+      "url": "https://developer.apple.com/videos/play/wwdc2020/10639/",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Apple’s WWDC20 transcript"
+      ]
+    },
+    {
+      "url": "https://doc.rust-lang.org/nomicon/ffi.html",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "asynchronous callbacks"
+      ]
+    },
+    {
+      "url": "https://go.dev/doc/gc-guide",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "allocation and garbage collection"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-gb/windows/win32/winhttp/about-winhttp",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "WinHTTP"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/Windows-hardware/drivers/install/retrieving-the-status-and-problem-code-for-a-device-instance",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "status and problem code"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/Windows/win32/seccng/cng-dpapi-constants",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "scope constants"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-encryption-at-rest",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "domain example"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/cpp/object-lifetime-and-resource-management-modern-cpp",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Scoped lifetime management"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/sanitizers/asan?view=msvc-180",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "AddressSanitizer builds"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Native AOT"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/intune/intune-service/configuration/wi-fi-settings-windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "vellore.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "trusted server names, roots and certificate profiles",
+        "Microsoft's Wi-Fi authentication options",
+        "provisioned centrally"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Windows 10"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "lifecycle page",
+        "Home and Pro"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/performance",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Microsoft's performance guidance"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/netadapter/restart-netadapter",
+      "kind": "technical_reference",
+      "cited_in": [
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Restart-NetAdapter"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/aa366877%28v%3Dvs.85%29",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Clear temporary buffers"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/legacy/ms706902%28v%3Dvs.85%29",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "ACM attempt failure"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/connection-manager-wlan-cost/",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "WLAN cost sample"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/surface/wake-on-power-for-surface",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Surface list"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "802.1X and EAP"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/internet-explorer-edge-open-connect-corporate-public-network",
+      "kind": "technical_reference",
+      "cited_in": [
+        "field-notes.md",
+        "portals.md"
+      ],
+      "labels": [
+        "Microsoft browser behavior guide",
+        "Windows may already open the default browser"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-tcp-ip-communication-guidance",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "ICMP can be filtered"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.devices.radios.radio.requestaccessasync?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WinRT radio API"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.devices.wifi.wifiadapter.requestaccessasync?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WinRT WiFiAdapter"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.wlanconnectionprofiledetails.getconnectedssid?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "GetConnectedSsid"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators.hotspotauthenticationcontext",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "HotspotAuthenticationContext API"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators.networkoperatortetheringmanager?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Tethering state"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.sockets.streamsocket.connectasync",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "StreamSocket.ConnectAsync"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-365/enterprise/rdp-multipath",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Windows 365 multipath"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/battery-settings-critical-battery-action",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "critical battery level"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/integrating-apps-with-modern-standby",
+      "kind": "technical_reference",
+      "cited_in": [
+        "field-notes.md",
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Modern Standby documentation",
+        "desktop execution is suspended",
+        "Modern Standby"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Microsoft's Modern Standby wake table"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wlantypes/ne-wlantypes-_dot11_auth_algorithm",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "opportunistic wireless encryption"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax",
+      "kind": "technical_reference",
+      "cited_in": [
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "PnPUtil",
+        "PnPUtil device restart"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-return-values",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "exit status"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-instance-ids",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "device instance ID"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/unload-routine-environment",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Driver unloading"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/passpoint",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Windows Passpoint",
+        "Passpoint venue information"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/understanding-and-configuring-windows-connection-manager",
+      "kind": "technical_reference",
+      "cited_in": [
+        "field-notes.md",
+        "future-networks.md",
+        "products.md"
+      ],
+      "labels": [
+        "routing preferences across connected interfaces",
+        "Windows may retire a connected interface",
+        "Windows Connection Manager"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/wispr-authentication",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "WISPr"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/dual-sta-connectivity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "WiFiCx driver contract"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/ndis-status-wdi-indication-secondary-sta-connectivity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Wi-Fi Direct can take priority"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/convertinterfaceguidtoluid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "current LUID"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/fast-roaming-with-802-11k--802-11v--and-802-11r",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "802.11k, 802.11v and 802.11r"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/introduction-to-wpr",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Windows Performance Recorder"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Analyzer"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/net-user",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Windows accounts"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan",
+      "kind": "technical_reference",
+      "cited_in": [
+        "field-notes.md",
+        "products.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Wi-Fi profile order within an interface",
+        "Windows",
+        "Wireless profiles",
+        "Windows preference rules"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-service-accounts",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "Virtual accounts"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-frequently-asked-questions",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "field-notes.md",
+        "portals.md"
+      ],
+      "labels": [
+        "NCSI FAQ",
+        "NCSI"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-overview",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "products.md"
+      ],
+      "labels": [
+        "NCSI overview",
+        "NCSI"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/network-access",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "server certificate validation"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-subsystem/net-sub-interface-metric",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "route selection"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Windows Home cannot host built-in Remote Desktop"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/access-protection/vpn/vpn-name-resolution",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "DNS namespace policies"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/apps/design/accessibility/accessibility-testing",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Microsoft testing guidance"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings-app",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Wi-Fi settings"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "signed EXE"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "SmartScreen",
+        "SmartScreen warnings"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/manage-desktop-app-privacy-access",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Managed desktop app policy on Windows 11 24H2 and later"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-hotspotauth",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Microsoft’s WISPr policy"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wcm",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Windows connection policy"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/Msi/installation-context",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Windows Installer package"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/SecCNG/protection-providers",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "provider description"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/api/cfgmgr32/nf-cfgmgr32-cm_register_notification",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Register for device events"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/api/setupapi/nf-setupapi-setupdicallclassinstaller",
+      "kind": "technical_reference",
+      "cited_in": [
+        "watchdog.md"
+      ],
+      "labels": [
+        "installer results"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/ipc/named-pipe-security-and-access-rights",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Default pipe permissions and generic write"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/desktop/msi/rollback-installation",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "rollback"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/dev-environment/rust/rust-for-windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Microsoft's bindings"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "release table"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "BitLocker startup PIN"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "preboot recovery screen"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-routing",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "future-networks.md"
+      ],
+      "labels": [
+        "VPN split and force tunnels",
+        "VPN policy"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/wi-fi-protection",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Windows 11 supports OWE"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/Services/service-user-accounts",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "The service manager"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/WinHttp/option-flags",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "WinHTTP’s options",
+        "high automatic-logon setting"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/ns-bcrypt-bcrypt_authenticated_cipher_mode_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "authenticated protection"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/ne-cfgmgr32-cm_notify_action",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "device start"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_locate_devnodew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "present node"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/dhcpcsdk/nf-dhcpcsdk-dhcprequestparams",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "portals.md"
+      ],
+      "labels": [
+        "DhcpRequestParams"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "DPAPI’s similarly named machine flag",
+        "Protect"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptunprotectdata",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "unprotect"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getadaptersaddresses",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "GetAdaptersAddresses"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/l2cmn/ns-l2cmn-l2_notification_data",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "payload size and pointer"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryexw",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "LoadLibraryExW"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptcreatepersistedkey",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "machine-key creation"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptdecrypt",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "using a key"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptopenkey",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "silent use",
+        "opening"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/ncrypt/nf-ncrypt-ncryptsetproperty",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "access control"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-convertinterfaceguidtoluid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "LUID"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-convertinterfaceluidtoindex",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "interface index"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getbestroute2",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "GetBestRoute2"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getifentry2",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "GetIfEntry2"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getipinterfaceentry",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "per-family interface rows"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getnetworkconnectivityhintforinterface",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "GetNetworkConnectivityHintForInterface"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getunicastipaddressentry",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "belongs to the interface"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-notifynetworkconnectivityhintchange",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "NotifyNetworkConnectivityHintChange"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-notifyroutechange2",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "route"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-notifyunicastipaddresschange",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "address"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/ns-netioapi-mib_if_row2",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "hardware flags",
+        "MIB_IF_ROW2"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/ns-netioapi-mib_ipinterface_row",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "weak-host and forwarding flags"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_connection_cost",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Fixed allowance, per-byte, roaming, congested, near or over limit"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_connectivity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "bitmask"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_internet_connectivity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "portals.md"
+      ],
+      "labels": [
+        "internet properties",
+        "Network List Manager properties"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnection-getadapterid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "GetAdapterId"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnection-getconnectivity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "GetConnectivity on that connection"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnectioncost-getcost",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "connection cost"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnectionevents-networkconnectionconnectivitychanged",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "connection change"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworklistmanager-getconnectivity",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "machine connectivity"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nn-netlistmgr-inetworkconnection",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "network connection to its adapter"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/nldef/ne-nldef-nl_network_connectivity_level_hint",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "The level documentation"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/nldef/ns-nldef-nl_network_connectivity_hint",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "connectivity and cost"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Process CPU time"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Private commit"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryprocesscycletime",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "process cycle counter"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttime",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "awake-time clock"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdicallclassinstaller",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "SetupDiCallClassInstaller"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdichangestate",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "SetupDiChangeState"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdigetdeviceinstanceidw",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "canonical instance ID"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdiopendeviceinfow",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Open the device"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/setupapi/ns-setupapi-sp_propchange_params",
+      "kind": "technical_reference",
+      "cited_in": [
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "SetupAPI",
+        "SetupAPI property change"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/nf-wcmapi-wcmqueryproperty",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "WcmQueryProperty"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/ns-wcmapi-wcm_connection_cost_data",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "future-networks.md"
+      ],
+      "labels": [
+        "cost and source",
+        "cost"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeserverprocessid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "server PID"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "delete the local credential"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credgetsessiontypes",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "Session capability"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credreadw",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Read in the owner’s context"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Replace on rotation"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "generic Windows credential",
+        "Local-machine persistence"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsqueryex",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "DnsQueryEx"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/windns/ns-windns-dns_query_request",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "InterfaceIndex"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nc-winhttp-winhttp_status_callback",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "final handle notification"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpgetieproxyconfigforcurrentuser",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "service's proxy settings"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "WinHTTP automatic proxy selection"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpreceiveresponse",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "response headers"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsettimeouts",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "finite per-phase timeouts"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/ns-winhttp-winhttp_autoproxy_options",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "proxy configuration script"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/ns-winhttp-winhttp_connection_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "local and remote socket addresses"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-bind",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "local source address"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-getsockname",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "local address"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "connect operation"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-getpeername",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "peer address"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nc-winsvc-lphandler_function_ex",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "session and power controls"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-createservicew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "CreateService"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_failure_actionsw",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "service failure recovery"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_required_privileges_infow",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "required privileges list"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_sid_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "service SID",
+        "Service SIDs"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_status",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "registering its accepted controls"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nc-wlanapi-wlan_notification_callback",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "callback data"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_intf_opcode",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "real-time quality query"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_notification_msm-r1",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "roam start and end"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_securable_object",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "access check"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanclosehandle",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "close"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanconnect",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "portals.md",
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "connection request",
+        "WlanConnect",
+        "execute permission"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlandisconnect",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WlanDisconnect"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanenuminterfaces",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "interface enumeration",
+        "WlanEnumInterfaces"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanfreememory",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WlanFreeMemory"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetavailablenetworklist",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "available networks"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilelist",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "saved profiles per interface",
+        "saved profile"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanopenhandle",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Open a WLAN handle"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanqueryinterface",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WlanQueryInterface",
+        "current state and connection"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanregisternotification",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "MSM subscription",
+        "capability and consent requirements",
+        "source NONE"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanscan",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Active Wi-Fi scans",
+        "WlanScan"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlansetinterface",
+      "kind": "technical_reference",
+      "cited_in": [
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WlanSetInterface"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_available_network",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Multiple profile rows and multiple BSSIDs",
+        "connectability and blocking reasons"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_attributes",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "connection attributes"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_notification_data",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "failed connection completion",
+        "console-owned profile",
+        "Connection events"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "pDot11Ssid"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_interface_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "interface GUID"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_phy_radio_state",
+      "kind": "technical_reference",
+      "cited_in": [
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Radio state",
+        "Hardware off"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_profile_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Group Policy flags"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_radio_state",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "radio state by physical layer"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_realtime_connection_quality",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "The result"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_realtime_connection_quality_link_info",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Per-link records"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/bits/background-intelligent-transfer-service-portal",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Windows BITS"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/bits/best-practices-when-using-bits",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "job-owner logon constraints"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/bits/http-requirements-for-bits-downloads",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "server requirements"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/dns/dns-constants",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Cached results"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "traffic filters"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fwp/wmi/netadaptercimprov/msft-netadapter",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "MSFT_NetAdapter"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fwp/wmi/netadaptercimprov/restart-msft-netadapter",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "MSFT_NetAdapter.Restart"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Named pipe defaults"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/memory/working-set",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "working set"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/msi/major-upgrades",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "major upgrade"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/msi/rollback-installation",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "rollback"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/msi/servicecontrol-table",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "stop and delete actions",
+        "uninstall stop and delete"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/msi/serviceinstall-table",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "ServiceInstall"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/dot11-ssid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "length-prefixed SSID bytes"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/dual-sta-query-config",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "The application contract"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/onexschema-onex-element",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Machine authentication"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/onexschema-singlesignon-onex-element",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md",
+        "vellore.md"
+      ],
+      "labels": [
+        "pre-logon 802.1X",
+        "OneX timing"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "location-sensitive APIs",
+        "Wi-Fi change notice"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-profileschema-hotspot2-wlanprofile-element",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Hotspot2 profile"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-profileschema-wlanprofile-element",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "profile",
+        "auto-switch"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-reason-code",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "WLAN_REASON_CODE_DRIVER_OPERATION_FAILURE",
+        "Reason codes"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/network-interfaces",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "interface indices"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/access-control-lists",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "access list"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/seccng/key-storage-property-identifiers",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "key properties"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "SignTool"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/automatically-starting-services",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md",
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Windows starts its service",
+        "Service Control Manager"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/interactive-services",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md",
+        "vellore.md",
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Windows service runs in Session 0",
+        "Service isolation",
+        "Interactive services guidance",
+        "Services run in Session 0"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/localservice-account",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "LocalService"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "LocalSystem"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Service configuration access",
+        "Service configuration rights"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md",
+        "remote-readiness.md",
+        "vellore.md",
+        "watchdog.md",
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Run entry",
+        "launched at logon",
+        "Run"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shell/enable-desktop-toast-with-appusermodelid",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "classic desktop toast example"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shell/notification-area",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Shell notification area"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shell/taskbar",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "TaskbarCreated"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sync/wait-functions",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "Blocking waits"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sync/waitable-timer-objects",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "infrequent one-shot timers"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/termserv/wm-wtssession-change",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "lock or logoff"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/active-accessibility-and-ui-automation",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "UI Automation"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winhttp/concurrency-in-winhttp",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "successful completion"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winhttp/option-flags",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "documented options"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-ip-socket-options",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "IP_UNICAST_IF"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-ipv6-socket-options",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "IPV6_UNICAST_IF"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/microsoft-edge/webview2/concepts/process-model",
+      "kind": "technical_reference",
+      "cited_in": [
+        "language.md"
+      ],
+      "labels": [
+        "WebView2 processes"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/windows/security/information-protection/tpm/how-windows-uses-the-tpm",
+      "kind": "technical_reference",
+      "cited_in": [
+        "vellore.md"
+      ],
+      "labels": [
+        "TPM provider"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/windows/win32/api/namedpipeapi/nf-namedpipeapi-createnamedpipew",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Reject remote clients and require the first pipe instance"
+      ]
+    },
+    {
+      "url": "https://source.android.com/docs/core/connect/android-custom-tabs-captive-portal",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Android’s newer Custom Tabs flow"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/windows/experience/connectivity-networking/analyze-the-wireless-network-report",
+      "kind": "technical_reference",
+      "cited_in": [
+        "products.md"
+      ],
+      "labels": [
+        "Wireless network report"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/03/march-21-2026-kb5085516-os-builds-26200-8039-and-26100-8039-out-of-band",
+      "kind": "technical_reference",
+      "cited_in": [
+        "connectivity.md"
+      ],
+      "labels": [
+        "Microsoft's March 2026 fix"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/apps/solve-pc-problems-remotely-using-quick-assist",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Quick Assist"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473",
+      "kind": "technical_reference",
+      "cited_in": [
+        "distribution.md"
+      ],
+      "labels": [
+        "Settings and Task Manager"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/analyze-the-wireless-network-report",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "Windows wireless report"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "portals.md"
+      ],
+      "labels": [
+        "Windows also offers per-network randomization"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/faster-and-more-secure-wi-fi-in-windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "future-networks.md"
+      ],
+      "labels": [
+        "Wi-Fi 7 equipment"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows",
+      "kind": "technical_reference",
+      "cited_in": [
+        "field-notes.md",
+        "watchdog.md"
+      ],
+      "labels": [
+        "Microsoft's repair guide",
+        "Microsoft describes that disruption"
+      ]
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/windows/experience/platform-variants/windows-10-and-windows-11-in-s-mode-faq",
+      "kind": "technical_reference",
+      "cited_in": [
+        "remote-readiness.md"
+      ],
+      "labels": [
+        "Windows 11 Home in S mode"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=9TUb7Et8azM&t=51s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "TheWindowsClub · reconnect after sleep"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=EEDpsDbcgms&t=40s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "University of Stuttgart · Windows eduroam"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aEWN6ayBCYo&t=12s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Splash Networks · captive portal API"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=fxE-H01SY-A&t=49s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Windows 11 network priority tutorial"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=njsOYMd3sdc&t=42s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "PC活用ちゃんねる · automatic reconnect batch"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pc3WUdJCZsI&t=14s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Your Fix Guide · missing login page"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=tVIlPjTpC1A&t=8s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Jeremy Chapman · vacation Wi-Fi"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=y7hhqM5IWRo&t=81s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "Jim G · NCSI operation"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=yOWQaWrWLm8&t=46s",
+      "kind": "timecoded_captions",
+      "cited_in": [
+        "field-notes.md"
+      ],
+      "labels": [
+        "a Chennai student walkthrough",
+        "Rishabh Kumar Roy · VIT Chennai"
+      ]
+    }
+  ]
+}

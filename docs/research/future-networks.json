@@ -1,0 +1,478 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "notes": "future-networks.md",
+  "status": "Six unrun research pilots. No product commitment.",
+  "scope": "Beyond v0.1. Ranked saved Wi-Fi reconnection stays independent.",
+  "basis": "Source review only. No device tests, enrollment, active probing or traffic routing.",
+  "pilots": [
+    {
+      "id": "roam",
+      "question": "Can a short hold avoid interrupting a healthy handoff?",
+      "requires": [
+        "managed_test_wlan",
+        "supported_client_and_ap",
+        "consent_for_optional_roam_events"
+      ],
+      "compare": [
+        "windows_only",
+        "queue_no_extra_hold",
+        "queue_hold_2s",
+        "queue_hold_5s"
+      ],
+      "vary": [
+        "genuine_ap_failure",
+        "walk_between_aps",
+        "asymmetric_channel_load",
+        "single_link",
+        "mlo",
+        "synchronized_secondary_sta"
+      ],
+      "measure": [
+        "unnecessary_metered_switches",
+        "application_gap_p95_ms",
+        "energy_mwh",
+        "extra_recovery_delay_ms"
+      ],
+      "stop": "Longer waits without fewer unnecessary switches.",
+      "sources": [
+        "mlo",
+        "qcis",
+        "qop",
+        "qwl",
+        "qlink",
+        "qlocal",
+        "drv",
+        "dualsta",
+        "wndis",
+        "mlowba",
+        "mlopaper",
+        "roam3",
+        "ftesc",
+        "wmsm",
+        "wmac"
+      ]
+    },
+    {
+      "id": "warm_backup",
+      "question": "Does preparing a separate adapter shorten the interruption safely?",
+      "requires": [
+        "independent_adapters",
+        "enrolled_backup_profile_on_target_adapter",
+        "known_cost_and_egress_policy"
+      ],
+      "compare": [
+        "cold_switch",
+        "preassociated_backup"
+      ],
+      "vary": [
+        "ap_lost",
+        "upstream_lost",
+        "shared_isp",
+        "mobile_repeating_wifi",
+        "resume",
+        "ethernet",
+        "metered_denial"
+      ],
+      "measure": [
+        "first_new_request_ms",
+        "time_without_either_path_ms",
+        "unintended_egress_count",
+        "metered_bytes",
+        "energy_mwh"
+      ],
+      "stop": "Unauthorized egress, policy violation or unapproved metered spend.",
+      "sources": [
+        "wlana",
+        "mib",
+        "profile",
+        "wcmcost",
+        "wcm",
+        "wcm23",
+        "wlanjoin",
+        "inet",
+        "wproxy"
+      ]
+    },
+    {
+      "id": "federated_arrival",
+      "question": "Does provider-led enrollment help at another participating venue?",
+      "requires": [
+        "participating_identity_and_access_providers",
+        "consent",
+        "supported_profile_and_credentials"
+      ],
+      "compare": [
+        "provider_enrollment",
+        "provider_enrollment_with_return_guidance"
+      ],
+      "vary": [
+        "two_participants",
+        "nonparticipant",
+        "expiry",
+        "revocation",
+        "unexpected_server",
+        "withdrawal"
+      ],
+      "measure": [
+        "successful_unattended_returns",
+        "prompts",
+        "support_requests",
+        "incorrect_joins"
+      ],
+      "stop": "Unauthorized join, enrollment or profile expansion, or any validation bypass.",
+      "sources": [
+        "pass3",
+        "hs2",
+        "wba",
+        "gwba",
+        "edp",
+        "geusedu",
+        "eduacct",
+        "eduor"
+      ]
+    },
+    {
+      "id": "session_warning",
+      "question": "Does an operator-provided expiry estimate prevent interruptions?",
+      "requires": [
+        "venue_partner",
+        "validated_api_origin",
+        "current_session_binding"
+      ],
+      "compare": [
+        "reactive",
+        "advance_warning"
+      ],
+      "vary": [
+        "missing_fields",
+        "stale_data",
+        "new_session",
+        "portal_change",
+        "offline"
+      ],
+      "measure": [
+        "warning_lead_seconds",
+        "useful_renewals",
+        "false_warnings",
+        "added_bytes",
+        "interruptions"
+      ],
+      "stop": "Leak across sessions. Suppress estimates whenever stale or missing.",
+      "sources": [
+        "hotop",
+        "hotreq",
+        "opnsense",
+        "dhcp",
+        "pass3"
+      ]
+    },
+    {
+      "id": "finish_transfer",
+      "question": "Can an integrated application finish without discarding progress?",
+      "requires": [
+        "cooperating_client",
+        "controlled_server",
+        "verifiable_static_file"
+      ],
+      "compare": [
+        "restart",
+        "conditional_resume_or_bits",
+        "quic_migration",
+        "multipath_only_if_negotiated"
+      ],
+      "vary": [
+        "changed_object",
+        "udp_unavailable",
+        "migration_declined",
+        "delayed_backup"
+      ],
+      "measure": [
+        "file_equal",
+        "bytes_retransferred",
+        "transfer_gap_ms",
+        "new_handshakes",
+        "validated_new_paths",
+        "metered_bytes"
+      ],
+      "stop": "Corruption, repeated non-idempotent work or unintended charges. Prefer simple resume for equivalent results.",
+      "sources": [
+        "fst",
+        "bsi",
+        "bits",
+        "bitsbest",
+        "qrf",
+        "fq",
+        "msquic",
+        "qpaper",
+        "qapp",
+        "mpinfo",
+        "fmptcp",
+        "mplinux"
+      ]
+    },
+    {
+      "id": "remote_access",
+      "question": "Does the same authorized remote session survive an uplink change?",
+      "requires": [
+        "approved_existing_tunnel",
+        "independent_receiver",
+        "authorized_remote_workload"
+      ],
+      "compare": [
+        "cold_reconnect",
+        "warm_handover_same_tunnel_policy"
+      ],
+      "vary": [
+        "unreachable_peer",
+        "forced_vpn",
+        "captive_backup",
+        "auth_delay",
+        "relay_only"
+      ],
+      "measure": [
+        "input_or_frame_gap_ms",
+        "peer_response_ms",
+        "same_session",
+        "new_connection_ms",
+        "traffic_outside_required_tunnel"
+      ],
+      "stop": "A required path is bypassed or recovery needs local intervention.",
+      "sources": [
+        "wg",
+        "ike",
+        "rdp",
+        "wproxy"
+      ]
+    }
+  ],
+  "method": {
+    "record": [
+      "os_build",
+      "driver",
+      "hardware",
+      "policy",
+      "power_mode",
+      "independent_upstream_evidence"
+    ],
+    "compare": "Alternate test order with the same application workload and an independently observed result.",
+    "report": [
+      "attempts",
+      "failures",
+      "missing_observations",
+      "observed_durations",
+      "sample_sizes"
+    ],
+    "distinguish": [
+      "associated",
+      "reachable",
+      "work_resumed",
+      "same_session_survived"
+    ]
+  },
+  "sources": {
+    "mlo": {
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/faster-and-more-secure-wi-fi-in-windows",
+      "evidence": "Windows version and equipment requirements for Wi-Fi 7 and MLO indicators."
+    },
+    "qcis": {
+      "url": "https://blogs.cisco.com/networking/wi-fi-7s-multi-link-operation-mlo-dissection-from-packets-to-performance",
+      "evidence": "Packet examples and multiple MLO radio modes."
+    },
+    "qop": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_intf_opcode",
+      "evidence": "Real-time connection quality omits location-sensitive data and requires an active connection."
+    },
+    "qwl": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_realtime_connection_quality",
+      "evidence": "MLO flag, link count and link array."
+    },
+    "qlink": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_realtime_connection_quality_link_info",
+      "evidence": "Per-link quality and frequency field naming inconsistency."
+    },
+    "qlocal": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes",
+      "evidence": "Consent and capability restrictions on other Wi-Fi APIs."
+    },
+    "drv": {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/dual-sta-connectivity",
+      "evidence": "WiFiCx synchronized secondary station and staggered roaming behavior."
+    },
+    "dualsta": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/dual-sta-query-config",
+      "evidence": "Capability, policy and request lifetime of synchronized secondary station."
+    },
+    "wndis": {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/netcx/ndis-status-wdi-indication-secondary-sta-connectivity",
+      "evidence": "Secondary station availability can change for Wi-Fi Direct."
+    },
+    "mlowba": {
+      "url": "https://wballiance.com/wba-validates-wifi-7-mlo-reliability-att-intel-ruckus/",
+      "evidence": "Industry field trials with commercial enterprise hardware and single-radio MLO."
+    },
+    "mlopaper": {
+      "url": "https://arxiv.org/abs/2305.02052",
+      "evidence": "Measured channel occupancy study identifies possible latency reversal under asymmetric load."
+    },
+    "roam3": {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/fast-roaming-with-802-11k--802-11v--and-802-11r",
+      "evidence": "Version-specific Windows 10 fast roaming mechanisms and restrictions."
+    },
+    "ftesc": {
+      "url": "https://www.cisco.com/c/en/us/support/docs/wireless-mobility/wireless-lan-wlan/116493-technote-technology-00.html",
+      "evidence": "Client involvement in roaming decisions."
+    },
+    "wmsm": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ne-wlanapi-wlan_notification_msm-r1",
+      "evidence": "MSM start and end of roam notification identifiers."
+    },
+    "wmac": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanregisternotification",
+      "evidence": "MSM capability and consent requirements."
+    },
+    "wlana": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanenuminterfaces",
+      "evidence": "Enumerate enabled WLAN interfaces."
+    },
+    "mib": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/ns-netioapi-mib_if_row2",
+      "evidence": "A hardware flag is available on interface rows."
+    },
+    "profile": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlangetprofilelist",
+      "evidence": "Saved profile listing is scoped to an interface."
+    },
+    "wcmcost": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/ns-wcmapi-wcm_connection_cost_data",
+      "evidence": "Connection cost level and restrictive flags."
+    },
+    "wcm": {
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wcm",
+      "evidence": "Simultaneous connection policies and Ethernet interactions."
+    },
+    "wcm23": {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/understanding-and-configuring-windows-connection-manager",
+      "evidence": "Soft disconnect, boot and multiple-interface behavior."
+    },
+    "wlanjoin": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanconnect",
+      "evidence": "Connection on a target interface is asynchronous."
+    },
+    "inet": {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-subsystem/net-sub-interface-metric",
+      "evidence": "Windows route choice considers route and interface metrics."
+    },
+    "wproxy": {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-routing",
+      "evidence": "VPN split and force tunnel routing."
+    },
+    "pass3": {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/passpoint",
+      "evidence": "Windows Passpoint discovery, credential provisioning, sign-up limits and venue information."
+    },
+    "hs2": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-profileschema-hotspot2-wlanprofile-element",
+      "evidence": "Home provider, realm and roaming consortium identifiers in a profile."
+    },
+    "wba": {
+      "url": "https://wballiance.com/openroaming/how-it-works/",
+      "evidence": "Identity and access provider roles."
+    },
+    "gwba": {
+      "url": "https://wballiance.com/openroaming/legal-framework-detail/",
+      "evidence": "Agreements and accepted profile requirements."
+    },
+    "edp": {
+      "url": "https://learn.microsoft.com/en-us/intune/intune-service/configuration/wi-fi-settings-windows",
+      "evidence": "Managed server validation and client certificates."
+    },
+    "geusedu": {
+      "url": "https://www.geteduroam.app/enduser/connecting/",
+      "evidence": "Existing institution enrollment flow."
+    },
+    "eduacct": {
+      "url": "https://eduroam.org/edmonton-public-library-becomes-first-public-institution-in-alberta-to-offer-eduroam/",
+      "evidence": "Public library accepting eduroam as a deployed example."
+    },
+    "eduor": {
+      "url": "https://eduroam.org/eduroam-openroaming-end-user-information/",
+      "evidence": "Subset of venues and visibility to the home institution."
+    },
+    "hotop": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8910.html",
+      "evidence": "DHCPv4, DHCPv6 and Router Advertisement delivery of a portal API address."
+    },
+    "hotreq": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8908.html",
+      "evidence": "Per-client API URI, TLS, mandatory captive field and optional session fields."
+    },
+    "opnsense": {
+      "url": "https://docs.opnsense.org/manual/captiveportal.html",
+      "evidence": "Documented DHCP option 114 example."
+    },
+    "dhcp": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/dhcpcsdk/nf-dhcpcsdk-dhcprequestparams",
+      "evidence": "A cache miss can cause DHCP-INFORM."
+    },
+    "fst": {
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "evidence": "TCP connections are identified by a socket pair."
+    },
+    "bsi": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/bits/background-intelligent-transfer-service-portal",
+      "evidence": "Background Intelligent Transfer Service can resume a job after losing connectivity."
+    },
+    "bits": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/bits/http-requirements-for-bits-downloads",
+      "evidence": "HTTP server and static content requirements for BITS."
+    },
+    "bitsbest": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/bits/best-practices-when-using-bits",
+      "evidence": "Job ownership and interactive logon constraints."
+    },
+    "qrf": {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "evidence": "HTTP range semantics and conditions for If-Range, sections 13.1.5 and 14."
+    },
+    "fq": {
+      "url": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "evidence": "QUIC path validation, migration restrictions and connection ID rotation in sections 8 and 9."
+    },
+    "msquic": {
+      "url": "https://github.com/microsoft/msquic/blob/main/docs/Settings.md",
+      "evidence": "Client migration, local address settings and cooperative load balancer caveat."
+    },
+    "qpaper": {
+      "url": "https://research.dial.uclouvain.be/entities/publication/242cfe11-45dc-44c0-8e8f-cf2002fb5c59",
+      "evidence": "2025 publication reports uneven migration support."
+    },
+    "qapp": {
+      "url": "https://www.rfc-editor.org/rfc/rfc9308.html",
+      "evidence": "QUIC deployment guidance on UDP blocking and secure fallback."
+    },
+    "mpinfo": {
+      "url": "https://www.rfc-editor.org/info/rfc10069/",
+      "evidence": "Multipath QUIC extension status, bilateral negotiation and implementation-defined scheduling."
+    },
+    "fmptcp": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8684.html",
+      "evidence": "Multipath TCP negotiation, subflows and fallback behavior."
+    },
+    "mplinux": {
+      "url": "https://docs.kernel.org/networking/mptcp.html",
+      "evidence": "Linux-specific multipath socket creation."
+    },
+    "wg": {
+      "url": "https://www.wireguard.com/",
+      "evidence": "Endpoint learning after authenticated traffic."
+    },
+    "ike": {
+      "url": "https://www.rfc-editor.org/rfc/rfc4555.html",
+      "evidence": "MOBIKE mobility and one address pair per security association."
+    },
+    "rdp": {
+      "url": "https://learn.microsoft.com/en-us/windows-365/enterprise/rdp-multipath",
+      "evidence": "Application-specific Windows 365 session redundancy with client and service prerequisites."
+    }
+  }
+}

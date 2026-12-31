@@ -2,7 +2,7 @@
 
 [Day 138 by @aidendjohnston](https://www.instagram.com/p/Dg2E3GvTKAo/) · [Observations in JSON](reference.json) · Reviewed 30 December 2026 UTC
 
-The owner confirmed this exact Instagram reel as the minimum capability reference for **NetBruh v0.x**. Someone in New York needs a computer in a Texas dorm to recover while nobody is there. Asking them to open Wi-Fi Settings on the stranded computer defeats the point.
+The owner confirmed this exact Instagram reel as the minimum capability reference for **NetBruh v0.x**. The [first release](brief.md) covers the queue portion only. The watchdog must be demonstrated later in the v0.x line. Someone in New York needs a computer in a Texas dorm to recover while nobody is there. Asking them to open Wi-Fi Settings on the stranded computer defeats the point.
 
 I reviewed the visible diagrams, captions and illustrated log on repeat playback. Times are approximate. The reel shows a Linux watchdog alongside other machines and a Windows restart example. It does not supply Windows implementation details. This record separates observed behavior from engineering conclusions.
 

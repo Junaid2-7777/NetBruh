@@ -61,3 +61,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - [Vellore research](research/vellore.md) distinguishes the Windows service identity and the portal identity. The [16 pilot cases](research/vellore.json) include an uncertain submission across restart. A VIT-specific alternative’s two reviewed installers use a startup entry that runs at sign-in.
 - [Distribution](research/distribution.md) separates the per-user EXE from an optional machine component. [Timing](research/timing.md) quantifies delay, shared-failure assumptions and the limited evidence in a clean demonstration.
 - The release boundary, portal, remote, connectivity and feedback checkpoint reached GitHub in `e86c3d6`. Finish the hosting and long-range research before selecting the design.
+
+### 00:21 · Research synthesis and source index
+
+- Finished [the evidence guide](research/README.md), [two-origin hosting model](research/probe-hosting.md) and [six future network experiments](research/future-networks.md). The [register](research/sources.json) indexes 441 URL keys across 68 hosts. These are references, not independent market observations.
+- The four parallel tracks covered field work and runtimes, Windows and remote recovery, captive access and hosting, and path verification and future networks. Normalized the interactive and pre-sign-in distinction across documents.
+- Research first pass is complete. Proceed to product choices and stress-test the proposed policy. The remaining OS, driver and Vellore evidence needs controlled future trials.

@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "research",
-  "updated_utc": "2026-12-31T00:19Z",
+  "stage": "ideation",
+  "updated_utc": "2026-12-31T00:21Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -51,17 +51,21 @@
     {
       "commit": "e86c3d6",
       "work": "Separate v0.1 reconnection from later unattended access and portal work"
+    },
+    {
+      "commit": "0cc6409",
+      "work": "Research Vellore boot authorization, Windows distribution and timing tradeoffs"
     }
   ],
   "progress": [
-    "Confirmed dorm reference, public field research, product and code comparisons and five-runtime experiment documented.",
-    "Technical evidence includes Windows, installer, internet attribution, Vellore and cold boot, 16 Vellore pilot cases and timing sensitivity.",
-    "Completing the hosting, long-range research and source inventory."
+    "Research chapters and machine-readable evidence indexed. Pilot scope and counterexamples preserved.",
+    "38 platform and product rows, 9 caption tracks, confirmed Instagram reference, tool feedback, standards, pinned source, 5 local runtime workers, hosting costs and 6 forward studies.",
+    "Core research complete. Some public reference link checks continue."
   ],
   "open_work": [
-    "Consolidate the final technical research and source inventory.",
-    "Select and stress-test the priority recovery experience, later watchdog, Vellore integration and longer-term roadmap.",
-    "Verify all files and bring main into sync."
+    "Ideate and compare plausible product directions, prioritizing ranked reconnects for v0.1.",
+    "Plan interaction, Windows engineering, pre-sign-in access, escalation, delivery and test gates through v0.x and beyond.",
+    "Replay synthetic decisions, verify documentation and synchronize main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -71,7 +75,9 @@
     "docs/state.json",
     "docs/log.md",
     "docs/research/brief.md",
-    "docs/research/reference.json"
+    "docs/research/README.md",
+    "docs/research/reference.json",
+    "docs/research/vellore.md"
   ],
   "inspiration": {
     "status": "confirmed",
@@ -90,5 +96,13 @@
     "v0_1": "Pure ranked recovery for previously joined, approved saved Wi-Fi networks on loss of link or usable internet. No portal login.",
     "v0_x": "Deliver full unattended watchdog and VIT Vellore hostel authorization after cold boot before sign-in.",
     "beyond": "Extensive forward-looking ideation and planning beyond beta."
+  },
+  "research": {
+    "index": "docs/research/README.md",
+    "source_register": "docs/research/sources.json",
+    "references_grouped_by_url": 441,
+    "hosts": 68,
+    "external_url_count_excludes_fragments": true,
+    "live_product_or_site_tests": false
   }
 }
