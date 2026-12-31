@@ -2,8 +2,8 @@
 3 RCDATA "assets\\lucide-license.txt"
 1 24 "assets\\app.manifest"
 1 VERSIONINFO
-FILEVERSION 0,1,2,0
-PRODUCTVERSION 0,1,2,0
+FILEVERSION 0,1,3,0
+PRODUCTVERSION 0,1,3,0
 FILEFLAGS 0x00000000L
 FILEOS 0x00040004L
 FILETYPE 0x00000001L
@@ -20,8 +20,8 @@ BEGIN
             VALUE "OriginalFilename", "NetBruh.exe"
 #endif
             VALUE "ProductName", "NetBruh"
-            VALUE "ProductVersion", "0.1.2"
-            VALUE "FileVersion", "0.1.2"
+            VALUE "ProductVersion", "0.1.3"
+            VALUE "FileVersion", "0.1.3"
             VALUE "LegalCopyright", "Copyright 2026 Junaid Ahamed"
         END
     END

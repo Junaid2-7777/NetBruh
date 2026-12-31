@@ -129,7 +129,7 @@ pub(super) unsafe fn entered(h: HWND, x: i32) {
     drawing(|c, scene| {
         if let Some(item) = scene.items.get(i) {
             eligible = item.rect[2] <= 62
-                || item.style == Style::Brand
+                || matches!(item.style, Style::Brand | Style::Byline)
                 || (matches!(item.style, Style::Nav(_)) && x < c.px(46));
         }
     });
@@ -256,15 +256,37 @@ impl Canvas {
         let focus = index(GetFocus()).filter(|_| KEYBOARD.get());
         let pressed = index(GetCapture());
         let hint = HINT.get().and_then(|(h, _)| index(h));
-        let control = |i: usize, item: &Item| {
-            if item.style == Style::Field {
+        let lift = self.lift.get();
+        let control = |i: usize, item: &Item, floating: bool| {
+            if item.style.is_edit() {
                 return;
             }
-            let r = if i >= s.body_start.1 {
+            let mut r = if i >= s.body_start.1 {
                 self.animated_rect(item.rect)
             } else {
                 self.rect(item.rect)
             };
+            if let (Some(lift), Some(slot)) = (lift, item.drag) {
+                if slot == lift.slot {
+                    if !floating {
+                        // The empty, inset slot is the landing position.
+                        self.fill(dc, item.rect, paint::ACTIVE);
+                        let [x, y, w, h] = item.rect;
+                        self.fill(dc, [x, y, 3, h], paint::YELLOW);
+                        self.fill(dc, [x + w - 3, y, 3, h], paint::YELLOW);
+                        return;
+                    }
+                    let dx = lift.x - r.left;
+                    let dy = lift.y - r.top;
+                    OffsetRect(&mut r, dx, dy);
+                    let mut shadow = r;
+                    OffsetRect(&mut shadow, self.px(4), self.px(5));
+                    SetDCBrushColor(dc, self.color(0x060607));
+                    FillRect(dc, &shadow, GetStockObject(DC_BRUSH));
+                } else if let Some(&dy) = lift.shifts.get(slot.wrapping_sub(lift.first)) {
+                    OffsetRect(&mut r, 0, dy);
+                }
+            }
             if RectVisible(dc, &r) == 0 {
                 return;
             }
@@ -274,24 +296,53 @@ impl Canvas {
             self.control(
                 dc,
                 item,
-                hovered == Some(i),
+                floating || hovered == Some(i),
                 pressed == Some(i) && hovered == Some(i),
                 focus == Some(i),
             );
             RestoreDC(dc, saved);
         };
         // Pointer and focus changes only damage the one affected control.
-        if let Some(rect) = damage.filter(|_| hint.is_none() && self.entrance.get().is_none()) {
+        if let Some(rect) =
+            damage.filter(|_| lift.is_none() && hint.is_none() && self.entrance.get().is_none())
+        {
+            if let Some(Art::Meters(bounds)) =
+                s.base.art.iter().find(|a| matches!(a, Art::Meters(_)))
+            {
+                if EqualRect(&rect, &self.rect(*bounds)) != 0 {
+                    self.fill(dc, *bounds, paint::NAV);
+                    self.meters(dc, *bounds);
+                    return;
+                }
+            }
             if let Some((i, item)) = s.items.iter().enumerate().find(|(_, item)| {
-                item.style != Style::Field && EqualRect(&rect, &self.rect(item.rect)) != 0
+                !item.style.is_edit() && EqualRect(&rect, &self.rect(item.rect)) != 0
             }) {
-                control(i, item);
+                control(i, item, false);
                 return;
             }
         }
         self.base(dc, s);
         for (i, item) in s.items.iter().enumerate() {
-            control(i, item);
+            if item.style == Style::Search && index(GetFocus()) == Some(i) {
+                SetDCBrushColor(dc, self.color(paint::YELLOW));
+                FillRect(
+                    dc,
+                    &self.animated_rect(profiles::search_line(item.rect)),
+                    GetStockObject(DC_BRUSH),
+                );
+            }
+            control(i, item, false);
+        }
+        if let Some(pick) = lift {
+            if let Some((i, item)) = s
+                .items
+                .iter()
+                .enumerate()
+                .find(|(_, item)| item.drag == Some(pick.slot))
+            {
+                control(i, item, true);
+            }
         }
         if let Some(entry) = self.entrance.get() {
             shade(dc, self, entry.rail, entry.opacity);
@@ -307,8 +358,8 @@ pub(super) unsafe fn paint(dc: HDC, damage: RECT, c: &Canvas, s: &Scene) {
     if w <= 0 || height <= 0 {
         return;
     }
-    // Only these two EDITs use the native IME, selection and caret renderer.
-    for item in s.items.iter().filter(|item| item.style == Style::Field) {
+    // Search and hostnames use native IME, selection and caret rendering.
+    for item in s.items.iter().filter(|item| item.style.is_edit()) {
         let r = c.animated_rect(item.rect);
         ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom);
     }

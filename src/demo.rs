@@ -22,7 +22,7 @@ pub fn sample(t: Time) -> View {
     f.addressed = true;
     f.scanned = Some(t.awake.saturating_sub(12));
     let mut nearby = Vec::with_capacity(7);
-    let mut profiles = Vec::with_capacity(4);
+    let mut profiles = Vec::with_capacity(20);
     let book = Arc::make_mut(&mut view.book);
     let p = &mut book.policy;
     p.armed = true;
@@ -78,6 +78,36 @@ pub fn sample(t: Time) -> View {
         let mut row = Row::new(n as u64 + 1, key, t.utc - 3 * DAY);
         row.echoes = [t.utc - DAY, t.utc - 2 * DAY];
         p.rows.push(row);
+    }
+    // Saved outside the sample's current range. These give the preview a
+    // scrollable list without representing any real profiles or credentials.
+    for name in [
+        "Atrium",
+        "Brickhouse",
+        "Campus lab",
+        "Canopy Café",
+        "Cedar Library",
+        "Courtyard",
+        "Design studio",
+        "East Hall",
+        "Guest lounge",
+        "Juniper",
+        "Library upstairs",
+        "North Campus",
+        "Orchard",
+        "Platform 7",
+        "Studio guest",
+        "Workshop",
+    ] {
+        profiles.push(Profile {
+            name: name.encode_utf16().collect(),
+            scope: if matches!(name, "Campus lab" | "North Campus") {
+                1
+            } else {
+                2
+            },
+            cost: Cost::Unknown,
+        });
     }
     f.nearby = nearby.into();
     f.profiles = profiles.into();

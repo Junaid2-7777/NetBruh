@@ -1,4 +1,5 @@
 mod controls;
+mod drag;
 mod frame;
 mod icons;
 mod intro;
@@ -6,7 +7,9 @@ mod layout;
 mod motion;
 mod paint;
 mod portrait;
+mod profiles;
 mod tray;
+mod usage;
 
 use crate::{
     view::{Action, Change, View},
@@ -43,7 +46,8 @@ use windows_sys::{
 pub const UPDATE: u32 = WM_APP + 1;
 const CLICK: u32 = WM_APP + 2;
 const REDRAW: u32 = WM_APP + 3;
-const DRAG: u32 = WM_APP + 4;
+const SLIDE_TIMER: usize = 7;
+const EDGE_TIMER: usize = 8;
 const SESSION: u32 = WM_APP + 7;
 const SHELL: u32 = WM_APP + 8;
 const SCROLL: u32 = WM_APP + 9;
@@ -52,7 +56,11 @@ const RESTORED: u32 = WM_APP + 11;
 const INTRO_TIMER: usize = 2;
 const MOTION_TIMER: usize = 3;
 const HINT_TIMER: usize = 4;
+const USAGE_TIMER: usize = 5;
 const TRIM: u32 = WM_APP + 12;
+const QUERY: u32 = WM_APP + 13;
+const CANCEL_POINTER: u32 = WM_APP + 14;
+const LIST_TIMER: usize = 6;
 const FIRST: usize = 100;
 const LABEL: usize = 1000;
 
@@ -72,13 +80,23 @@ thread_local! {
     static HOVER:Cell<HWND>=const { Cell::new(null_mut()) };
     static KEYBOARD:Cell<bool>=const { Cell::new(false) };
     static TASKBAR:Cell<u32>=const { Cell::new(0) };
-    static DRAGGING:Cell<Option<(usize,i32)>>=const { Cell::new(None) };
 }
 fn drawing(f: impl FnOnce(&Canvas, &Scene)) {
     let current = DISPLAY.with(|cell| cell.borrow().clone());
     if let Some((canvas, scene)) = current {
         f(&canvas, &scene);
     }
+}
+
+// Use the position carried by each input message, even when Windows has
+// already queued the next move. Capture can deliver events to the parent.
+unsafe fn pointer_position(msg: &MSG, target: HWND) -> POINT {
+    let mut p = POINT {
+        x: msg.lParam as i16 as i32,
+        y: (msg.lParam >> 16) as i16 as i32,
+    };
+    MapWindowPoints(msg.hwnd, target, &mut p, 1);
+    p
 }
 
 // Native labels remain available to assistive technology. The parent paints
@@ -112,7 +130,18 @@ unsafe extern "system" fn button(
 ) -> isize {
     match msg {
         WM_SETCURSOR => {
-            SetCursor(LoadCursorW(null_mut(), IDC_HAND));
+            let mut cursor = IDC_HAND;
+            drawing(|_, scene| {
+                let index = (GetDlgCtrlID(h) as usize).saturating_sub(FIRST);
+                if scene
+                    .items
+                    .get(index)
+                    .is_some_and(|i| i.style == Style::Profiles)
+                {
+                    cursor = IDC_ARROW;
+                }
+            });
+            SetCursor(LoadCursorW(null_mut(), cursor));
             return 1;
         }
         WM_PAINT => {
@@ -127,43 +156,8 @@ unsafe extern "system" fn button(
         WM_LBUTTONDOWN => {
             KEYBOARD.set(false);
             frame::pressed(h);
-            let i = (GetDlgCtrlID(h) as usize).saturating_sub(FIRST);
-            drawing(|_, scene| {
-                if let Some(from) = scene.items.get(i).and_then(|item| item.drag) {
-                    let mut point = POINT::default();
-                    GetCursorPos(&mut point);
-                    DRAGGING.set(Some((from, point.y)));
-                }
-            });
         }
-        WM_LBUTTONUP => {
-            if let Some((from, y)) = DRAGGING.take() {
-                let mut point = POINT::default();
-                GetCursorPos(&mut point);
-                if (point.y - y).abs() > 5 {
-                    let parent = GetParent(h);
-                    ScreenToClient(parent, &mut point);
-                    drawing(|canvas, scene| {
-                        for item in &scene.items {
-                            if let Some(to) = item.drag {
-                                let r = canvas.rect(item.rect);
-                                if point.y >= r.top - 2 && point.y < r.bottom + 3 {
-                                    PostMessageW(parent, DRAG, from, to as isize);
-                                    break;
-                                }
-                            }
-                        }
-                    });
-                    ReleaseCapture();
-                    SendMessageW(h, BM_SETSTATE, 0, 0);
-                    return 0;
-                }
-            }
-        }
-        WM_CAPTURECHANGED => {
-            DRAGGING.set(None);
-            frame::changed(h);
-        }
+        WM_CAPTURECHANGED => frame::changed(h),
         _ => (),
     }
     DefSubclassProc(h, msg, w, l)
@@ -199,6 +193,13 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
         WM_COMMAND if l != 0 && (w >> 16) == BN_CLICKED as usize => {
             PostMessageW(h, CLICK, w & 0xffff, l);
             return 0;
+        }
+        WM_COMMAND if l != 0 && (w >> 16) == EN_CHANGE as usize => {
+            PostMessageW(h, QUERY, w & 0xffff, l);
+            return 0;
+        }
+        WM_CAPTURECHANGED | WM_CANCELMODE => {
+            PostMessageW(h, CANCEL_POINTER, (msg == WM_CANCELMODE) as usize, 0);
         }
         WM_NCHITTEST => {
             let mut p = POINT {
@@ -276,23 +277,15 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
     DefWindowProcW(h, msg, w, l)
 }
 
-unsafe fn icon(size: i32) -> HICON {
-    LoadImageW(
-        GetModuleHandleW(null()),
-        1usize as _,
-        IMAGE_ICON,
-        size,
-        size,
-        LR_DEFAULTCOLOR,
-    )
-}
 unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
     };
     GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut info);
-    let area = if full { info.rcMonitor } else { info.rcWork };
+    // Fullscreen fills this display's work area, including when the taskbar
+    // is anchored to the top or side or the display has a negative origin.
+    let area = info.rcWork;
     let dpi = if h.is_null() {
         GetDpiForSystem()
     } else {
@@ -300,7 +293,7 @@ unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
     };
     let (w, h) = (area.right - area.left, area.bottom - area.top);
     let (scale, pixels) = if full {
-        // Cover the monitor exactly, independently of rounding to logical pixels.
+        // Fill the work area exactly, independently of logical pixel rounding.
         ((w as f64 / W as f64).min(h as f64 / H as f64), (w, h))
     } else {
         let scale = (dpi as f64 / 96.)
@@ -372,6 +365,10 @@ struct App<D: Driver> {
     first_open: bool,
     intro: Option<Instant>,
     motion: Option<motion::Motion>,
+    usage: usage::Monitor,
+    scroll: Option<profiles::Scroll>,
+    thumb: Option<i32>,
+    pick: Option<drag::Pick>,
     layout: Option<(Page, bool, bool)>,
     scene: Rc<Scene>,
     state: State,
@@ -410,7 +407,7 @@ impl<D: Driver> App<D> {
         let focus = GetFocus();
         let index = self.controls.iter().position(|h| *h == focus);
         let selection = index
-            .filter(|&i| self.scene.items[i].style == Style::Field)
+            .filter(|&i| self.scene.items[i].style.is_edit())
             .map(|_| SendMessageW(focus, EM_GETSEL, 0, 0) as usize);
         self.reflow = Some(WindowFocus { index, selection });
     }
@@ -454,11 +451,11 @@ impl<D: Driver> App<D> {
             SetTimer(self.h, 1, tick, None);
         }
     }
-    unsafe fn start_intro(&mut self, replay: bool) {
+    unsafe fn start_intro(&mut self) {
         if self.canvas.contrast {
             return;
         }
-        if (replay || frame::motion_enabled()) && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
+        if frame::motion_enabled() && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
             KillTimer(self.h, 1);
             self.intro = Some(Instant::now());
         }
@@ -471,6 +468,13 @@ impl<D: Driver> App<D> {
     unsafe fn render(&mut self) {
         if IsWindowVisible(self.h) == 0 || IsIconic(self.h) != 0 {
             return;
+        }
+        self.usage.start(self.h, &self.canvas);
+        if self.state.page != Page::Order && self.canvas.lift.get().is_some() {
+            self.finish_landing();
+        }
+        if self.state.page != Page::Add || self.state.dialog.is_some() {
+            self.stop_scroll();
         }
         let elapsed = self.intro.map(|at| at.elapsed().as_millis());
         let next = if let Some(ms) =
@@ -501,7 +505,7 @@ impl<D: Driver> App<D> {
         let reflow = self.reflow.take();
         let current_focus = GetFocus();
         let previous = self.controls.iter().position(|w| *w == current_focus);
-        let keep_fields = self.editing && next.items.iter().any(|i| i.style == Style::Field);
+        let keep_fields = self.editing && next.items.iter().any(|i| i.style.is_edit());
         let rebuild = reflow.is_some()
             || next.items.len() != self.controls.len()
             || self
@@ -531,7 +535,7 @@ impl<D: Driver> App<D> {
         if self.editing {
             self.fields = self.fields();
         }
-        self.editing = next.items.iter().any(|i| i.style == Style::Field);
+        self.editing = next.items.iter().any(|i| i.style.is_edit());
         if self.state.page != Page::Checks {
             self.fields = None;
         }
@@ -549,13 +553,8 @@ impl<D: Driver> App<D> {
             if let Some(ref before) = reflow {
                 wanted = before.index;
             } else if matches!(self.scene.base.art.first(), Some(Art::Intro(_))) {
-                // Never hand a replay key press to a recovery or settings action.
-                if KEYBOARD.get() {
-                    wanted = next
-                        .items
-                        .iter()
-                        .rposition(|item| matches!(item.click, Click::Replay));
-                }
+                // Skipping launch must never hand a key press to an action.
+                wanted = None;
             } else if wanted.is_none() && KEYBOARD.get() {
                 wanted = next.items.iter().position(|item| {
                     !matches!(
@@ -565,7 +564,7 @@ impl<D: Driver> App<D> {
                             | Click::Fullscreen
                             | Click::Sidebar
                             | Click::Navigate(_)
-                            | Click::Replay
+                            | Click::Credit
                     )
                 });
             }
@@ -592,6 +591,9 @@ impl<D: Driver> App<D> {
         }
     }
     unsafe fn release_view(&mut self) {
+        self.cancel_pick();
+        self.stop_scroll();
+        self.usage.stop(self.h);
         self.stop_intro();
         self.stop_motion();
         frame::clear_hint(self.h);
@@ -631,7 +633,7 @@ impl<D: Driver> App<D> {
         if !launch {
             self.stop_intro();
         } else if self.first_open {
-            self.start_intro(false);
+            self.start_intro();
         }
         self.first_open = false;
         ShowWindow(self.h, SW_RESTORE);
@@ -700,7 +702,7 @@ impl<D: Driver> App<D> {
     }
     unsafe fn click(&mut self, c: Click) {
         use Click::*;
-        if !matches!(c, Sidebar | Fullscreen | Minimize | Replay | Show) {
+        if !matches!(c, Sidebar | Fullscreen | Minimize | Credit | Show) {
             self.state.note = None;
         }
         match c {
@@ -716,7 +718,34 @@ impl<D: Driver> App<D> {
                 self.show(true);
                 return;
             }
-            Replay => self.start_intro(true),
+            Credit => {
+                if ShellExecuteW(
+                    self.h,
+                    w!("open"),
+                    w!("https://junaidahamed.cv/"),
+                    null(),
+                    null(),
+                    SW_SHOWNORMAL,
+                ) as isize
+                    > 32
+                {
+                    return;
+                }
+                self.state.note = Some("Couldn’t open junaidahamed.cv in your browser.".into());
+            }
+            FindProfiles => {
+                if self.state.page != Page::Add {
+                    self.navigate(Page::Add);
+                    self.render();
+                }
+                self.focus_search();
+                return;
+            }
+            ClearSearch => {
+                self.clear_search();
+                return;
+            }
+            ProfileList => return,
             Navigate(page) => {
                 if self.state.page != page {
                     self.navigate(page);
@@ -938,9 +967,21 @@ impl<D: Driver> App<D> {
                 return true;
             }
         }
+        if (self.pick.is_some() || self.state.page == Page::Order) && self.order_input(msg) {
+            return true;
+        }
+        if self.state.page == Page::Add && self.state.dialog.is_none() && self.list_input(msg) {
+            return true;
+        }
         match msg.message {
+            QUERY => self.query_changed(l as HWND),
+            CANCEL_POINTER if w != 0 || GetCapture() != self.h => self.stop_scroll(),
+            WM_TIMER if msg.hwnd == self.h && w == LIST_TIMER => self.animate_scroll(),
             UPDATE => {
                 if let Some(v) = self.driver.read() {
+                    if v.book.policy.revision != self.state.revision {
+                        self.cancel_pick();
+                    }
                     if let Some(tray) = &mut self.tray {
                         tray.update(&v);
                     }
@@ -961,6 +1002,7 @@ impl<D: Driver> App<D> {
                 }
             }
             WM_TIMER if msg.hwnd == self.h && w == MOTION_TIMER => self.advance(),
+            WM_TIMER if msg.hwnd == self.h && w == USAGE_TIMER => self.update_usage(),
             WM_TIMER if msg.hwnd == self.h && w == HINT_TIMER => frame::clear_hint(self.h),
             RESTORED => {
                 if self.intro.is_some() {
@@ -977,11 +1019,6 @@ impl<D: Driver> App<D> {
                 if l & (1 << 30) == 0 {
                     self.toggle_fullscreen();
                 }
-            }
-            DRAG => {
-                self.state.reorder(w, l as usize);
-                self.focus = Some(l as usize);
-                self.render();
             }
             SHELL => self.shell(w, l),
             CLOSE => self.hide(),
@@ -1025,6 +1062,12 @@ impl<D: Driver> App<D> {
                     if l & (1 << 30) == 0 {
                         self.toggle_fullscreen();
                     }
+                } else if control
+                    && key == VK_F
+                    && self.state.dialog.is_none()
+                    && matches!(self.state.page, Page::Order | Page::Add)
+                {
+                    self.click(Click::FindProfiles);
                 } else if control && key == VK_B && self.state.dialog.is_none() {
                     if l & (1 << 30) == 0 {
                         self.click(Click::Sidebar);
@@ -1099,8 +1142,8 @@ pub fn run<D: Driver>(mut driver: D) {
         }
         let (c, area) = canvas(null_mut(), false);
         let (w, h) = c.pixels;
-        let main = icon(GetSystemMetrics(SM_CXICON));
-        let small = icon(GetSystemMetrics(SM_CXSMICON));
+        let main = tray::small_head(LIM_LARGE);
+        let small = tray::small_head(LIM_SMALL);
         let cls = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(window_proc),
@@ -1175,6 +1218,10 @@ pub fn run<D: Driver>(mut driver: D) {
             first_open: true,
             intro: None,
             motion: None,
+            usage: usage::Monitor::default(),
+            scroll: None,
+            thumb: None,
+            pick: None,
             layout: None,
             scene: Rc::new(Scene::default()),
             state: State::new(initial),

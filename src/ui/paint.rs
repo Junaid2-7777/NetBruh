@@ -80,6 +80,8 @@ pub enum Mark {
     Bars(u32),
     Wifi,
     Grip,
+    Search,
+    External,
     Copy,
     Bin,
     Bolt,
@@ -98,11 +100,15 @@ pub enum Mark {
 pub enum Art {
     Box(Bounds, Color),
     Text(Bounds, Font, i32, Color, String, u32),
+    // One accessible phrase for the next N fragments of a visual readout.
+    Readout(Bounds, String, usize),
     Icon(i32, i32, i32, Mark, Color),
     Switch(i32, i32, bool),
     Hero(Bounds),
     Wordmark(i32, i32, i32),
     Hashes(Bounds, Color),
+    Meters(Bounds),
+    Profiles(i32, std::rc::Rc<super::profiles::Rows>),
     Intro(u32),
 }
 
@@ -116,6 +122,8 @@ pub struct Canvas {
     pub(super) animating: Cell<bool>,
     icons: Cell<Option<HANDLE>>,
     pub contrast: bool,
+    pub(super) usage: Cell<super::usage::Reading>,
+    pub(super) lift: Cell<Option<super::drag::Lift>>,
     pub(super) entrance: Cell<Option<super::motion::Entrance>>,
     fonts: RefCell<HashMap<(Font, i32), HFONT>>,
 }
@@ -139,6 +147,8 @@ impl Canvas {
             animating: Cell::new(false),
             icons: Cell::new(None),
             contrast,
+            usage: Cell::default(),
+            lift: Cell::new(None),
             entrance: Cell::new(None),
             fonts: RefCell::default(),
         }
@@ -425,6 +435,7 @@ impl Canvas {
     pub unsafe fn art(&self, dc: HDC, art: &[Art]) {
         for item in art {
             match item {
+                Art::Readout(..) => (),
                 Art::Box(r, c) => self.fill(dc, *r, *c),
                 Art::Icon(x, y, d, m, c) => self.mark(dc, *x, *y, *d, *m, *c),
                 Art::Text(r, font, size, c, s, flags) => {
@@ -464,6 +475,8 @@ impl Canvas {
                         self.points(dc, &[(x + i, y + h), (x + i + h, *y)], *c, 2);
                     }
                 }
+                Art::Meters(rect) => self.meters(dc, *rect),
+                Art::Profiles(width, rows) => self.profile_rows(dc, *width, rows),
                 Art::Intro(ms) => self.intro(dc, *ms),
             }
         }
@@ -490,6 +503,7 @@ impl Canvas {
         let [_, _, w, h] = item.rect;
         use Style::*;
         let bg = match item.style {
+            Profiles => NAV,
             Primary => {
                 if pressed {
                     0xCFB50B
@@ -510,7 +524,7 @@ impl Canvas {
             _ if pressed => LINE,
             _ if hover => HOVER,
             Nav(true) => ACTIVE,
-            Nav(false) | Brand => NAV,
+            Nav(false) | Brand | Byline => NAV,
             Outline => NAV,
             Accent | Tile => PANEL,
             Muted => PANEL2,
@@ -554,6 +568,13 @@ impl Canvas {
             _ => (),
         }
         self.art(dc, &item.body.art);
+        if item
+            .drag
+            .is_some_and(|row| self.lift.get().is_some_and(|lift| lift.slot == row))
+        {
+            self.outline(dc, [0, 0, w, h], YELLOW);
+            self.fill(dc, [0, 0, 4, h], YELLOW);
+        }
         if focus {
             self.outline(
                 dc,
