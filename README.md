@@ -2,7 +2,7 @@
 
 A small Windows tray app that tries your approved Wi-Fi networks in order when a connection fails. Windows keeps the passwords. You choose the backups, the order and when recovery is allowed.
 
-**0.1.0-dev** · Rust and Win32 · Windows x64 · Unsigned development build
+**0.1.1** · Rust and Win32 · Windows x64 · Unsigned development build
 
 [Windows guide](docs/desktop.md) · [Launch animation](docs/product/desktop-launch.gif) · [Fullscreen](docs/product/desktop-fullscreen.jpeg) · [Mascots](branding/README.md) · [Research and plans](docs/README.md)
 

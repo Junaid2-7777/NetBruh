@@ -8,7 +8,7 @@
 
 ## Development status · 31 December 2026
 
-The [0.1.0-dev snapshot](../desktop.md) builds two native executables. The default development launch is a fictional preview with no Wi-Fi worker. The second executable includes the owner thread and recovery implementation. Only the preview has been opened for visual review. P1, live portions of P2, P3 and the release gates below remain pending. The live app starts with link loss only. Verified mode needs two authorized destinations and per-network setup.
+The [0.1.1 snapshot](../desktop.md) builds two native executables. The default development launch is a fictional preview with no Wi-Fi worker. The second executable includes the owner thread and recovery implementation. Only the preview has been opened for visual review. P1, live portions of P2, P3 and the release gates below remain pending. The live app starts with link loss only. Verified mode needs two authorized destinations and per-network setup.
 
 ## The first hardware trial
 

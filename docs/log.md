@@ -180,3 +180,8 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Reviewed the [windowed dashboard](product/desktop-preview.jpeg), [compact sidebar in fullscreen](product/desktop-fullscreen.jpeg), [setup guide](product/desktop-setup.jpeg) and other pages in the isolated preview. Adjusted labels, portrait resampling, stripes, dialog spacing, keyboard focus and the handling of unsaved changes. The [intro loop](product/desktop-launch.gif) uses captured frames with a longer end pause. The app draws the sequence in 1.72 seconds.
 - An existing copy can keep its files in use. The build script now checks the destination pair and accepts a separate output folder. Packaged both executables under `dist/desktop` without stopping the existing instance. The compact live EXE is 518,656 bytes and the preview is 347,136 bytes. The preview’s Windows imports omit WLAN, socket, DNS and registry operations.
 - Prepared the development sources and guide for `main`. Build outputs stay local. No live build launch, wireless controls, startup changes, test suite, installer, release or deployment during this review.
+
+### 12:25 · Mark the Windows desktop baseline as v0.1.1
+
+- Tagged the desktop work merged in `ef90eb8` as `v0.1.1` with matching Cargo, Windows and UI version labels. The sidebar and About screen now use the package version.
+- This checkpoint preserves the first desktop interface for comparison. Both programs remain unsigned local builds. No installer or public binary distribution.

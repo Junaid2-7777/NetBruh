@@ -146,8 +146,13 @@ impl Scene {
             self.base
                 .mid([1, footer, rail - 2, 43], Code, 13, DIM, "DEV");
         } else {
-            self.base
-                .text([26, footer, 150, 43], Mono, 13, DIM, "v0.1.0-dev");
+            self.base.text(
+                [26, footer, 150, 43],
+                Mono,
+                13,
+                DIM,
+                concat!("v", env!("CARGO_PKG_VERSION")),
+            );
             self.base
                 .art
                 .push(Art::Hashes([rail - 72, footer + 18, 47, 8], LINE));
@@ -277,7 +282,7 @@ impl Scene {
     pub(super) fn about(&mut self, width: i32, contrast: bool) {
         self.hero(
             [24, 78, width - 48, 218],
-            "WINDOWS   /   0.1.0-DEV",
+            concat!("WINDOWS   /   ", env!("CARGO_PKG_VERSION")),
             "NetBruh",
             "Your Wi-Fi backups, in your order.",
             Mark::Bolt,

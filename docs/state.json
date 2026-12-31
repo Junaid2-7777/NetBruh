@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "Windows 0.1.0-dev implemented. Native offline UI reviewed. Live operation untested.",
-  "updated_utc": "2026-12-31T12:12Z",
+  "stage": "Windows 0.1.1 implemented. Native offline UI reviewed. Live operation untested.",
+  "updated_utc": "2026-12-31T12:25Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -141,7 +141,7 @@
     "No live qualification, connection attempt, driver change, portal login, hosting deployment or release as part of this development work."
   ],
   "desktop": {
-    "version": "0.1.0-dev",
+    "version": "0.1.1",
     "guide": "docs/desktop.md",
     "build": "build-dev.ps1",
     "default_cargo_run": "NetBruh-Preview",
@@ -280,7 +280,7 @@
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "The source, branding and Windows guide cover 0.1.0-dev. Development executables are built locally. Live validation and release engineering remain pending.",
+  "latest_checkpoint": "The source, branding and Windows guide cover 0.1.1. Development executables are built locally. Live validation and release engineering remain pending.",
   "development": {
     "language": "Rust",
     "platform": "Windows",

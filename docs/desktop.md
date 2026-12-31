@@ -1,4 +1,4 @@
-# Windows desktop · 0.1.0-dev
+# Windows desktop · 0.1.1
 
 [Project](../README.md) · [Recovery contract](plan/recovery.md) · [Decision rules](plan/policy.json) · [Device work still pending](plan/device-lab.md) · [Visual identity](../branding/README.md)
 
