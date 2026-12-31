@@ -16,7 +16,7 @@ pub enum OptionKey {
 #[derive(Clone)]
 pub enum Change {
     Use(Guid),
-    Add(Box<Binding>),
+    Add(Arc<Binding>),
     Order(Vec<Id>),
     Forget(Id),
     Set(OptionKey, bool),
@@ -107,16 +107,16 @@ pub fn edit(
     change: Change,
     new_id: Id,
 ) -> Result<(), Failure> {
-    let p = &mut b.policy;
-    if p.revision != revision && !matches!(change, Change::Pause | Change::Clear) {
+    if b.policy.revision != revision && !matches!(change, Change::Pause | Change::Clear) {
         return Err("The list changed. Review the updated order.");
     }
+    let p = Arc::make_mut(&mut b.policy);
     let mut event = Event::Edited;
     let mut subject = None;
     let missing = "That approval is no longer available.";
     match change {
         Change::Clear => {
-            b.history.clear();
+            b.history = Arc::default();
             return Ok(());
         }
         Change::Use(id) => {
@@ -135,7 +135,6 @@ pub fn edit(
             }
         }
         Change::Add(key) => {
-            let key = *key;
             if f.can_witness() != Some(&key) || p.adapter != Some(key.adapter) {
                 return Err("Wi-Fi changed. Review the connected network again.");
             }

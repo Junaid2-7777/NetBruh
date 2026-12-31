@@ -520,7 +520,7 @@ fn row_state(q: &Queue<'_>, r: &crate::model::Row) -> &'static str {
     if !r.enabled {
         return Block::Disabled.label();
     }
-    if q.facts.current.as_deref() == Some(&r.key) {
+    if q.facts.current.as_ref() == Some(&r.key) {
         if q.policy.hosts.is_some() && !r.calibrated(q.time.utc) {
             return "Needs a test";
         }
@@ -1001,7 +1001,7 @@ impl Scene {
             return;
         }
         for (i, row) in p.rows.iter().enumerate().skip(start).take(4) {
-            let current = f.current.as_deref() == Some(&row.key);
+            let current = f.current.as_ref() == Some(&row.key);
             let reason = row_state(&q, row);
             let name = row.name();
             let signal = if f.fresh(v.time.awake) {
@@ -1551,7 +1551,7 @@ impl Scene {
             } else {
                 let click=confirm(format!("Approve {}?",k.choice.label()),
                     format!("Save this {} profile for this adapter. Review data and open network permissions separately.\n\nA replacement with identical details can look the same while NetBruh is closed. You can forget approval at any time.",k.choice.security()),
-                    "Save approval",false,s.edit(Change::Add(Box::new(k.clone())),Some(Dash)));
+                    "Save approval",false,s.edit(Change::Add(k.clone()),Some(Dash)));
                 self.labeled(
                     [right - 229, 185, 209, 44],
                     Mark::Plus,

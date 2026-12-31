@@ -186,7 +186,7 @@ struct Owner {
     quiet: u64,
     // Ephemeral binding of the one request accepted by Windows. It allows
     // attribution after an edit without keeping a removed profile on disk.
-    submitted: Option<Binding>,
+    submitted: Option<Arc<Binding>>,
     terminal: Option<(Id, bool, bool, u64)>,
     boot_offline: bool,
     probe_since: u64,
@@ -312,7 +312,7 @@ impl Owner {
             self.engine.invalidate();
             self.book = Arc::clone(&self.saved);
             if self.book.policy.armed {
-                Arc::make_mut(&mut self.book).policy.armed = false;
+                Arc::make_mut(&mut self.book).policy_mut().armed = false;
             }
             self.note = Some("Couldn’t save settings. Recovery stopped.");
             return false;
@@ -329,7 +329,7 @@ impl Owner {
         self.engine.reset(t.awake, false);
         if self.book.policy.armed {
             let book = Arc::make_mut(&mut self.book);
-            book.policy.armed = false;
+            book.policy_mut().armed = false;
             book.revise();
             book.log(t.utc, Event::Paused, None);
         }
@@ -396,9 +396,7 @@ impl Owner {
                 }
                 let k = &row.key;
                 let mismatch = f.current.as_ref().is_some_and(|key| {
-                    key.profile == k.profile
-                        && key.choice.ssid == k.choice.ssid
-                        && key.as_ref() != k
+                    key.profile == k.profile && key.choice.ssid == k.choice.ssid && key != k
                 });
                 let changed = f.fresh(t.awake) && {
                     let seen = f.nearby.for_ssid(&k.choice.ssid);
@@ -514,7 +512,7 @@ impl Owner {
         let matched = self
             .submitted
             .as_ref()
-            .is_some_and(|key| Some(key) == self.facts.current.as_deref());
+            .is_some_and(|key| Some(key) == self.facts.current.as_ref());
         if (success && matched) || (!success && stable && !matched && t.awake > at) {
             self.engine
                 .finish_join(Arc::make_mut(&mut self.book), t, success, denied);
@@ -680,7 +678,7 @@ impl Owner {
             self.engine.status = Status::Store;
             self.channel = None;
             if self.book.policy.armed {
-                Arc::make_mut(&mut self.book).policy.armed = false;
+                Arc::make_mut(&mut self.book).policy_mut().armed = false;
             }
             return;
         }

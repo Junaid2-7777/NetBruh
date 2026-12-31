@@ -133,10 +133,10 @@ impl Store {
         }
         // Establish chronological bounds once, including for older data.
         if !book.history.is_sorted_by_key(|e| e.at) {
-            book.history.sort_by_key(|e| e.at);
+            book.history_mut().sort_by_key(|e| e.at);
         }
         if self.0.join("paused").try_exists().unwrap_or(true) {
-            book.policy.armed = false;
+            book.policy_mut().armed = false;
         }
         Ok(book)
     }

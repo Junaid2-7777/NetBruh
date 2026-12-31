@@ -12,11 +12,12 @@ pub fn sample(t: Time) -> View {
         ..View::default()
     };
     let book = Arc::make_mut(&mut view.book);
-    book.policy.armed = true;
-    book.policy.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
-    view.facts = sample_facts(t, Some(&mut book.policy));
-    book.policy.adapter = view.facts.adapter;
-    book.history.reserve_exact(6);
+    let policy = book.policy_mut();
+    policy.armed = true;
+    policy.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
+    view.facts = sample_facts(t, Some(policy));
+    policy.adapter = view.facts.adapter;
+    book.history_mut().reserve_exact(6);
     for (ago, event, id) in [
         (20520, Event::Armed, None),
         (3700, Event::Lost, Some(2)),
@@ -90,14 +91,17 @@ fn sample_facts(t: Time, mut policy: Option<&mut Policy>) -> Facts {
             scope: 2,
             cost: if n == 2 { Cost::Metered } else { Cost::Free },
         });
-        let key = Binding {
+        if n != 0 && policy.is_none() {
+            continue;
+        }
+        let key = Arc::new(Binding {
             adapter: device,
             profile,
             scope: 2,
             choice,
-        };
+        });
         if n == 0 {
-            f.current = Some(Arc::new(key.clone()));
+            f.current = Some(Arc::clone(&key));
             f.signal = signal;
         }
         if let Some(p) = policy.as_deref_mut() {
@@ -192,7 +196,7 @@ pub fn change(v: &mut View, a: Action) {
                     v.checked = None;
                     v.startup = Some(false);
                     if i == 2 {
-                        Arc::make_mut(&mut v.book).policy.adapter = v.facts.adapter;
+                        Arc::make_mut(&mut v.book).policy_mut().adapter = v.facts.adapter;
                     } else {
                         v.facts = Facts {
                             devices: v.facts.devices.clone(),
@@ -310,7 +314,7 @@ pub fn change(v: &mut View, a: Action) {
                 return;
             }
             let book = Arc::make_mut(&mut v.book);
-            if let Some(row) = book.policy.rows.iter_mut().find(|r| r.id == id) {
+            if let Some(row) = book.policy_mut().rows.iter_mut().find(|r| r.id == id) {
                 row.echoes = [v.time.utc; 2];
                 v.checked = Some((v.time.awake, ResultKind::Good));
                 book.log(v.time.utc, Event::Calibrated, Some(id));

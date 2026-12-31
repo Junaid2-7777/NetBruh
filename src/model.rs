@@ -132,7 +132,7 @@ impl Cost {
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Row {
     pub id: Id,
-    pub key: Binding,
+    pub key: Arc<Binding>,
     pub witnessed: u64,
     pub enabled: bool,
     pub open: bool,
@@ -143,7 +143,7 @@ pub struct Row {
 }
 
 impl Row {
-    pub fn new(id: Id, key: Binding, now: u64) -> Self {
+    pub fn new(id: Id, key: Arc<Binding>, now: u64) -> Self {
         Self {
             id,
             key,
@@ -244,7 +244,7 @@ impl Policy {
     pub fn current(&self, facts: &Facts) -> Option<&Row> {
         self.rows
             .iter()
-            .find(|r| Some(&r.key) == facts.current.as_deref() && !r.retired && r.enabled)
+            .find(|r| Some(&r.key) == facts.current.as_ref() && !r.retired && r.enabled)
     }
     pub fn rank(&self, id: Id) -> u8 {
         self.rows
@@ -346,9 +346,9 @@ impl Facts {
     pub fn cost(&self, key: &Binding) -> Cost {
         self.profile(key).map_or(Cost::Unknown, |p| p.cost)
     }
-    pub fn can_witness(&self) -> Option<&Binding> {
+    pub fn can_witness(&self) -> Option<&Arc<Binding>> {
         self.current
-            .as_deref()
+            .as_ref()
             .filter(|k| self.link == Link::Joined && k.valid() && self.profile(k).is_some())
     }
     pub fn device_name(&self) -> Option<&str> {

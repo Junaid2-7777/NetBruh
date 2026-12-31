@@ -316,7 +316,7 @@ impl Engine {
                     .policy
                     .rows
                     .iter()
-                    .find(|r| r.enabled && !r.retired && Some(&r.key) == old.as_deref())
+                    .find(|r| r.enabled && !r.retired && Some(&r.key) == old.as_ref())
                 {
                     self.incident = Incident::default();
                     self.dropped = Some((r.key.choice.clone(), now));
@@ -464,11 +464,12 @@ impl Engine {
 
     pub fn complete(&mut self, b: &mut Book, id: Id, kind: Check, result: Outcome, t: Time) {
         self.probing = false;
-        let Some(row) = b.policy.rows.iter_mut().find(|r| r.id == id) else {
+        let Some(index) = b.policy.rows.iter().position(|r| r.id == id) else {
             return;
         };
-        let calibrated = row.calibrated(t.utc);
-        if calibrated || result.echoes == [true, true] {
+        let calibrated = b.policy.rows[index].calibrated(t.utc);
+        if (calibrated && result.echoes.contains(&true)) || result.echoes == [true, true] {
+            let row = &mut b.policy_mut().rows[index];
             for (stamp, ok) in row.echoes.iter_mut().zip(result.echoes) {
                 if ok {
                     *stamp = t.utc;
