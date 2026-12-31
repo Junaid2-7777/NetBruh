@@ -1,5 +1,6 @@
 //! Declarative page descriptions shared by the desktop and offline preview.
 //! All actionable items become native keyboard-focusable controls.
+mod shell;
 use super::paint::*;
 use crate::{book::*, engine::*, model::*, view::*};
 use windows_sys::Win32::Graphics::Gdi::{
@@ -59,6 +60,7 @@ impl BlockArt {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Page {
+    About,
     Samples,
     SampleWifi,
     Dash,
@@ -87,6 +89,12 @@ pub struct Dialog {
 #[derive(Clone)]
 pub enum Click {
     Go(Page),
+    Navigate(Page),
+    Discard(Page),
+    Fullscreen,
+    Sidebar,
+    Replay,
+    Show,
     Return,
     Hide,
     Minimize,
@@ -133,6 +141,7 @@ pub enum Style {
     Flat,
     Close,
     Nav(bool),
+    Brand,
     Tile,
     Accent,
     Muted,
@@ -166,8 +175,9 @@ pub struct State {
     pub failed: Vec<Choice>,
     pub startup_on: bool,
     pub note: Option<String>,
-    pub previous: Page,
+    trail: Vec<Page>,
     pub onboarded: bool,
+    pub collapsed: bool,
 }
 
 impl State {
@@ -184,8 +194,9 @@ impl State {
             failed: Vec::new(),
             startup_on: true,
             note: None,
-            previous: Dash,
+            trail: Vec::new(),
             onboarded: demo,
+            collapsed: false,
         }
     }
     pub fn edit(&self, c: Change, go: Option<Page>) -> Click {
@@ -207,13 +218,33 @@ impl State {
         }
         self.view = v;
     }
+    pub fn order_dirty(&self) -> bool {
+        let policy = &self.view.book.policy;
+        (self.page == Order || (matches!(self.page, Details(_) | Add) && self.back() == Order))
+            && self.revision == policy.revision
+            && self
+                .draft
+                .iter()
+                .copied()
+                .ne(policy.rows.iter().map(|r| r.id))
+    }
     pub fn go(&mut self, page: Page) {
         let old = self.page;
+        let resume = self.back() == Order;
+        // A single entry per visited page avoids cycles when switching sections.
+        if page == Dash || old == Welcome {
+            self.trail.clear();
+        } else if let Some(i) = self.trail.iter().position(|p| *p == page) {
+            self.trail.truncate(i);
+        } else if old != page {
+            self.trail.push(old);
+        }
         self.page = page;
         self.dialog = None;
         self.offset = 0;
         self.note = None;
         if page == Order
+            && resume
             && matches!(old, Details(_) | Add)
             && self.revision == self.view.book.policy.revision
         {
@@ -235,17 +266,9 @@ impl State {
         } else {
             self.frozen = None;
         }
-        if matches!(page, Add | Details(_) | Adapters | Arm) {
-            self.previous = old;
-        }
     }
     pub fn back(&self) -> Page {
-        match self.page {
-            Rules | Checks => Settings,
-            Export => History,
-            Add | Details(_) | Adapters | Arm => self.previous,
-            _ => Dash,
-        }
+        self.trail.last().copied().unwrap_or(Dash)
     }
     pub fn reorder(&mut self, i: usize, j: usize) {
         if self.page != Order || i >= self.draft.len() || j >= self.draft.len() {
@@ -263,30 +286,47 @@ impl State {
             ));
         }
     }
-    pub fn display<D: super::Driver>(&self) -> Scene {
+    pub fn display<D: super::Driver>(&self, canvas: &Canvas) -> Scene {
+        let mut frame = Scene::default();
+        let rail = if self.collapsed { RAIL } else { SIDEBAR };
+        let width = (canvas.width - rail).min(1184);
+        let left = rail + (canvas.width - rail - width) / 2;
+        let top = (canvas.height - H) / 2;
+        frame.frame(self, canvas, rail);
         let mut scene = Scene::default();
-        scene.frame(self);
+        let mut form = true;
         if let Some(d) = &self.dialog {
-            scene.confirmation(d);
+            form = false;
+            scene.confirmation(d, width);
         } else {
             match self.page {
                 Samples if D::OFFLINE => scene.samples(),
                 SampleWifi if D::OFFLINE => scene.sample_wifi(self),
-                Samples | SampleWifi => scene.dashboard(self),
+                Samples | SampleWifi | Dash => {
+                    form = false;
+                    scene.dashboard(self, width);
+                }
+                About => {
+                    form = false;
+                    scene.about(width, canvas.contrast);
+                }
                 Welcome => scene.welcome(self),
                 Adapters => scene.adapters(self),
-                Dash => scene.dashboard(self),
                 Order => scene.order(self),
                 Details(id) => scene.details(self, id),
                 Rehearse => scene.preview(self),
                 History | Export => scene.history(self),
-                Settings | Rules => scene.settings(self),
+                Settings | Rules => scene.settings(self, canvas.full),
                 Checks => scene.checks(self),
                 Arm => scene.arm(self),
                 Add => scene.add(self),
             }
         }
-        scene
+        if form {
+            scene.fit_form(width);
+        }
+        frame.place(scene, left, top);
+        frame
     }
 }
 
@@ -321,6 +361,13 @@ fn review_request() -> Click {
     confirm("Has Windows settled?","First connect in Windows and confirm no previous request is still running. This clears the hold and keeps recovery paused.","Acknowledge",false,Apply(Action::Acknowledge,Some(Dash)))
 }
 
+fn wifi_label(v: &View) -> &'static str {
+    if v.demo {
+        "Sample Wi-Fi"
+    } else {
+        "Wi-Fi settings"
+    }
+}
 fn label(f: &Facts) -> String {
     match f.link {
         Link::Joined => f
@@ -434,102 +481,9 @@ impl Scene {
         body.icon(13, (b[3] - 17) / 2, 17, icon, c);
         body.text([40, 0, b[2] - 46, b[3]], Bold, 15, c, label);
     }
-    fn frame(&mut self, state: &State) {
-        let v = &state.view;
-        self.base.art.push(Art::Wordmark(23, 10));
-        if state.dialog.is_none() && state.page != Welcome {
-            for (x, w, title, page, active) in [
-                (
-                    226,
-                    98,
-                    "Overview",
-                    Dash,
-                    !matches!(state.page, Settings | Rules | Checks | History | Export),
-                ),
-                (
-                    338,
-                    86,
-                    "History",
-                    History,
-                    matches!(state.page, History | Export),
-                ),
-                (
-                    438,
-                    86,
-                    "Settings",
-                    Settings,
-                    matches!(state.page, Settings | Rules | Checks),
-                ),
-            ] {
-                self.item([x, 6, w, 48], title, Nav(active), Go(page)).mid(
-                    [0, 0, w, 44],
-                    Bold,
-                    15,
-                    if active { YELLOW } else { DIM },
-                    title,
-                );
-            }
-        }
-        self.icon([666, 9, 36, 38], "Minimize", Mark::Min, Flat, Minimize);
-        self.icon(
-            [704, 9, 36, 38],
-            if v.demo {
-                "Close preview"
-            } else {
-                "Close to tray"
-            },
-            Mark::Close,
-            Close,
-            Hide,
-        );
-        self.base.fill([1, 584, W - 2, 1], LINE);
-        let c = if state.note.is_some() { YELLOW } else { DIM };
-        let foot = state.note.clone().unwrap_or_else(|| {
-            v.facts
-                .device_name()
-                .unwrap_or("NetBruh for Windows")
-                .to_string()
-        });
-        self.base.icon(
-            23,
-            598,
-            15,
-            if state.note.is_some() {
-                Mark::Bolt
-            } else {
-                Mark::Wifi
-            },
-            c,
-        );
-        self.base.text([47, 586, 463, 37], Normal, 13, c, foot);
-        if v.demo {
-            if state.dialog.is_none() {
-                let b = self.item(
-                    [500, 589, 134, 31],
-                    "Offline preview · choose a sample",
-                    Flat,
-                    Go(Samples),
-                );
-                b.text([5, 0, 110, 31], Code, 13, YELLOW, "OFFLINE PREVIEW");
-                b.icon(117, 9, 13, Mark::Up, YELLOW);
-            } else {
-                self.base
-                    .right([492, 586, 137, 37], Code, 13, YELLOW, "OFFLINE PREVIEW");
-            }
-        } else if v.book.policy.armed && state.page != Dash && state.dialog.is_none() {
-            self.button(
-                [537, 589, 95, 31],
-                "Pause",
-                Flat,
-                state.edit(Change::Pause, None),
-            );
-        }
-        self.base
-            .right([635, 586, 98, 37], Mono, 13, DIM, "v0.1 / DEV");
-    }
     fn heading(&mut self, title: &str, subtitle: impl Into<String>) {
         self.icon([23, 76, 35, 35], "Back", Mark::Back, Outline, Return);
-        self.base.text([72, 68, 652, 48], Heavy, 28, TEXT, title);
+        self.base.text([72, 68, 460, 48], Heavy, 28, TEXT, title);
         self.base
             .text([24, 116, 708, 30], Normal, 15, DIM, subtitle);
     }
@@ -565,41 +519,70 @@ impl Scene {
         }
         first
     }
-    fn confirmation(&mut self, d: &Dialog) {
-        self.base.fill([24, 87, 708, 462], PANEL);
-        self.base
-            .fill([24, 87, 708, 5], if d.danger { RED } else { YELLOW });
+    fn confirmation(&mut self, d: &Dialog, width: i32) {
+        let color = if d.danger { RED } else { YELLOW };
+        let w = (width - 108).min(692);
+        let x = (width - w) / 2;
+        let lines = d
+            .body
+            .lines()
+            .map(|s| s.chars().count().max(1).div_ceil(62))
+            .sum::<usize>() as i32;
+        let h = (237 + 26 * lines).clamp(272, 524);
+        let y = (H - h) / 2;
+        self.base.fill([x, y, w, h], PANEL);
+        self.base.fill([x, y, w, 4], color);
+        self.base.icon(
+            x + 30,
+            y + 31,
+            18,
+            if d.danger { Mark::Alert } else { Mark::Checks },
+            color,
+        );
         self.base.text(
-            [60, 122, 631, 30],
+            [x + 58, y + 25, w - 140, 30],
             Code,
             14,
-            if d.danger { RED } else { YELLOW },
+            color,
             "REVIEW CHANGE",
         );
         self.base
-            .text([60, 158, 630, 56], Heavy, 30, TEXT, &d.title);
-        self.base.para([60, 234, 626, 206], 17, TEXT, &d.body);
-        self.button([60, 464, 143, 48], "Cancel", Outline, Reject);
+            .art
+            .push(Art::Hashes([x + w - 92, y + 35, 62, 9], LINE));
+        self.base
+            .text([x + 30, y + 61, w - 60, 45], Heavy, 27, TEXT, &d.title);
+        self.base
+            .para([x + 32, y + 124, w - 64, h - 220], 16, TEXT, &d.body);
+        self.button([x + 32, y + h - 76, 143, 44], "Cancel", Outline, Reject);
         self.button(
-            [456, 464, 235, 48],
+            [x + w - 254, y + h - 76, 222, 44],
             &d.label,
             if d.danger { Danger } else { Primary },
             d.action.clone(),
         );
     }
-    fn hero(&mut self, kicker: &str, title: &str, subtitle: &str, mark: Mark) {
-        self.base.art.push(Art::Hero([24, 66, 708, 184]));
-        self.base.icon(49, 94, 19, mark, INK);
-        self.base.text([78, 88, 356, 30], Code, 15, INK, kicker);
+    fn hero(&mut self, bounds: Bounds, kicker: &str, title: &str, subtitle: &str, mark: Mark) {
+        let [x, y, w, h] = bounds;
+        self.base.art.push(Art::Hero(bounds));
+        self.base.icon(x + 27, y + 29, 21, mark, INK);
+        self.base
+            .text([x + 58, y + 24, w - 367, 30], Code, 15, INK, kicker);
         let size = match title.chars().count() {
-            0..=11 => 54,
+            0..=11 => 56,
             12..=17 => 40,
             _ => 30,
         };
-        self.base.text([47, 116, 406, 70], Heavy, size, INK, title);
-        self.base.text([51, 189, 395, 36], Bold, 16, INK, subtitle);
+        self.base.text(
+            [x + 24, y + h / 2 - 46, w - 323, 80],
+            Heavy,
+            size,
+            INK,
+            title,
+        );
+        self.base
+            .text([x + 28, y + h - 58, w - 333, 36], Bold, 16, INK, subtitle);
     }
-    fn dashboard(&mut self, s: &State) {
+    fn dashboard(&mut self, s: &State, width: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let f = &v.facts;
@@ -648,68 +631,92 @@ impl Scene {
         };
         if v.status == Status::Store {
             self.hero(
+                [24, 78, width - 48, 204],
                 "RECOVERY   /   STOPPED",
                 "Settings error",
                 "Can’t safely load or save private settings.",
                 Mark::Alert,
             );
             self.base.text(
-                [25, 284, 696, 42],
+                [25, 324, width - 48, 42],
                 Bold,
                 21,
                 TEXT,
                 "Your Windows profiles are unchanged",
             );
-            self.base.para([27,338,675,106],16,DIM,"NetBruh stopped automatic recovery. Check that your Windows account can access its local app data and that there’s free space, then reopen the app. Keep your existing files so your saved order can be recovered.");
-            self.button([25, 507, 194, 44], "Exit NetBruh", Primary, Quit);
+            self.base.para([27,384,width-54,115],16,DIM,"NetBruh stopped automatic recovery. Check that your Windows account can access its local app data and that there’s free space, then reopen the app. Keep your existing files so your saved order can be recovered.");
+            self.button([25, 556, 194, 44], "Exit NetBruh", Primary, Quit);
             return;
         }
         self.hero(
+            [24, 78, width - 48, 204],
             &kick,
             &label(f),
             &status,
             if active { Mark::Wifi } else { Mark::Alert },
         );
-        self.base.fill([24, 250, 708, 51], PANEL);
+        let right = width - 24;
+        let panel = (width / 3).clamp(270, 326);
+        let split = right - panel;
+        let list = split - 48;
+        self.base.fill([24, 282, width - 48, 60], PANEL);
         if let Some(counts) = f.counts(v.time.awake) {
+            let space = width - 48 - 226;
             for (i, name) in ["Nearby", "Saved here", "Open", "Can try"]
                 .iter()
                 .enumerate()
             {
-                let x = [44, 160, 309, 413][i];
-                let shift = if counts[i] > 9 { 38 } else { 24 };
+                let x = 24 + space * [0, 25, 55, 75][i] / 100;
+                if i != 0 {
+                    self.base.fill([x, 301, 1, 22], LINE);
+                }
+                let offset = if counts[i] > 99 {
+                    49
+                } else if counts[i] > 9 {
+                    37
+                } else {
+                    24
+                };
                 self.base
-                    .text([x, 250, 47, 50], Code, 21, TEXT, counts[i].to_string());
+                    .text([x + 20, 282, 49, 60], Code, 22, TEXT, counts[i].to_string());
                 self.base
-                    .text([x + shift, 250, 90, 50], Normal, 14, DIM, *name);
+                    .text([x + 20 + offset, 282, 88, 60], Normal, 14, DIM, *name);
             }
         } else {
             self.base.text(
-                [44, 250, 474, 50],
+                [44, 282, width - 302, 60],
                 Normal,
-                14,
+                15,
                 DIM,
                 f.issue
                     .unwrap_or("Nearby unknown. Refresh to check the recovery order."),
             );
         }
         if p.adapter.is_some() {
-            self.refresh_button(v, [526, 259, 193, 33]);
-        }
-        self.base
-            .text([24, 316, 200, 39], Bold, 21, TEXT, "Recovery order");
-        let start = self.pager(s.offset, p.rows.len(), 4, 220, 320);
-        if (1..=4).contains(&p.rows.len()) {
-            self.labeled([298, 318, 83, 34], Mark::Plus, "Add", Flat, Go(Add));
+            self.refresh_button(v, [right - 211, 293, 196, 38]);
         }
         if !p.rows.is_empty() {
-            self.labeled([387, 318, 79, 34], Mark::Edit, "Edit", Flat, Go(Order));
+            self.base
+                .text([24, 360, 187, 44], Bold, 22, TEXT, "Recovery order");
+        }
+        let start = self.pager(s.offset, p.rows.len(), 4, split - 277, 369);
+        if (1..=4).contains(&p.rows.len()) {
+            self.labeled([split - 194, 365, 82, 36], Mark::Plus, "Add", Flat, Go(Add));
+        }
+        if !p.rows.is_empty() {
+            self.labeled(
+                [split - 105, 365, 81, 36],
+                Mark::Edit,
+                "Edit",
+                Flat,
+                Go(Order),
+            );
         }
         if p.rows.is_empty() {
             let setup = p.adapter.is_none();
-            self.base.fill([24, 362, 708, 200], PANEL);
+            self.base.fill([24, 366, width - 48, 270], PANEL);
             self.base.text(
-                [46, 383, 658, 35],
+                [50, 390, width - 100, 42],
                 Bold,
                 20,
                 TEXT,
@@ -719,18 +726,24 @@ impl Scene {
                     "Pick your first network"
                 },
             );
-            self.base.para([46,426,624,59],16,DIM,if setup{"Use one physical adapter for your recovery order. You can review Windows access before approving networks."}else{"Add the Wi-Fi you’re using. Join each backup in Windows once to approve it here. Recovery stays off until you turn it on."});
+            let note=match (setup,v.demo) {
+                (true,true)=>"Choose the sample adapter to start building a recovery order.",
+                (true,false)=>"Use one physical adapter for recovery. You can review Windows access before approving networks.",
+                (false,true)=>"Add this sample connection. Then choose another network in Sample Wi-Fi and approve it as a backup. Recovery stays off until you turn it on.",
+                (false,false)=>"Add the Wi-Fi you’re using. Join each backup in Windows once to approve it here. Recovery stays off until you turn it on.",
+            };
+            self.base.para([50, 451, width - 105, 67], 16, DIM, note);
             if v.status == Status::Unresolved {
                 self.button(
-                    [46, 497, 223, 43],
+                    [50, 557, 223, 44],
                     "Review request",
                     Primary,
                     review_request(),
                 );
-                self.button([286, 497, 175, 43], "Wi-Fi settings", Outline, WifiSettings);
+                self.button([290, 557, 175, 44], wifi_label(v), Outline, WifiSettings);
             } else if setup {
                 self.labeled(
-                    [46, 497, 223, 43],
+                    [50, 557, 223, 44],
                     Mark::Wifi,
                     "Choose an adapter",
                     Primary,
@@ -738,22 +751,26 @@ impl Scene {
                 );
             } else if f.can_witness().is_some() {
                 self.labeled(
-                    [46, 497, 223, 43],
+                    [50, 557, 223, 44],
                     Mark::Plus,
                     "Add current Wi-Fi",
                     Primary,
                     Go(Add),
                 );
-                self.button([286, 497, 175, 43], "Wi-Fi settings", Outline, WifiSettings);
+                self.button([290, 557, 175, 44], wifi_label(v), Outline, WifiSettings);
             } else {
                 self.labeled(
-                    [46, 497, 223, 43],
+                    [50, 557, 223, 44],
                     Mark::Wifi,
-                    "Connect in Windows",
+                    if v.demo {
+                        "Choose sample Wi-Fi"
+                    } else {
+                        "Connect in Windows"
+                    },
                     Primary,
                     WifiSettings,
                 );
-                self.button([286, 497, 175, 43], "Review adapter", Outline, Go(Adapters));
+                self.button([290, 557, 175, 44], "Review adapter", Outline, Go(Adapters));
             }
             return;
         }
@@ -770,14 +787,14 @@ impl Scene {
                 0
             };
             let body = self.item(
-                [24, 360 + ((i - start) * 51) as i32, 440, 50],
-                format!("{}. {name}, {reason}", i + 1),
+                [24, 412 + ((i - start) * 56) as i32, list, 56],
+                format!("{}. {name}, {}, {reason}", i + 1, row.key.choice.security()),
                 if current { Accent } else { Style::Row },
                 Go(Details(row.id)),
             );
             let ink = if current { YELLOW } else { TEXT };
             body.text(
-                [15, 0, 30, 50],
+                [16, 0, 31, 56],
                 Code,
                 14,
                 if current { YELLOW } else { DIM },
@@ -785,20 +802,30 @@ impl Scene {
             );
             body.icon(
                 52,
-                16,
+                19,
                 18,
                 Mark::Bars(if current { f.signal } else { signal }),
                 ink,
             );
-            body.text([86, 0, 165, 50], Bold, 16, TEXT, &name);
+            let extra = if list >= 565 { 124 } else { 0 };
+            body.text([86, 0, list - 292 - extra, 56], Bold, 16, TEXT, &name);
+            if extra != 0 {
+                body.text(
+                    [list - 318, 0, 116, 56],
+                    Mono,
+                    14,
+                    DIM,
+                    row.key.choice.security(),
+                );
+            }
             body.right(
-                [251, 0, 150, 50],
+                [list - 202, 0, 160, 56],
                 Bold,
                 14,
                 if current { YELLOW } else { DIM },
                 &reason,
             );
-            body.icon(411, 17, 15, Mark::Forward, DIM);
+            body.icon(list - 29, 20, 16, Mark::Forward, DIM);
         }
         if p.rows.len() == 1 && v.book.ledger.pending.is_none() && f.issue.is_none() {
             let add = f
@@ -824,7 +851,7 @@ impl Scene {
                 )
             };
             let body = self.item(
-                [24, 423, 440, 76],
+                [24, 483, list, 76],
                 format!("{title}. {note}"),
                 Outline,
                 click,
@@ -832,9 +859,9 @@ impl Scene {
             body.icon(18, 28, 20, Mark::Plus, YELLOW);
             body.text([52, 8, 345, 28], Bold, 16, TEXT, title);
             body.text([52, 36, 353, 29], Normal, 14, DIM, note);
-            body.icon(411, 30, 15, Mark::Forward, DIM);
+            body.icon(list - 29, 30, 16, Mark::Forward, DIM);
         }
-        self.recovery(s);
+        self.recovery(s, split, panel);
     }
     fn refresh_button(&mut self, v: &View, r: Bounds) {
         let left = v.scan_after.saturating_sub(v.time.awake);
@@ -865,7 +892,7 @@ impl Scene {
             );
         }
     }
-    fn recovery(&mut self, s: &State) {
+    fn recovery(&mut self, s: &State, x: i32, width: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let q = v.queue();
@@ -893,18 +920,21 @@ impl Scene {
             }
         };
         let armed = p.armed;
-        self.base.fill([487, 324, 245, 238], PANEL);
+        self.base.fill([x, 366, width, 270], PANEL);
+        self.base
+            .art
+            .push(Art::Hashes([x + width - 69, 397, 49, 8], LINE));
         self.base.icon(
-            504,
-            343,
-            19,
+            x + 20,
+            389,
+            22,
             if armed { Mark::Bolt } else { Mark::Pause },
             if armed { YELLOW } else { DIM },
         );
         self.base.text(
-            [531, 337, 188, 31],
+            [x + 51, 382, width - 110, 36],
             Bold,
-            18,
+            20,
             TEXT,
             if armed { "Recovery on" } else { "Recovery off" },
         );
@@ -936,7 +966,8 @@ impl Scene {
         } else {
             ready
         };
-        self.base.para([507, 379, 208, 44], 15, DIM, right);
+        self.base
+            .para([x + 22, 426, width - 44, 44], 15, DIM, right);
         let next = if v.status == Status::Unresolved {
             "Check Windows Wi-Fi".into()
         } else if v.status == Status::Outside || (outside && !armed) {
@@ -976,9 +1007,10 @@ impl Scene {
         } else {
             "Nothing to try yet".into()
         };
-        self.base.text([507, 415, 205, 26], Bold, 15, TEXT, next);
-        let primary = [506, 454, 207, 43];
-        let other = [506, 505, 207, 39];
+        self.base
+            .text([x + 22, 469, width - 44, 28], Bold, 15, TEXT, next);
+        let primary = [x + 21, 516, width - 42, 44];
+        let other = [x + 21, 570, width - 42, 44];
         if armed {
             self.labeled(
                 primary,
@@ -988,7 +1020,7 @@ impl Scene {
                 s.edit(Change::Pause, None),
             );
         } else if v.status == Status::Unresolved {
-            self.labeled(primary, Mark::Wifi, "Wi-Fi settings", Primary, WifiSettings);
+            self.labeled(primary, Mark::Wifi, wifi_label(v), Primary, WifiSettings);
         } else {
             self.labeled(primary, Mark::Play, "Turn on recovery", Primary, AskArm);
         }
@@ -1092,7 +1124,7 @@ impl Scene {
             );
             body.icon(674, 27, 15, Mark::Forward, DIM);
         }
-        self.button([24, 507, 134, 44], "Cancel", Outline, Go(Dash));
+        self.button([24, 507, 134, 44], "Cancel", Outline, Return);
         self.base.right(
             [172, 505, 555, 48],
             Normal,
@@ -1140,6 +1172,7 @@ impl Scene {
     }
     fn welcome(&mut self, s: &State) {
         self.hero(
+            [24, 66, 708, 184],
             "01   /   GET STARTED",
             "NetBruh",
             "Your Wi-Fi backups, in your order.",
@@ -1156,7 +1189,11 @@ impl Scene {
         self.toggle(
             400,
             "Start NetBruh when I sign in",
-            "Launch in the tray. Automatic recovery stays off until you turn it on.",
+            if s.view.demo {
+                "This is a sample preference. Your Windows startup apps stay unchanged."
+            } else {
+                "Launch in the tray. Automatic recovery stays off until you turn it on."
+            },
             s.startup_on,
             FlipWelcome,
         );
@@ -1251,7 +1288,11 @@ impl Scene {
         let f = &v.facts;
         self.heading(
             "Add current Wi-Fi",
-            "Join a saved network in Windows first. NetBruh never needs your Wi-Fi password.",
+            if v.demo {
+                "Approve the current sample, or use Sample Wi-Fi to pick a different connection."
+            } else {
+                "Join a saved network in Windows first. NetBruh never needs your Wi-Fi password."
+            },
         );
         self.base.fill([24, 161, 708, 132], PANEL);
         self.base
@@ -1316,6 +1357,8 @@ impl Scene {
                 DIM,
                 if profile.scope & 1 != 0 {
                     "Managed profile"
+                } else if v.demo {
+                    "Choose in Sample Wi-Fi"
                 } else {
                     "Join once in Windows"
                 },
@@ -1331,8 +1374,8 @@ impl Scene {
                 "No other unapproved profiles to show.",
             );
         }
-        self.button([24, 510, 187, 42], "Wi-Fi settings", Outline, WifiSettings);
-        self.refresh_button(v, [526, 515, 201, 35]);
+        self.button([24, 510, 187, 42], wifi_label(v), Outline, WifiSettings);
+        self.refresh_button(v, [531, 510, 201, 44]);
     }
     fn order(&mut self, s: &State) {
         let mut policy = s.view.book.policy.clone();
@@ -1345,13 +1388,44 @@ impl Scene {
             policy: &policy,
             ..s.view.queue()
         };
-        self.heading("Recovery order","Drag a row or use the arrows. Saving changes future attempts and keeps your current Wi-Fi.");
+        self.heading(
+            "Recovery order",
+            if policy.rows.is_empty() {
+                "Choose which saved networks NetBruh can try."
+            } else {
+                "Drag a row or use the arrows. Saving the order keeps your current Wi-Fi."
+            },
+        );
+        if policy.rows.is_empty() {
+            self.base.fill([24, 167, 708, 232], PANEL);
+            self.base
+                .text([48, 188, 642, 41], Bold, 21, TEXT, "No approved Wi-Fi yet");
+            self.base.para([48,248,622,84],16,DIM,"Approve your current saved Wi-Fi first. Each network you add here becomes a choice in your recovery order.");
+            if policy.adapter.is_none() {
+                self.labeled(
+                    [48, 326, 217, 44],
+                    Mark::Wifi,
+                    "Choose an adapter",
+                    Primary,
+                    Go(Adapters),
+                );
+            } else {
+                self.labeled(
+                    [48, 326, 217, 44],
+                    Mark::Plus,
+                    "Add current Wi-Fi",
+                    Primary,
+                    Go(Add),
+                );
+            }
+            return;
+        }
         self.labeled(
-            [552, 72, 180, 39],
+            [552, 72, 180, 44],
             Mark::Plus,
             "Add network",
             Outline,
-            Go(Add),
+            Navigate(Add),
         );
         let start = self.pager(s.offset, policy.rows.len(), 5, 584, 457);
         for (i, r) in policy.rows.iter().enumerate().skip(start).take(5) {
@@ -1504,7 +1578,7 @@ impl Scene {
         if p.hosts.is_some() && p.current(&v.facts).is_some_and(|k| k.id == id) {
             self.retest(s, id, [475, 510, 257, 44]);
         } else {
-            self.button([506, 510, 226, 44], "Wi-Fi settings", Outline, WifiSettings);
+            self.button([506, 510, 226, 44], wifi_label(v), Outline, WifiSettings);
         }
     }
     fn preview(&mut self, s: &State) {
@@ -1517,8 +1591,13 @@ impl Scene {
         };
         self.heading("Preview an outage",format!("Offline simulation   /   Snapshot at {} UTC   /   Your connection stays untouched.",clock(v.time.utc)));
         self.base.fill([24, 158, 708, 85], YELLOW);
+        self.base.icon(602, 175, 52, Mark::Pulse, INK);
+        self.base.fill([563, 201, 43, 2], INK);
+        self.base.fill([650, 197, 54, 2], INK);
+        self.base.fill([580, 206, 15, 4], RED);
+        self.base.fill([672, 190, 32, 4], RED);
         self.base.text(
-            [43, 165, 647, 26],
+            [43, 165, 505, 26],
             Code,
             13,
             INK,
@@ -1530,7 +1609,7 @@ impl Scene {
         );
         let next = q.next();
         self.base.text(
-            [43, 191, 650, 40],
+            [43, 191, 505, 40],
             Heavy,
             25,
             INK,
@@ -1559,8 +1638,10 @@ impl Scene {
             self.base.right([421, y, 293, 46], Bold, 15, col, meaning);
             self.base.fill([24, y + 45, 708, 1], LINE);
         }
-        self.button([24, 508, 134, 44], "Close", Outline, Go(Dash));
-        self.button([175, 508, 164, 44], "Start over", Outline, Reset);
+        self.button([24, 508, 134, 44], "Close", Outline, Return);
+        if !s.failed.is_empty() {
+            self.button([175, 508, 164, 44], "Start over", Outline, Reset);
+        }
         if let Some(r) = next {
             self.button(
                 [419, 508, 313, 44],
@@ -1610,8 +1691,22 @@ impl Scene {
                 if e.rank == 0 { DIM } else { YELLOW },
                 rank_text(e),
             );
+            let (symbol, color) = match e.event {
+                Event::Lost
+                | Event::Unresolved
+                | Event::Rejected
+                | Event::Attention
+                | Event::Denied
+                | Event::Miss => (Mark::Alert, RED),
+                Event::Verified | Event::Stable | Event::Calibrated => (Mark::Checks, YELLOW),
+                Event::Request | Event::Joined | Event::Windows => (Mark::Wifi, DIM),
+                Event::Paused => (Mark::Pause, DIM),
+                Event::Armed => (Mark::Bolt, YELLOW),
+                _ => (Mark::History, DIM),
+            };
+            self.base.icon(231, y + 15, 17, symbol, color);
             self.base
-                .text([239, y, 487, 47], Normal, 15, TEXT, e.event.text());
+                .text([263, y, 465, 47], Normal, 15, TEXT, e.event.text());
             self.base.fill([24, y + 46, 708, 1], LINE);
         }
         if export {
@@ -1634,7 +1729,7 @@ impl Scene {
             );
         }
     }
-    fn settings(&mut self, s: &State) {
+    fn settings(&mut self, s: &State, full: bool) {
         let v = &s.view;
         let p = &v.book.policy;
         if s.page == Rules {
@@ -1672,13 +1767,17 @@ impl Scene {
         } else {
             self.heading(
                 "Settings",
-                "Per-user settings   /   Windows manages Wi-Fi credentials.",
+                "Startup follows your Windows account. Window options last for this session.",
             );
             if let Some(on) = v.startup {
                 self.toggle(
                     155,
                     "Start NetBruh when I sign in",
-                    "Launch quietly in the system tray. This does not arm recovery.",
+                    if v.demo {
+                        "Simulate launching in the tray. Your Windows startup apps stay unchanged."
+                    } else {
+                        "Launch quietly in the system tray. This does not arm recovery."
+                    },
                     on,
                     Apply(Action::Startup(!on), None),
                 );
@@ -1691,27 +1790,25 @@ impl Scene {
                     "Startup unavailable. A different installation may already own the entry.",
                 );
             }
-            self.jump(
+            self.toggle(
                 223,
-                "Wi-Fi adapter",
-                v.facts.device_name().unwrap_or("Choose a physical adapter"),
-                Go(Adapters),
+                "Fullscreen",
+                "Use the whole monitor. Press F11 or Alt + Enter to switch.",
+                full,
+                Fullscreen,
             );
-            self.jump(
+            self.toggle(
                 291,
-                "Internet checks",
-                if p.hosts.is_some() {
-                    "Verified recovery   /   Two approved destinations"
-                } else {
-                    "Link loss only   /   No external traffic"
-                },
-                Go(Checks),
+                "Compact sidebar",
+                "Keep only the icons. Use Ctrl + B to bring the labels back.",
+                s.collapsed,
+                Sidebar,
             );
             self.jump(
                 359,
-                "Recovery rules",
-                "Open Wi-Fi, unexplained drops, sign-in and single-network retries",
-                Go(Rules),
+                "About NetBruh",
+                "Keyboard shortcuts and launch animation",
+                Go(About),
             );
             if v.demo {
                 self.jump(
@@ -1740,7 +1837,14 @@ impl Scene {
     fn checks(&mut self, s: &State) {
         let v = &s.view;
         let p = &v.book.policy;
-        self.heading("Internet checks","Optional   /   Only use two independent HTTPS hosts you operate or have permission to use.");
+        self.heading(
+            "Internet checks",
+            if v.demo {
+                "Offline preview   /   These sample hosts never receive traffic."
+            } else {
+                "Use two independent HTTPS hosts you operate or have permission to use."
+            },
+        );
         self.base.para([26,154,681,68],15,DIM,"Every two awake minutes, an approved host receives a random challenge on /netbruh/v1/echo. Operators see your IP address and timing. A second host checks failures. Test both on each Wi-Fi before arming.");
         for (i, name) in ["First hostname", "Second hostname"].iter().enumerate() {
             let y = 233 + i as i32 * 58;
@@ -1769,7 +1873,7 @@ impl Scene {
             self.retest(s, r.id, [476, 449, 256, 39]);
         }
         if p.hosts.is_some() {
-            self.button([24,511,207,44],"Use link loss only",Outline,confirm("Switch to link loss only?","This turns off internet checks, clears previous results and pauses recovery. Review and turn recovery on again when ready.","Use link loss only",false,s.edit(Change::Hosts(None),Some(Settings))));
+            self.button([24,511,207,44],"Use link loss only",Outline,confirm("Switch to link loss only?","This turns off internet checks, clears previous results and pauses recovery. Review and turn recovery on again when ready.","Use link loss only",false,s.edit(Change::Hosts(None),Some(Dash))));
         }
         self.button(
             [491, 511, 241, 44],

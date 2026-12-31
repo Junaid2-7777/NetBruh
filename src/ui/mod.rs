@@ -1,3 +1,4 @@
+mod intro;
 mod layout;
 mod paint;
 mod tray;
@@ -13,6 +14,7 @@ use std::{
     mem::size_of,
     ptr::{null, null_mut},
     rc::Rc,
+    time::Instant,
 };
 use windows_sys::Win32::System::SystemServices::SS_NOPREFIX;
 use windows_sys::{
@@ -21,7 +23,12 @@ use windows_sys::{
         Foundation::*,
         Graphics::{Dwm::*, Gdi::*},
         System::{
-            DataExchange::*, LibraryLoader::GetModuleHandleW, Memory::*, RemoteDesktop::*,
+            DataExchange::*,
+            LibraryLoader::{
+                FindResourceW, GetModuleHandleW, LoadResource, LockResource, SizeofResource,
+            },
+            Memory::*,
+            RemoteDesktop::*,
             Threading::*,
         },
         UI::{
@@ -39,6 +46,8 @@ const SESSION: u32 = WM_APP + 7;
 const SHELL: u32 = WM_APP + 8;
 const SCROLL: u32 = WM_APP + 9;
 const CLOSE: u32 = WM_APP + 10;
+const RESTORED: u32 = WM_APP + 11;
+const INTRO_TIMER: usize = 2;
 const FIRST: usize = 100;
 const LABEL: usize = 1000;
 
@@ -78,7 +87,7 @@ struct Backdrop {
 }
 impl Backdrop {
     unsafe fn paint(h: HWND, c: &Canvas, s: &Scene) {
-        let size = (c.px(W), c.px(H));
+        let size = c.pixels;
         if let Some(dc) =
             BACKDROP.with(|b| b.borrow().as_ref().filter(|b| b.size == size).map(|b| b.dc))
         {
@@ -87,7 +96,7 @@ impl Backdrop {
         }
         let dc = GetDC(h);
         let memory = CreateCompatibleDC(dc);
-        let bitmap = CreateCompatibleBitmap(dc, c.px(W), c.px(H));
+        let bitmap = CreateCompatibleBitmap(dc, size.0, size.1);
         ReleaseDC(h, dc);
         if bitmap.is_null() || memory.is_null() {
             if !bitmap.is_null() {
@@ -246,7 +255,19 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
         WM_PAINT => {
             let mut ps = PAINTSTRUCT::default();
             let dc = BeginPaint(h, &mut ps);
-            drawing(|canvas, scene| Backdrop::draw(canvas, scene, dc, canvas.rect([0, 0, W, H])));
+            drawing(|canvas, scene| {
+                Backdrop::draw(
+                    canvas,
+                    scene,
+                    dc,
+                    RECT {
+                        left: 0,
+                        top: 0,
+                        right: canvas.pixels.0,
+                        bottom: canvas.pixels.1,
+                    },
+                )
+            });
             EndPaint(h, &ps);
             return 0;
         }
@@ -291,7 +312,9 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
             ScreenToClient(h, &mut p);
             let mut caption = false;
             drawing(|c, s| {
-                caption = p.y < c.px(60)
+                caption = !c.full
+                    && !matches!(s.base.art.first(), Some(Art::Intro(_)))
+                    && p.y < c.px(60)
                     && !s
                         .items
                         .iter()
@@ -309,10 +332,12 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
         }
         WM_SIZE if w == SIZE_MINIMIZED as usize => {
             KillTimer(h, 1);
+            KillTimer(h, INTRO_TIMER);
+            drawing(|c, _| c.release_artwork());
             BACKDROP.with(|b| b.replace(None));
         }
-        WM_SIZE if w == SIZE_RESTORED as usize && TASKBAR.get() != 0 => {
-            SetTimer(h, 1, 100, None);
+        WM_SIZE if w == SIZE_RESTORED as usize => {
+            PostMessageW(h, RESTORED, 0, 0);
         }
         WM_CLOSE => {
             PostMessageW(h, CLOSE, 0, 0);
@@ -364,21 +389,51 @@ unsafe fn icon(size: i32) -> HICON {
         LR_DEFAULTCOLOR,
     )
 }
-unsafe fn canvas(h: HWND) -> (Rc<Canvas>, RECT) {
+// Only the compact face is an ICON group, so Explorer never substitutes the
+// in-app portrait for a small shell icon. Decode the PNG with Windows itself.
+unsafe fn portrait() -> HICON {
+    let module = GetModuleHandleW(null());
+    let resource = FindResourceW(module, 2usize as _, 10usize as _); // RT_RCDATA
+    if resource.is_null() {
+        return null_mut();
+    }
+    let size = SizeofResource(module, resource);
+    let bytes = LockResource(LoadResource(module, resource));
+    if bytes.is_null() {
+        return null_mut();
+    }
+    CreateIconFromResourceEx(bytes.cast(), size, 1, 0x30000, 0, 0, LR_DEFAULTCOLOR)
+}
+
+unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
     };
     GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut info);
-    let area = info.rcWork;
+    let area = if full { info.rcMonitor } else { info.rcWork };
     let dpi = if h.is_null() {
         GetDpiForSystem()
     } else {
         GetDpiForWindow(h)
     };
-    let fit = ((area.right - area.left - 22) as f64 / W as f64)
-        .min((area.bottom - area.top - 22) as f64 / H as f64);
-    let scale = (dpi as f64 / 96.).min(fit).max(0.65);
+    let (w, h) = (area.right - area.left, area.bottom - area.top);
+    let (scale, pixels) = if full {
+        // Cover the monitor exactly, independently of rounding to logical pixels.
+        ((w as f64 / W as f64).min(h as f64 / H as f64), (w, h))
+    } else {
+        let scale = (dpi as f64 / 96.)
+            .min((w - 20) as f64 / W as f64)
+            .min((h - 20) as f64 / H as f64)
+            .max(0.5);
+        (
+            scale,
+            (
+                (scale * W as f64).round() as i32,
+                (scale * H as f64).round() as i32,
+            ),
+        )
+    };
     let mut hi = HIGHCONTRASTW {
         cbSize: size_of::<HIGHCONTRASTW>() as u32,
         ..Default::default()
@@ -392,11 +447,66 @@ unsafe fn canvas(h: HWND) -> (Rc<Canvas>, RECT) {
     (
         Rc::new(Canvas::new(
             scale,
-            icon((176. * scale) as i32),
+            pixels,
+            full,
             hi.dwFlags & HCF_HIGHCONTRASTON != 0,
         )),
         area,
     )
+}
+
+// Native tooltips follow icon-only controls even with the sidebar collapsed.
+#[derive(Default)]
+struct Tips {
+    handle: HWND,
+    names: Vec<Vec<u16>>,
+}
+impl Tips {
+    unsafe fn attach(&mut self, window: HWND, control: HWND, title: &str) {
+        if self.handle.is_null() {
+            self.handle = CreateWindowExW(
+                WS_EX_TOPMOST | WS_EX_NOACTIVATE,
+                TOOLTIPS_CLASSW,
+                null(),
+                WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
+                CW_USEDEFAULT,
+                CW_USEDEFAULT,
+                CW_USEDEFAULT,
+                CW_USEDEFAULT,
+                window,
+                null_mut(),
+                GetModuleHandleW(null()),
+                null(),
+            );
+            if self.handle.is_null() {
+                return;
+            }
+            SendMessageW(self.handle, TTM_SETDELAYTIME, TTDT_INITIAL as usize, 350);
+        }
+        let mut text = wide(title);
+        let tool = TTTOOLINFOW {
+            cbSize: size_of::<TTTOOLINFOW>() as u32,
+            uFlags: TTF_IDISHWND | TTF_SUBCLASS,
+            hwnd: window,
+            uId: control as usize,
+            lpszText: text.as_mut_ptr(),
+            ..Default::default()
+        };
+        SendMessageW(
+            self.handle,
+            TTM_ADDTOOLW,
+            0,
+            (&tool as *const TTTOOLINFOW) as isize,
+        );
+        self.names.push(text);
+    }
+    unsafe fn clear(&mut self) {
+        if !self.handle.is_null() {
+            DestroyWindow(self.handle);
+            self.handle = null_mut();
+        }
+        self.names.clear();
+    }
 }
 unsafe fn copy_text(h: HWND, text: &str) -> bool {
     if OpenClipboard(h) == 0 {
@@ -420,9 +530,19 @@ unsafe fn copy_text(h: HWND, text: &str) -> bool {
     copied
 }
 
+// Preserve the exact input and selection when fullscreen or sidebar changes
+// recreate Win32 controls. A layout command should never trigger a page action.
+struct WindowFocus {
+    index: Option<usize>,
+    selection: Option<usize>,
+}
+
 struct App<D: Driver> {
     h: HWND,
     canvas: Rc<Canvas>,
+    restore: Option<RECT>,
+    intro: Option<Instant>,
+    tips: Tips,
     scene: Rc<Scene>,
     state: State,
     controls: Vec<HWND>,
@@ -431,6 +551,7 @@ struct App<D: Driver> {
     tray: Option<tray::Tray>,
     editing: bool,
     focus: Option<usize>,
+    reflow: Option<WindowFocus>,
     fields: Option<[String; 2]>,
 }
 
@@ -446,14 +567,22 @@ impl<D: Driver> App<D> {
             if item.style == Style::Field {
                 let mut text = [0u16; 128];
                 let n = GetWindowTextW(self.controls[i], text.as_mut_ptr(), 128) as usize;
-                values.push(
-                    String::from_utf16_lossy(&text[..n])
-                        .trim()
-                        .to_ascii_lowercase(),
-                );
+                values.push(String::from_utf16_lossy(&text[..n]));
             }
         }
         values.try_into().ok()
+    }
+    unsafe fn hostnames(&self) -> Option<[String; 2]> {
+        self.fields()
+            .map(|pair| pair.map(|value| value.trim().to_ascii_lowercase()))
+    }
+    unsafe fn remember_focus(&mut self) {
+        let focus = GetFocus();
+        let index = self.controls.iter().position(|h| *h == focus);
+        let selection = index
+            .filter(|&i| self.scene.items[i].style == Style::Field)
+            .map(|_| SendMessageW(focus, EM_GETSEL, 0, 0) as usize);
+        self.reflow = Some(WindowFocus { index, selection });
     }
     unsafe fn clock(&mut self) {
         if D::OFFLINE {
@@ -495,12 +624,44 @@ impl<D: Driver> App<D> {
             SetTimer(self.h, 1, tick, None);
         }
     }
+    unsafe fn start_intro(&mut self, replay: bool) {
+        if self.canvas.contrast || self.canvas.mascot().is_null() {
+            return;
+        }
+        let mut motion = 1i32;
+        SystemParametersInfoW(
+            SPI_GETCLIENTAREAANIMATION,
+            0,
+            (&mut motion as *mut i32).cast(),
+            0,
+        );
+        if (replay || motion != 0) && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
+            KillTimer(self.h, 1);
+            self.intro = Some(Instant::now());
+        }
+    }
+    unsafe fn stop_intro(&mut self) {
+        if self.intro.take().is_some() {
+            KillTimer(self.h, INTRO_TIMER);
+        }
+    }
     unsafe fn render(&mut self) {
         if IsWindowVisible(self.h) == 0 || IsIconic(self.h) != 0 {
             return;
         }
-        self.clock();
-        let next = Rc::new(self.state.display::<D>());
+        let elapsed = self.intro.map(|at| at.elapsed().as_millis());
+        let next = if let Some(ms) =
+            elapsed.filter(|ms| *ms < intro::DURATION as u128 && !self.canvas.contrast)
+        {
+            let mut splash = Scene::default();
+            splash.base.art.push(Art::Intro(intro::frame(ms as u32)));
+            Rc::new(splash)
+        } else {
+            self.stop_intro();
+            self.clock();
+            Rc::new(self.state.display::<D>(&self.canvas))
+        };
+        let reflow = self.reflow.take();
         let current_focus = GetFocus();
         let previous = self.controls.iter().position(|w| *w == current_focus);
         let canvas = &self.canvas;
@@ -553,6 +714,7 @@ impl<D: Driver> App<D> {
             }
         }
         if rebuild {
+            self.tips.clear();
             for h in self.controls.drain(..) {
                 DestroyWindow(h);
             }
@@ -632,6 +794,9 @@ impl<D: Driver> App<D> {
                     );
                 } else {
                     SetWindowSubclass(h, Some(button), 1, 0);
+                    if item.rect[2] <= 62 || item.style == Style::Brand {
+                        self.tips.attach(self.h, h, &item.name);
+                    }
                 }
                 self.controls.push(h);
             } else if !edit && item.name != self.scene.items[i].name {
@@ -645,13 +810,26 @@ impl<D: Driver> App<D> {
             if wanted.is_none() && keep_fields {
                 wanted = previous;
             }
-            if wanted.is_none() && KEYBOARD.get() {
+            if let Some(ref before) = reflow {
+                wanted = before.index;
+            } else if matches!(self.scene.base.art.first(), Some(Art::Intro(_))) {
+                // Never hand a replay key press to a recovery or settings action.
+                if KEYBOARD.get() {
+                    wanted = next
+                        .items
+                        .iter()
+                        .rposition(|item| matches!(item.click, Click::Replay));
+                }
+            } else if wanted.is_none() && KEYBOARD.get() {
                 wanted = next.items.iter().position(|item| {
                     !matches!(
                         item.click,
                         Click::Hide
                             | Click::Minimize
-                            | Click::Go(Page::Dash | Page::Settings | Page::History)
+                            | Click::Fullscreen
+                            | Click::Sidebar
+                            | Click::Navigate(_)
+                            | Click::Replay
                     )
                 });
             }
@@ -660,6 +838,14 @@ impl<D: Driver> App<D> {
         self.scene = next;
         if let Some(i) = wanted.filter(|i| *i < self.controls.len()) {
             SetFocus(self.controls[i]);
+            if let Some(sel) = reflow.and_then(|f| f.selection) {
+                SendMessageW(
+                    self.controls[i],
+                    EM_SETSEL,
+                    sel & 0xffff,
+                    (sel >> 16) as isize,
+                );
+            }
             NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, self.controls[i], OBJID_CLIENT, 0);
         }
         RedrawWindow(
@@ -675,6 +861,7 @@ impl<D: Driver> App<D> {
         self.render();
     }
     unsafe fn hide(&mut self) {
+        self.stop_intro();
         if D::OFFLINE {
             self.exit();
             return;
@@ -682,12 +869,15 @@ impl<D: Driver> App<D> {
         KillTimer(self.h, 1);
         if self.tray.as_ref().is_some_and(|t| t.present) {
             ShowWindow(self.h, SW_HIDE);
+            self.canvas.release_artwork();
             BACKDROP.with(|b| b.replace(None));
         } else {
             ShowWindow(self.h, SW_MINIMIZE);
         }
     }
     unsafe fn exit(&mut self) {
+        self.stop_intro();
+        self.tips.clear();
         self.send(Action::Quit);
         self.tray.take();
         DestroyWindow(self.h);
@@ -710,18 +900,74 @@ impl<D: Driver> App<D> {
             self.state.note = Some("Couldn’t open Windows Settings.".into());
         }
     }
+    unsafe fn navigate(&mut self, page: Page) {
+        let policy = &self.state.view.book.policy;
+        let changed = match self.state.page {
+            _ if page != Page::Order && self.state.order_dirty() =>
+                Some(("Discard the new order?", "Your saved recovery order will stay the same.")),
+            Page::Checks if self.hostnames().is_some_and(|fields| fields != policy.hosts.clone().unwrap_or_default()) =>
+                Some(("Discard these hostnames?", "These changes have not been saved. Your existing check settings will stay in place.")),
+            _ => None,
+        };
+        if let Some((title, body)) = changed {
+            self.state.dialog = Some(Dialog {
+                title: title.into(),
+                body: body.into(),
+                label: "Discard changes".into(),
+                danger: true,
+                action: Click::Discard(page),
+            });
+        } else {
+            self.state.go(page);
+        }
+    }
     unsafe fn click(&mut self, c: Click) {
         use Click::*;
-        self.state.note = None;
+        if !matches!(c, Sidebar | Fullscreen | Minimize | Replay | Show) {
+            self.state.note = None;
+        }
         match c {
+            Sidebar => {
+                self.remember_focus();
+                self.state.collapsed = !self.state.collapsed;
+            }
+            Fullscreen => {
+                self.toggle_fullscreen();
+                return;
+            }
+            Show => {
+                self.show();
+                return;
+            }
+            Replay => self.start_intro(true),
+            Navigate(page) => {
+                if self.state.page != page {
+                    self.navigate(page);
+                }
+            }
             Sample(i) => {
                 if D::OFFLINE {
                     self.send(Action::Sample(i));
+                    let collapsed = self.state.collapsed;
                     self.state = State::new(self.state.view.clone());
+                    self.state.collapsed = collapsed;
                     if i == 1 {
                         self.state.page = Page::Welcome;
                     }
                 }
+            }
+            Discard(page) => {
+                self.state.draft = self
+                    .state
+                    .view
+                    .book
+                    .policy
+                    .rows
+                    .iter()
+                    .map(|r| r.id)
+                    .collect();
+                self.fields = None;
+                self.state.go(page);
             }
             Go(page) => self.state.go(page),
             Return if self.state.dialog.is_some() => self.state.dialog = None,
@@ -729,7 +975,7 @@ impl<D: Driver> App<D> {
                 self.hide();
                 return;
             }
-            Return => self.state.go(self.state.back()),
+            Return => self.navigate(self.state.back()),
             Hide => {
                 self.hide();
                 return;
@@ -768,9 +1014,9 @@ impl<D: Driver> App<D> {
             }
             AskArm => {
                 if self.state.view.book.policy.rows.is_empty() {
-                    self.state.go(Page::Add);
+                    self.navigate(Page::Add);
                 } else {
-                    self.state.go(Page::Arm);
+                    self.navigate(Page::Arm);
                 }
             }
             Save => {
@@ -809,7 +1055,7 @@ impl<D: Driver> App<D> {
                 );
             }
             ConfigHosts => {
-                let Some(pair) = self.fields() else {
+                let Some(pair) = self.hostnames() else {
                     return;
                 };
                 if !crate::model::valid_hosts(&pair) {
@@ -817,15 +1063,22 @@ impl<D: Driver> App<D> {
                         "Enter two distinct public hostnames without https:// or paths.".into(),
                     );
                 } else {
-                    let body=format!("{}\n{}\n\nI’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.",pair[0],pair[1]);
+                    // Show even a long unbroken hostname in full. The edit
+                    // action keeps the original validated ASCII value.
+                    let wrap = |host: &str| {
+                        host.as_bytes()
+                            .chunks(44)
+                            .map(|line| std::str::from_utf8(line).unwrap())
+                            .collect::<Vec<_>>()
+                            .join("\n")
+                    };
+                    let body=format!("{}\n{}\n\nI’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.",wrap(&pair[0]),wrap(&pair[1]));
                     self.state.dialog = Some(Dialog {
                         title: "Allow internet checks?".into(),
                         body,
                         label: "Use these hosts".into(),
                         danger: false,
-                        action: self
-                            .state
-                            .edit(Change::Hosts(Some(pair)), Some(Page::Settings)),
+                        action: self.state.edit(Change::Hosts(Some(pair)), Some(Page::Dash)),
                     });
                 }
             }
@@ -846,23 +1099,38 @@ impl<D: Driver> App<D> {
             return;
         }
         let click = match param as u32 & 0xffff {
-            NIN_SELECT | 1025 | WM_LBUTTONUP | NIN_BALLOONUSERCLICK => Some(Click::Go(Page::Dash)),
+            NIN_SELECT | 1025 | WM_LBUTTONUP => Some(Click::Show),
+            NIN_BALLOONUSERCLICK => Some(Click::Navigate(Page::Dash)),
             WM_CONTEXTMENU | WM_RBUTTONUP => tray.menu(self.h, self.state.view.book.policy.armed),
             _ => None,
         };
         if let Some(action) = click {
-            if !matches!(action, Click::Quit | Click::Apply(..)) {
+            if !matches!(action, Click::Quit | Click::Apply(..) | Click::Show) {
                 self.show();
+                // Preserve a pending decision, including its unsaved text fields.
+                if self.state.dialog.is_some() {
+                    return;
+                }
             }
             self.click(action);
         }
     }
-    unsafe fn resize(&mut self) {
-        let (c, area) = canvas(self.h);
+    unsafe fn toggle_fullscreen(&mut self) {
         let mut rect = RECT::default();
         GetWindowRect(self.h, &mut rect);
-        let w = c.px(W);
-        let h = c.px(H);
+        let old = self.restore.take();
+        if old.is_none() {
+            self.restore = Some(rect);
+        }
+        self.resize(old);
+    }
+    unsafe fn resize(&mut self, previous: Option<RECT>) {
+        self.remember_focus();
+        let (c, area) = canvas(self.h, self.restore.is_some());
+        let mut rect = RECT::default();
+        GetWindowRect(self.h, &mut rect);
+        let rect = previous.unwrap_or(rect);
+        let (w, h) = c.pixels;
         let x = rect.left.min(area.right - w).max(area.left);
         let y = rect.top.min(area.bottom - h).max(area.top);
         SetWindowPos(
@@ -878,18 +1146,32 @@ impl<D: Driver> App<D> {
             self.fields = self.fields();
         }
         self.editing = false;
+        self.tips.clear();
+        HOVER.set(null_mut());
         for h in self.controls.drain(..) {
             DestroyWindow(h);
         }
         for (_, h) in self.labels.drain(..) {
             DestroyWindow(h);
         }
+        BACKDROP.with(|b| b.replace(None));
         self.canvas = c;
         self.render();
     }
     unsafe fn process(&mut self, msg: &MSG) -> bool {
         let w = msg.wParam;
         let l = msg.lParam;
+        // Eat the key or click that skips the introduction. It must never
+        // activate a newly exposed network control on the next frame.
+        if self.intro.is_some()
+            && matches!(msg.message, WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_KEYDOWN)
+        {
+            self.stop_intro();
+            if msg.message != WM_KEYDOWN || w as u16 != VK_F11 {
+                self.render();
+                return true;
+            }
+        }
         match msg.message {
             UPDATE => {
                 if let Some(v) = self.driver.read() {
@@ -906,7 +1188,23 @@ impl<D: Driver> App<D> {
                     self.click(self.scene.items[i].click.clone());
                 }
             }
-            REDRAW => self.resize(),
+            REDRAW => self.resize(None),
+            RESTORED => {
+                if self.intro.is_some() {
+                    SetTimer(self.h, INTRO_TIMER, 33, None);
+                }
+                self.render();
+            }
+            WM_TIMER if msg.hwnd == self.h && w == INTRO_TIMER => {
+                if self.intro.is_some() {
+                    self.render();
+                }
+            }
+            WM_SYSKEYDOWN if w as u16 == VK_RETURN && (l & (1 << 29)) != 0 => {
+                if l & (1 << 30) == 0 {
+                    self.toggle_fullscreen();
+                }
+            }
             DRAG => {
                 self.state.reorder(w, l as usize);
                 self.focus = Some(l as usize);
@@ -928,7 +1226,7 @@ impl<D: Driver> App<D> {
                 }
                 _ => (),
             },
-            WM_TIMER if w == 1 => {
+            WM_TIMER if msg.hwnd == self.h && w == 1 => {
                 if !D::OFFLINE && IsWindowVisible(self.h) != 0 && IsIconic(self.h) == 0 {
                     self.render();
                 }
@@ -948,8 +1246,20 @@ impl<D: Driver> App<D> {
                 let key = w as u16;
                 let shift = GetKeyState(VK_SHIFT as i32) < 0;
                 let control = GetKeyState(VK_CONTROL as i32) < 0;
-                if key == VK_ESCAPE {
-                    self.click(Click::Return);
+                if key == VK_F11
+                    || (key == VK_ESCAPE && self.canvas.full && self.state.dialog.is_none())
+                {
+                    if l & (1 << 30) == 0 {
+                        self.toggle_fullscreen();
+                    }
+                } else if control && key == VK_B && self.state.dialog.is_none() {
+                    if l & (1 << 30) == 0 {
+                        self.click(Click::Sidebar);
+                    }
+                } else if key == VK_ESCAPE {
+                    if l & (1 << 30) == 0 {
+                        self.click(Click::Return);
+                    }
                 } else if key == VK_TAB && !self.controls.is_empty() {
                     let n = self.controls.len();
                     let index = if shift {
@@ -959,6 +1269,9 @@ impl<D: Driver> App<D> {
                     };
                     SetFocus(self.controls[index]);
                 } else if key == VK_RETURN && i.is_some() {
+                    if l & (1 << 30) != 0 {
+                        return true;
+                    }
                     let item = &self.scene.items[i.unwrap()];
                     if item.style == Style::Field {
                         self.click(Click::ConfigHosts);
@@ -1011,11 +1324,14 @@ pub fn run<D: Driver>(mut driver: D) {
             }
             return;
         }
-        let (c, area) = canvas(null_mut());
-        let w = c.px(W);
-        let h = c.px(H);
-        let main = icon(48);
-        let small = icon(24);
+        let (c, area) = canvas(null_mut(), false);
+        let (w, h) = c.pixels;
+        let main = icon(GetSystemMetrics(SM_CXICON));
+        let small = icon(GetSystemMetrics(SM_CXSMICON));
+        InitCommonControlsEx(&INITCOMMONCONTROLSEX {
+            dwSize: size_of::<INITCOMMONCONTROLSEX>() as u32,
+            dwICC: ICC_WIN95_CLASSES,
+        });
         let cls = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(window_proc),
@@ -1086,6 +1402,9 @@ pub fn run<D: Driver>(mut driver: D) {
         let mut app = App {
             h: window,
             canvas: c,
+            restore: None,
+            intro: None,
+            tips: Tips::default(),
             scene: Rc::new(Scene::default()),
             state: State::new(initial),
             controls: Vec::new(),
@@ -1094,9 +1413,13 @@ pub fn run<D: Driver>(mut driver: D) {
             tray,
             editing: false,
             focus: None,
+            reflow: None,
             fields: None,
         };
         if !hide {
+            if !startup {
+                app.start_intro(false);
+            }
             app.show();
         }
 

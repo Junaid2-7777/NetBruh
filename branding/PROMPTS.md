@@ -1,6 +1,6 @@
 # NetBruh mascot exploration
 
-These five transparent PNGs were generated using the built-in image generation tool. Each request used the shared brief followed by its own direction. The compact Windows icon uses the first proposal.
+These five transparent PNGs were generated using the built-in image generation tool. Each request used the shared brief followed by its own direction. The two edits below use the approved side and front views.
 
 ## Shared brief
 
@@ -25,3 +25,17 @@ Side profile facing LEFT with sardonic open grin, sharp long nose, chin tipped u
 ## 05-after-hours
 
 Funny front-ish cartoon with head slightly cocked to one side, wide round wire-frame spectacles and asymmetric pupils looking sideways, one eyelid half shut, pursed lips. Large messy crown of thick black twisty curls with spiky tips, low taper and a GIANT YELLOW Wi-Fi shaped highlight inside the dark fringe, icon aligned above forehead. Angular red lightning earring. Quirky bold rubber-hose underground fanzine mascot, clean simplified contour and very few interior lines like an iconic Japanese vinyl character.
+
+## NetBruh-portrait.png
+
+Source image — 04-dead-zone.png
+
+Use case: identity-preserve, precise-object-edit.
+Asset type: NetBruh large in-app mascot. Edit the provided transparent original logo with an extremely light touch. Preserve this particular original drawing, expression, proportions, colors, left-facing angle and layout. Same delightfully mischievous wide open laugh, distinctive long angular nose, teeth, lifted brow, skinny patchy moustache, acne marks, chin stubble, black shades with the red lightning reflections, screenprinted acid-yellow face, and black swooping hair. The graphic hairstyle is essential: preserve exactly the THREE broad nested swept yellow Wi-Fi streaks cut out from the black hair, centred over the red dot just above the ear. Keep them separated and smoothly curved, same subtle integrated hairstyle and large scale as the reference, no added literal Wi-Fi glyph elsewhere. Please refine the ink just a little: consistent confident curves, clean black contour edges, crisply balanced red accents, fix tiny irregular tangencies but keep the hand-inked rebellious character. Make ONE new detail: attach a small, unmistakable, dangling red capital Latin 'J' shaped earring at the bottom of the visible EARLOBE, a little black ring attaching it to the bottom of the ear, an outlined red uppercase J pendant, thick, legible, J hooks left. This is additional to the original red round dot at top of ear, which must stay in position for Wi-Fi. Entire head centered inside a square canvas, full hair and ear and chin with a small uniform transparent safety margin. Pure transparent cutout, no border, no background, no external glow, no words, no characters apart from that one small J-shaped earring, no mockups or extra imagery.
+
+## NetBruh-compact.png
+
+Source images — 02-hot-head.png and NetBruh-portrait.png
+
+Use case: identity-preserve, style-transfer.
+Asset type: NetBruh small Windows icon, square true transparency. Edit image 1, the FRONT VIEW graphic face with a Wi-Fi hairstyle, using image 2, the yellow grinning side profile, only to guide the face and personality. This must remain a compact FRONT-FACING squared-off yellow cartoon head filling the square. Keep the extremely bold black silhouette and three large geometric yellow Wi-Fi arcs with generous black separation and central round cherry-red dot EXACTLY like the first picture, enlarging the yellow arcs a little more toward the outer edges for instant Wi-Fi recognition even at 16 pixels. The Wi-Fi hair should dominate the top 55 percent. Preserve three smooth connected-in-themselves rounded strokes and a red circular dot, evenly centered on the forehead. Below the dot, make him look like the second mascot from the front: swap the tired eyes for slick solid black angular sunglasses, each with one bold slash of red lightning and a cheeky raised brow, and give him an unmistakeable big asymmetric laughing grin showing a single sweep of bright ivory teeth and red tongue. Keep his tiny black patchy moustache, two small red acne marks and bit of chin stubble, remove the bandage. He is the same irreverent young bro in compact icon form. Extremely clean vector-like flat areas, thick bold outlines, high contrast, few details, solid acid yellow, near-black, red. Avoid thin wisps and excess texture, no letters, no neck, no badge, no external stroke, no shadows, no background. No side view. Only one head centered, even minimal transparent padding on all sides, full silhouette and ears inside canvas. Actual transparent PNG.
