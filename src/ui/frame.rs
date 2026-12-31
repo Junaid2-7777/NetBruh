@@ -12,6 +12,10 @@ thread_local! {
     static HINT_PENDING: Cell<bool> = const { Cell::new(false) };
 }
 
+pub(super) fn showing_hint() -> bool {
+    HINT.get().is_some()
+}
+
 pub(super) unsafe fn motion_enabled() -> bool {
     let mut enabled = 1i32;
     SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut enabled).cast(), 0);
@@ -203,7 +207,8 @@ pub(super) unsafe fn changed(h: HWND) {
 impl Canvas {
     unsafe fn hint_bounds(&self, dc: HDC, item: &Item) -> paint::Bounds {
         let [x, y, w, h] = item.rect;
-        let label = wide(&item.name);
+        let mut buf = [0; 257];
+        let label = paint::terminated(&item.name, &mut buf);
         let old = SelectObject(dc, self.font(Font::Bold, 14));
         let mut measure = RECT::default();
         let n = (label.len() - 1) as i32;
@@ -231,7 +236,8 @@ impl Canvas {
 
     unsafe fn tooltip(&self, dc: HDC, item: &Item) {
         let [left, top, width, height] = self.hint_bounds(dc, item);
-        let label = wide(&item.name);
+        let mut buf = [0; 257];
+        let label = paint::terminated(&item.name, &mut buf);
         let old = SelectObject(dc, self.font(Font::Bold, 14));
         let flags = DT_NOPREFIX | DT_SINGLELINE;
         let n = (label.len() - 1) as i32;

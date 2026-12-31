@@ -134,7 +134,12 @@ impl Tray {
             if idx == 4 {
                 AppendMenuW(menu, MF_SEPARATOR, 0, null());
             }
-            AppendMenuW(menu, MF_STRING, idx + 1, wide(label).as_ptr());
+            AppendMenuW(
+                menu,
+                MF_STRING,
+                idx + 1,
+                paint::terminated(label, &mut [0; 257]).as_ptr(),
+            );
         }
         SetForegroundWindow(h);
         let mut at = POINT::default();

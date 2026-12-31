@@ -26,7 +26,10 @@ pub fn now() -> crate::model::Time {
 }
 
 pub fn wide(s: &str) -> Vec<u16> {
-    s.encode_utf16().chain([0]).collect()
+    let mut out = Vec::with_capacity(s.len() + 1);
+    out.extend(s.encode_utf16());
+    out.push(0);
+    out
 }
 
 pub fn random<const N: usize>() -> Option<[u8; N]> {

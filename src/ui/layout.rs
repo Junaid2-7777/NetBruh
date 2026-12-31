@@ -519,6 +519,39 @@ impl Scene {
             .map_or(self.controls.art.len(), |item| item.start);
         self.items[i].start..end
     }
+    // Geometry and styles have already been checked by render(). A clock
+    // update or a new search result generally changes just one or two spots.
+    // Fall back to one composed frame for effects or a larger layout change.
+    pub fn damage<'a>(&self, old: &Scene, areas: &'a mut [Bounds]) -> Option<&'a [Bounds]> {
+        if self.base.art.len() != old.base.art.len() {
+            return None;
+        }
+        let mut n = 0;
+        for (a, b) in self.base.art.iter().zip(&old.base.art) {
+            if a == b {
+                continue;
+            }
+            match (a, b) {
+                (Art::Readout(..), Art::Readout(..)) => continue,
+                (Art::Text(r, ..), Art::Text(prev, ..)) if r == prev => {
+                    *areas.get_mut(n)? = *r;
+                    n += 1;
+                }
+                _ => return None,
+            }
+        }
+        for (i, (a, b)) in self.items.iter().zip(&old.items).enumerate() {
+            if a.drag != b.drag {
+                return None;
+            }
+            if self.controls.art[self.content(i)] != old.controls.art[old.content(i)] {
+                *areas.get_mut(n)? = a.rect;
+                n += 1;
+            }
+        }
+        Some(&areas[..n])
+    }
+
     fn item(
         &mut self,
         rect: Bounds,

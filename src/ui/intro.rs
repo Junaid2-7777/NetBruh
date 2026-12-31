@@ -71,16 +71,39 @@ fn beat(ms: u32) -> u32 {
         .unwrap_or(0)
 }
 
-// Skip identical frames between beats.
-pub(super) fn frame(ms: u32) -> u32 {
-    ms.min(beat(ms) + 120)
+// During a hold there is nothing to draw. Wake at the next beat instead
+// of allocating a scene and rediscovering the same frame every 33 ms.
+pub(super) fn timing(ms: u32) -> (u32, u32) {
+    let at = beat(ms);
+    let end = if BEATS.contains(&at) { 114 } else { 99 };
+    let elapsed = ms - at;
+    let phase = (elapsed / 33 * 33).min(end);
+    if elapsed < end {
+        let next = (phase + 33).min(end);
+        (at + phase, (next - elapsed).max(10))
+    } else {
+        let next = BEATS
+            .into_iter()
+            .chain([1470, DURATION])
+            .find(|&t| t > ms)
+            .unwrap_or(DURATION);
+        (at + end, next.saturating_sub(ms).max(10))
+    }
 }
 
 impl Canvas {
+    // Includes both the source and destination of every displaced strip,
+    // the three signal cutouts and their progress marks.
+    pub(super) fn intro_damage(&self) -> windows_sys::Win32::Foundation::RECT {
+        self.rect([self.width / 2 - 276, self.height / 2 - 226, 552, 478])
+    }
+
     pub(super) unsafe fn intro(&self, dc: HDC, ms: u32) {
         let (w, h) = (self.width, self.height);
         let (cx, cy) = (w / 2, h / 2);
         self.fill(dc, [0, 0, w + 2, h + 2], YELLOW);
+        let mut clip = windows_sys::Win32::Foundation::RECT::default();
+        GetClipBox(dc, &mut clip);
         // Corner registration marks and a diagonal ink pattern at the edges.
         for side in [-1, 1] {
             let edge = if side == 1 { w } else { 0 };
@@ -100,10 +123,16 @@ impl Canvas {
                     0,
                 );
             }
+            let inset = if side == 1 {
+                self.px(w) - clip.right
+            } else {
+                clip.left
+            };
+            let first = ((inset as f64 / self.scale) as i32 - 14).max(0) / 9;
             for j in 0..25 {
-                for i in 0..(30 - j) {
+                let y = py + side * (222 + j * 9);
+                for i in first..(30 - j) {
                     let x = edge - side * (i * 9 + 10);
-                    let y = py + side * (222 + j * 9);
                     self.fill(dc, [x, y, 2, 2], 0xC9AF12);
                 }
             }

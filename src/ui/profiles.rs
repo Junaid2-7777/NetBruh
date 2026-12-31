@@ -387,7 +387,10 @@ impl<D: Driver> App<D> {
             .find(|(_, item)| item.style == Style::Profiles)
         {
             if old / ROW != pos / ROW || (old % ROW == 0) != (pos % ROW == 0) {
-                SetWindowTextW(self.controls[i], wide(&rows.accessible()).as_ptr());
+                SetWindowTextW(
+                    self.controls[i],
+                    paint::terminated(&rows.accessible(), &mut [0; 257]).as_ptr(),
+                );
             }
             InvalidateRect(self.h, &self.canvas.animated_rect(item.rect), 0);
         }

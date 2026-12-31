@@ -389,15 +389,18 @@ impl<D: Driver> App<D> {
         }
     }
     unsafe fn fields(&self) -> Option<[String; 2]> {
-        let mut values = Vec::new();
-        for (i, item) in self.scene.items.iter().enumerate() {
-            if item.style == Style::Field {
+        let mut fields = self
+            .scene
+            .items
+            .iter()
+            .zip(&self.controls)
+            .filter(|(item, _)| item.style == Style::Field)
+            .map(|(_, &window)| {
                 let mut text = [0u16; 128];
-                let n = GetWindowTextW(self.controls[i], text.as_mut_ptr(), 128) as usize;
-                values.push(String::from_utf16_lossy(&text[..n]));
-            }
-        }
-        values.try_into().ok()
+                let n = GetWindowTextW(window, text.as_mut_ptr(), text.len() as i32) as usize;
+                String::from_utf16_lossy(&text[..n])
+            });
+        Some([fields.next()?, fields.next()?])
     }
     unsafe fn hostnames(&self) -> Option<[String; 2]> {
         self.fields()
@@ -455,7 +458,7 @@ impl<D: Driver> App<D> {
         if self.canvas.contrast {
             return;
         }
-        if frame::motion_enabled() && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
+        if frame::motion_enabled() {
             KillTimer(self.h, 1);
             self.intro = Some(Instant::now());
         }
@@ -469,22 +472,41 @@ impl<D: Driver> App<D> {
         if IsWindowVisible(self.h) == 0 || IsIconic(self.h) != 0 {
             return;
         }
-        self.usage.start(self.h, &self.canvas);
         if self.state.page != Page::Order && self.canvas.lift.get().is_some() {
             self.finish_landing();
         }
         if self.state.page != Page::Add || self.state.dialog.is_some() {
             self.stop_scroll();
         }
-        let elapsed = self.intro.map(|at| at.elapsed().as_millis());
-        let next = if let Some(ms) =
-            elapsed.filter(|ms| *ms < intro::DURATION as u128 && !self.canvas.contrast)
-        {
+        let beat = self.intro.and_then(|at| {
+            let ms = at.elapsed().as_millis();
+            if ms >= u128::from(intro::DURATION) || self.canvas.contrast {
+                return None;
+            }
+            let (frame, delay) = intro::timing(ms as u32);
+            (SetTimer(self.h, INTRO_TIMER, delay, None) != 0).then_some(frame)
+        });
+        let next = if let Some(frame) = beat {
+            if self.reflow.is_none() {
+                if let [Art::Intro(current)] = self.scene.base.art.as_slice() {
+                    if current.replace(frame) != frame {
+                        let area = self.canvas.intro_damage();
+                        RedrawWindow(
+                            self.h,
+                            &area,
+                            null_mut(),
+                            RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOCHILDREN,
+                        );
+                    }
+                    return;
+                }
+            }
             let mut splash = Scene::default();
-            splash.base.art.push(Art::Intro(intro::frame(ms as u32)));
+            splash.base.art = vec![Art::Intro(Cell::new(frame))];
             Rc::new(splash)
         } else {
             self.stop_intro();
+            self.usage.start(self.h, &self.canvas);
             self.clock();
             Rc::new(self.state.display::<D>(&self.canvas, self.state.rail()))
         };
@@ -533,6 +555,19 @@ impl<D: Driver> App<D> {
             self.scene = next;
             return;
         }
+        let mut areas = [[0; 4]; 4];
+        let damage = if !rebuild
+            && !animate
+            && self.layout.is_some()
+            && self.motion.is_none()
+            && self.focus.is_none()
+            && self.canvas.lift.get().is_none()
+            && !frame::showing_hint()
+        {
+            next.damage(&self.scene, &mut areas)
+        } else {
+            None
+        };
         if self.editing {
             self.fields = self.fields();
         }
@@ -585,7 +620,19 @@ impl<D: Driver> App<D> {
             }
             NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, self.controls[i], OBJID_CLIENT, 0);
         }
-        if animate {
+        if let Some(areas) = damage {
+            // Paint separate small buffers. A single union rectangle for the
+            // connection status and refresh action would include the portrait.
+            DISPLAY.with(|slot| slot.replace(Some((self.canvas.clone(), self.scene.clone()))));
+            for &area in areas {
+                RedrawWindow(
+                    self.h,
+                    &self.canvas.rect(area),
+                    null_mut(),
+                    RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOCHILDREN,
+                );
+            }
+        } else if animate {
             self.animate(from);
         } else {
             self.present(self.scene.clone(), None);
@@ -1011,12 +1058,7 @@ impl<D: Driver> App<D> {
             WM_TIMER if msg.hwnd == self.h && w == MOTION_TIMER => self.advance(),
             WM_TIMER if msg.hwnd == self.h && w == USAGE_TIMER => self.update_usage(),
             WM_TIMER if msg.hwnd == self.h && w == HINT_TIMER => frame::clear_hint(self.h),
-            RESTORED => {
-                if self.intro.is_some() {
-                    SetTimer(self.h, INTRO_TIMER, 33, None);
-                }
-                self.render();
-            }
+            RESTORED => self.render(),
             WM_TIMER if msg.hwnd == self.h && w == INTRO_TIMER => {
                 if self.intro.is_some() {
                     self.render();

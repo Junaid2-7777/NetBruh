@@ -3,11 +3,12 @@
 use super::{frame::Surface, paint::Canvas, *};
 
 const SIZE: i32 = 480;
+const _: () = assert!(SIZE * 3 % 4 == 0);
 const DATA: &[u8] = include_bytes!("../../assets/portrait.rle");
 
 // Run length in the high two bits, palette index in the low six. Blend
 // translucent edges against the real background, including halftone dots.
-fn composite(mut pixels: &mut [[u8; 4]]) -> Option<()> {
+fn composite(mut pixels: &mut [[u8; 3]]) -> Option<()> {
     let (palette, runs) = DATA.split_at_checked(64 * 4)?;
     let mut runs = runs.iter().copied();
     while let Some(tag) = runs.next() {
@@ -21,7 +22,7 @@ fn composite(mut pixels: &mut [[u8; 4]]) -> Option<()> {
         pixels = rest;
         match source[3] {
             0 => (),
-            255 => span.fill(source),
+            255 => span.fill([source[0], source[1], source[2]]),
             alpha => {
                 let a = u16::from(alpha);
                 for bg in span {
@@ -46,7 +47,7 @@ impl Canvas {
                 biWidth: SIZE,
                 biHeight: -SIZE,
                 biPlanes: 1,
-                biBitCount: 32,
+                biBitCount: 24,
                 biCompression: BI_RGB,
                 ..Default::default()
             },
@@ -63,9 +64,10 @@ impl Canvas {
         {
             return;
         }
-        // 32-bit top-down DIB, four bytes per pixel, no row padding. The
+        // 24-bit top-down BGR. Alpha is already composited, so no spare
+        // byte per pixel is needed. Each 1440-byte row is DWORD-aligned. The
         // owning Surface outlives this slice and GDI has finished writing.
-        let pixels = std::slice::from_raw_parts_mut(bits.cast::<[u8; 4]>(), (SIZE * SIZE) as usize);
+        let pixels = std::slice::from_raw_parts_mut(bits.cast::<[u8; 3]>(), (SIZE * SIZE) as usize);
         if composite(pixels).is_none() {
             return;
         }

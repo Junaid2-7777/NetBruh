@@ -33,7 +33,7 @@ unsafe fn child(parent: HWND, class: *const u16, value: &str, flags: u32, id: us
     CreateWindowExW(
         0,
         class,
-        wide(value).as_ptr(),
+        paint::terminated(value, &mut [0; 257]).as_ptr(),
         WS_CHILD | flags,
         0,
         0,
@@ -54,17 +54,14 @@ impl<D: Driver> App<D> {
             if i < resume {
                 continue;
             }
-            let usage;
+            let mut usage = [0; 96];
             let (bounds, text): (&_, &str) = match art {
                 Art::Text(bounds, _, _, _, text, _) => (bounds, text),
                 Art::Readout(bounds, text, count) => {
                     resume = i + 1 + count;
                     (bounds, text)
                 }
-                Art::Meters(bounds) => {
-                    usage = self.canvas.usage.get().label();
-                    (bounds, &usage)
-                }
+                Art::Meters(bounds) => (bounds, self.canvas.usage.get().label(&mut usage)),
                 _ => continue,
             };
             if let Some((old_index, h)) = self.labels.get_mut(pos) {
@@ -72,7 +69,7 @@ impl<D: Driver> App<D> {
                 if !matches!((previous, art), (Some(Art::Meters(_)), Art::Meters(_)))
                     && !matches!(previous, Some(Art::Text(_,_,_,_,value,_) | Art::Readout(_,value,_)) if value == text)
                 {
-                    SetWindowTextW(*h, wide(text).as_ptr());
+                    SetWindowTextW(*h, paint::terminated(text, &mut [0; 257]).as_ptr());
                 }
                 if moved
                     || !matches!(previous, Some(Art::Text(old,..) | Art::Readout(old,..) | Art::Meters(old)) if old == bounds)
@@ -156,7 +153,7 @@ impl<D: Driver> App<D> {
                     SetWindowSubclass(h, Some(button), 1, 0);
                 }
             } else if !edit && old.is_some_and(|prev| prev.name != item.name) {
-                SetWindowTextW(h, wide(value).as_ptr());
+                SetWindowTextW(h, paint::terminated(value, &mut [0; 257]).as_ptr());
             }
             if edit && (create || reflow) {
                 SendMessageW(
