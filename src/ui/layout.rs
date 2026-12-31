@@ -3,6 +3,7 @@
 mod shell;
 use super::paint::*;
 use crate::{book::*, engine::*, model::*, view::*};
+use std::fmt::{self, Write};
 use windows_sys::Win32::Graphics::Gdi::{
     DT_CENTER, DT_RIGHT, DT_SINGLELINE, DT_VCENTER, DT_WORDBREAK,
 };
@@ -373,6 +374,23 @@ impl State {
         }
     }
     pub fn display<D: super::Driver>(&self, canvas: &Canvas, rail: i32) -> Scene {
+        let mut scene = Scene::default();
+        self.layout_at::<D>(canvas, rail, &mut scene);
+        scene
+    }
+    pub(super) fn layout_at<D: super::Driver>(
+        &self,
+        canvas: &Canvas,
+        rail: i32,
+        scene: &mut Scene,
+    ) {
+        // During sidebar motion only the geometry changes. Reuse the three
+        // display lists while rebuilding labels and positions for this width.
+        scene.base.art.clear();
+        scene.items.clear();
+        scene.controls.art.clear();
+        scene.pages = None;
+        scene.next_label = 0;
         // Reserve for the common layouts. Larger pages grow on demand.
         let (base, items, controls) = match self.page {
             Dash => (44, 24, 60),
@@ -381,16 +399,9 @@ impl State {
             About | Rehearse => (44, 18, 32),
             _ => (30, 24, 48),
         };
-        let mut scene = Scene {
-            base: BlockArt {
-                art: Vec::with_capacity(base),
-            },
-            items: Vec::with_capacity(items),
-            controls: BlockArt {
-                art: Vec::with_capacity(controls),
-            },
-            ..Scene::default()
-        };
+        scene.base.art.reserve_exact(base);
+        scene.items.reserve_exact(items);
+        scene.controls.art.reserve_exact(controls);
         let width = (canvas.width - rail).min(1184);
         let left = rail + (canvas.width - rail - width) / 2;
         let top = (canvas.height - H) / 2;
@@ -458,27 +469,38 @@ impl State {
             scene.fit_form(width);
         }
         scene.place(left, top);
-        scene
     }
 }
 
-pub fn clock(at: u64) -> String {
-    format!("{:02}:{:02}", (at / 3600) % 24, (at / 60) % 60)
-}
-fn age(sec: u64) -> String {
-    if sec < 2 {
-        "just now".into()
-    } else if sec < 60 {
-        format!("{sec}s ago")
-    } else if sec < 3600 {
-        format!("{}m ago", sec / 60)
-    } else if sec < DAY {
-        format!("{}h ago", sec / 3600)
-    } else {
-        format!("{}d ago", sec / DAY)
+// Counters and two-digit ranks are shared by labels, tiles and the live
+// dashboard. Borrow their digits for the common case.
+fn number(n: usize, padded: bool) -> Caption {
+    const PAIRS: &str = concat!(
+        "0001020304050607080910111213141516171819",
+        "2021222324252627282930313233343536373839",
+        "4041424344454647484950515253545556575859",
+        "6061626364656667686970717273747576777879",
+        "8081828384858687888990919293949596979899",
+    );
+    if n >= 100 {
+        return n.to_string().into();
     }
+    let first = n * 2 + usize::from(n < 10 && !padded);
+    PAIRS[first..n * 2 + 2].into()
 }
-fn expiry(row: &crate::model::Row, utc: u64) -> String {
+fn clock(at: u64) -> impl fmt::Display {
+    fmt::from_fn(move |f| write!(f, "{:02}:{:02}", (at / 3600) % 24, (at / 60) % 60))
+}
+fn age(sec: u64) -> impl fmt::Display {
+    fmt::from_fn(move |f| match sec {
+        0..2 => f.write_str("just now"),
+        2..60 => write!(f, "{sec}s ago"),
+        60..3600 => write!(f, "{}m ago", sec / 60),
+        3600..DAY => write!(f, "{}h ago", sec / 3600),
+        _ => write!(f, "{}d ago", sec / DAY),
+    })
+}
+fn expiry(row: &crate::model::Row, utc: u64) -> Caption {
     if !row.calibrated(utc) {
         if row.expires() > 0 {
             "Test expired".into()
@@ -486,7 +508,7 @@ fn expiry(row: &crate::model::Row, utc: u64) -> String {
             "Needs a test".into()
         }
     } else {
-        format!("Retest in {}d", (row.expires() - utc).div_ceil(DAY))
+        format!("Retest in {}d", (row.expires() - utc).div_ceil(DAY)).into()
     }
 }
 fn review_request() -> Click {
@@ -500,12 +522,12 @@ fn wifi_label(v: &View) -> &'static str {
         "Wi-Fi settings"
     }
 }
-fn label(f: &Facts) -> String {
+fn label(f: &Facts) -> Caption {
     match f.link {
         Link::Joined => f
             .current
             .as_ref()
-            .map(|r| r.choice.label())
+            .map(|r| r.choice.label().into())
             .unwrap_or_else(|| "Connected".into()),
         Link::Down => "Disconnected".into(),
         Link::RadioOff => "Wi-Fi off".into(),
@@ -528,35 +550,39 @@ fn row_state(q: &Queue<'_>, r: &crate::model::Row) -> &'static str {
     }
     q.backup(r).err().map_or("Ready", Block::label)
 }
-fn incident_time(e: &Entry, utc: u64) -> String {
-    let days = (utc / DAY).saturating_sub(e.at / DAY);
-    if days > 0 {
-        format!("-{days}d {}", clock(e.at))
-    } else {
-        clock(e.at)
-    }
+fn incident_time(e: &Entry, utc: u64) -> impl fmt::Display + '_ {
+    fmt::from_fn(move |f| {
+        let days = (utc / DAY).saturating_sub(e.at / DAY);
+        if days > 0 {
+            write!(f, "-{days}d ")?;
+        }
+        write!(f, "{}", clock(e.at))
+    })
 }
-fn rank_text(e: &Entry) -> String {
-    if e.rank == 0 {
-        "System".into()
-    } else {
-        format!("Choice {:02}", e.rank)
-    }
+fn rank_text(e: &Entry) -> impl fmt::Display + '_ {
+    fmt::from_fn(move |f| {
+        if e.rank == 0 {
+            f.write_str("System")
+        } else {
+            write!(f, "Choice {:02}", e.rank)
+        }
+    })
 }
 pub fn redacted(view: &View) -> String {
-    let mut out = if view.demo {
+    let mut out = String::with_capacity(36 + view.book.history.len() * 60);
+    out.push_str(if view.demo {
         "NetBruh / OFFLINE SAMPLE / UTC\r\n"
     } else {
         "NetBruh / Wi-Fi history / UTC\r\n"
-    }
-    .to_owned();
+    });
     for e in view.book.history.iter().rev() {
-        out.push_str(&format!(
+        let _ = write!(
+            out,
             "{}  {}  {}\r\n",
             incident_time(e, view.time.utc),
             rank_text(e),
             e.event.text()
-        ));
+        );
     }
     out
 }
@@ -774,7 +800,7 @@ impl Scene {
         mark: Mark,
     ) {
         let (kicker, title, subtitle) = (kicker.into(), title.into(), subtitle.into());
-        let readout = format!("{title}. {kicker}. {subtitle}");
+        let readout = [&*title, ". ", &*kicker, ". ", &*subtitle].concat();
         let [x, y, w, h] = bounds;
         let start = self.base.art.len();
         self.base.art.push(Art::Hero(bounds));
@@ -804,8 +830,8 @@ impl Scene {
         let q = v.queue();
         let active = f.link == Link::Joined;
         let pending = v.book.ledger.pending.and_then(|id| p.row(id));
-        let status = if let Some(row) = pending.filter(|_| v.status == Status::Joining) {
-            format!("Trying {}", row.name())
+        let status: Caption = if let Some(row) = pending.filter(|_| v.status == Status::Joining) {
+            format!("Trying {}", row.name()).into()
         } else if v.status == Status::Unresolved {
             "Previous request still unresolved".into()
         } else if f.link == Link::Unavailable {
@@ -828,18 +854,18 @@ impl Scene {
             } else {
                 (60 - elapsed % 60).min(133 - elapsed)
             });
-            format!("{}   ·   {}", k.text(), age(elapsed))
+            format!("{}   ·   {}", k.text(), age(elapsed)).into()
         } else if active {
             "Wi-Fi connected   ·   Internet unchecked".into()
         } else {
             v.status.text().into()
         };
-        let kick = match f.link {
+        let kick: Caption = match f.link {
             Link::Joined => {
                 let cost = f.current.as_ref().map(|k| f.cost(k)).unwrap_or_default();
                 match cost {
-                    Cost::Free => format!("CONNECTED   /   {}% SIGNAL", f.signal),
-                    _ => format!("CONNECTED   /   {}", cost.label().to_ascii_uppercase()),
+                    Cost::Free => format!("CONNECTED   /   {}% SIGNAL", f.signal).into(),
+                    _ => format!("CONNECTED   /   {}", cost.label().to_ascii_uppercase()).into(),
                 }
             }
             Link::Changing => "WI-FI   /   JOINING".into(),
@@ -895,8 +921,13 @@ impl Scene {
                 } else {
                     24
                 };
-                self.base
-                    .text([x + 20, 282, 49, 60], Code, 22, TEXT, counts[i].to_string());
+                self.base.text(
+                    [x + 20, 282, 49, 60],
+                    Code,
+                    22,
+                    TEXT,
+                    number(counts[i], false),
+                );
                 self.base
                     .text([x + 20 + offset, 282, 88, 60], Normal, 14, DIM, *name);
             }
@@ -1025,7 +1056,7 @@ impl Scene {
                 Code,
                 14,
                 if current { YELLOW } else { DIM },
-                format!("{:02}", i + 1),
+                number(i + 1, true),
             );
             body.icon(
                 52,
@@ -1122,7 +1153,7 @@ impl Scene {
         let p = &v.book.policy;
         let q = v.queue();
         let (_, count, backup) = q.summary();
-        let ready = if !v.facts.fresh(v.time.awake) {
+        let ready: Caption = if !v.facts.fresh(v.time.awake) {
             "Backup count unknown".into()
         } else if p.hosts.is_some()
             && !p.rows.iter().any(|r| {
@@ -1141,7 +1172,7 @@ impl Scene {
             match count {
                 0 => "No backups ready".into(),
                 1 => "1 backup ready".into(),
-                _ => format!("{count} backups ready"),
+                _ => format!("{count} backups ready").into(),
             }
         };
         let armed = p.armed;
@@ -1161,7 +1192,7 @@ impl Scene {
         self.base
             .text([x + 51, 382, width - 110, 36], Bold, 20, TEXT, heading);
         let outside = v.facts.link == Link::Joined && p.current(&v.facts).is_none();
-        let right = if v.status == Status::Unresolved {
+        let right: Caption = if v.status == Status::Unresolved {
             "Request unresolved".into()
         } else if outside && !armed {
             "Outside your order".into()
@@ -1170,11 +1201,11 @@ impl Scene {
                 Status::Healthy | Status::Idle | Status::Limited => ready,
                 Status::Joining => v.book.ledger.pending.map_or_else(
                     || v.status.text().into(),
-                    |id| format!("Choice {} of {}", p.rank(id), p.rows.len()),
+                    |id| format!("Choice {} of {}", p.rank(id), p.rows.len()).into(),
                 ),
                 Status::Waiting => backup.map_or_else(
                     || "Waiting for Windows".into(),
-                    |r| format!("Next up   →   {}", r.name()),
+                    |r| format!("Next up   →   {}", r.name()).into(),
                 ),
                 Status::Portal => "Waiting for you".into(),
                 Status::Unavailable => "Recovery on hold".into(),
@@ -1189,14 +1220,14 @@ impl Scene {
         } else {
             ready
         };
-        let next = if v.status == Status::Unresolved {
+        let next: Caption = if v.status == Status::Unresolved {
             "Check Windows Wi-Fi".into()
         } else if v.status == Status::Outside || (outside && !armed) {
             "Observing only".into()
         } else if !armed {
             backup.map_or_else(
                 || "Review your order".into(),
-                |r| format!("Would try   →   {}", r.name()),
+                |r| format!("Would try   →   {}", r.name()).into(),
             )
         } else if let Some(due) = v.until.filter(|_| {
             matches!(
@@ -1212,7 +1243,7 @@ impl Scene {
         }) {
             let left = due.saturating_sub(v.time.awake);
             self.refresh_in(left.min(1));
-            format!("Recheck in {left}s")
+            format!("Recheck in {left}s").into()
         } else if let Some(r) = backup {
             format!(
                 "{}   →   {}",
@@ -1223,6 +1254,7 @@ impl Scene {
                 },
                 r.name()
             )
+            .into()
         } else if p.rows.len() == 1 && p.current(&v.facts).is_some() {
             "Reconnect on return".into()
         } else if !v.facts.fresh(v.time.awake) {
@@ -1230,7 +1262,7 @@ impl Scene {
         } else {
             "Nothing to try yet".into()
         };
-        let summary = format!("{heading}. {right}. {next}");
+        let summary = [heading, ". ", &right, ". ", &next].concat();
         self.base
             .para([x + 22, 426, width - 44, 44], 15, DIM, right);
         self.base
@@ -1572,7 +1604,7 @@ impl Scene {
             Code,
             14,
             YELLOW,
-            format!("{:02}", rows.len()),
+            number(rows.len(), true),
         );
         self.base.readout(
             start,
@@ -1677,7 +1709,7 @@ impl Scene {
             let down = (i + 1 < total).then(|| format!("Move {name} down"));
             let body = self.item([24, y, 592, 54], label, Tile, NetworkRow(r.id, i));
             body.icon(13, 19, 16, Mark::Grip, DIM);
-            body.text([48, 0, 38, 53], Code, 16, YELLOW, format!("{:02}", i + 1));
+            body.text([48, 0, 38, 53], Code, 16, YELLOW, number(i + 1, true));
             body.text([92, 0, 272, 53], Bold, 17, TEXT, name);
             body.right([373, 0, 190, 53], Normal, 15, DIM, reason);
             body.icon(568, 20, 14, Mark::Forward, DIM);
@@ -1877,7 +1909,7 @@ impl Scene {
                 }
             };
             self.base
-                .text([31, y, 48, 46], Code, 15, DIM, format!("{:02}", i + 1));
+                .text([31, y, 48, 46], Code, 15, DIM, number(i + 1, true));
             self.base.text([82, y, 333, 46], Bold, 16, TEXT, r.name());
             self.base.right([421, y, 293, 46], Bold, 15, col, meaning);
             self.base.fill([24, y + 45, 708, 1], LINE);
@@ -1929,14 +1961,19 @@ impl Scene {
         }
         for (i, e) in list.iter().rev().enumerate().skip(start).take(7) {
             let y = 156 + 47 * (i - start) as i32;
-            self.base
-                .text([29, y, 90, 47], Mono, 15, DIM, incident_time(e, v.time.utc));
+            self.base.text(
+                [29, y, 90, 47],
+                Mono,
+                15,
+                DIM,
+                incident_time(e, v.time.utc).to_string(),
+            );
             self.base.text(
                 [123, y, 107, 47],
                 Code,
                 14,
                 if e.rank == 0 { DIM } else { YELLOW },
-                rank_text(e),
+                rank_text(e).to_string(),
             );
             let (symbol, color) = match e.event {
                 Event::Lost

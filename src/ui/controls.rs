@@ -54,14 +54,26 @@ impl<D: Driver> App<D> {
             if i < resume {
                 continue;
             }
-            let mut usage = [0; 96];
+            let mut usage;
             let (bounds, text): (&_, &str) = match art {
                 Art::Text(bounds, _, _, _, text, _) => (bounds, text),
                 Art::Readout(bounds, text, count) => {
                     resume = i + 1 + count;
                     (bounds, text)
                 }
-                Art::Meters(bounds) => (bounds, self.canvas.usage.get().label(&mut usage)),
+                Art::Meters(bounds) => {
+                    // A kept meter is updated by its own sampler.
+                    let retained = self.labels.get(pos).is_some_and(|(old, _)| {
+                        matches!(self.scene.base.art.get(*old), Some(Art::Meters(_)))
+                    });
+                    let text = if retained {
+                        ""
+                    } else {
+                        usage = [0; 96];
+                        self.canvas.usage.get().label(&mut usage)
+                    };
+                    (bounds, text)
+                }
                 _ => continue,
             };
             if let Some((old_index, h)) = self.labels.get_mut(pos) {
@@ -114,11 +126,19 @@ impl<D: Driver> App<D> {
             // Preserve the sidebar across pages. A control whose action can
             // change gets a fresh HWND so an old queued click cannot invoke it.
             let same = old.is_some_and(|prev| {
-                matches!((prev.style, item.style), (Style::Brand, Style::Brand))
-                    || (prev.style == Style::Search && item.style == Style::Search)
-                    || (matches!((prev.style, item.style), (Style::Nav(_), Style::Nav(_)))
-                        && prev.name == item.name)
-                    || (reflow && prev.style == item.style && prev.name == item.name)
+                use Click::*;
+                match (&prev.click, &item.click) {
+                    (Sidebar, Sidebar)
+                    | (Credit, Credit)
+                    | (Minimize, Minimize)
+                    | (Fullscreen, Fullscreen)
+                    | (Hide, Hide) => true,
+                    (Navigate(a), Navigate(b)) => a == b,
+                    _ => {
+                        (prev.style == Style::Search && item.style == Style::Search)
+                            || (reflow && prev.style == item.style && prev.name == item.name)
+                    }
+                }
             });
             if rebuild && !same {
                 if h == HOVER.get() {
