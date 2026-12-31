@@ -1,14 +1,14 @@
 {
   "project": "NetBruh",
-  "stage": "Windows 0.1.0-dev built locally. Offline UI reviewed. Live operation untested.",
-  "updated_utc": "2026-12-31T02:37Z",
+  "stage": "Windows 0.1.0-dev implemented. Native offline UI reviewed. Live operation untested.",
+  "updated_utc": "2026-12-31T12:12Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
-  "scope": "Native Windows development build and five branding proposals. No release, install, real network actions or deployment.",
+  "scope": "Native Windows development build, approved portrait and Windows icon, animated intro, fullscreen and collapsible sidebar. No release, installation, live network trial or deployment.",
   "workflow": [
     "Maintain Markdown and JSON under docs as work proceeds.",
-    "Keep this development work local. Historical research checkpoints below describe the earlier published study.",
+    "Track the development sources, resources and guide on main. Keep build outputs and private application data out of git.",
     "Keep private browsing content, personal data, transcripts, secrets and real network identifiers out of git."
   ],
   "brief": [
@@ -115,14 +115,30 @@
     {
       "commit": "6671fb9",
       "work": "Verify field and submit behavior on inert pages and finish the NetBruh design study"
+    },
+    {
+      "commit": "1e4e524",
+      "work": "Select Rust and Win32 for the Windows app"
+    },
+    {
+      "commit": "b993989",
+      "work": "Build ranked recovery, Windows integration, isolated preview and five mascot studies"
+    },
+    {
+      "commit": "ab73338",
+      "work": "Apply the two approved mascots, add the intro, fullscreen, sidebar and side-by-side packaging"
+    },
+    {
+      "commit": "b58135a",
+      "work": "Show the intro on the first normal open after quiet startup"
     }
   ],
   "progress": [
     "Research, decision register, architecture, release dependencies, estimates and 21 lab campaigns documented.",
     "Offline walkthrough, finite policy checks, worker measurements, browser behavior and storage experiments preserved and checked.",
     "Built Rust and Win32 desktop software, ranked recovery, Windows integration, optional HTTPS checks and per-user storage.",
-    "Reviewed the native offline interface with fictional networks. Integrated Signal Fade and prepared four other logo proposals.",
-    "No live software release, connection attempt, driver change, portal login, hosting deployment or on-device qualification."
+    "Reviewed the native offline dashboard, setup, navigation, settings, order editor and launch sequence with fictional networks. Integrated the side profile with the J earring and the front-facing signal icon.",
+    "No live qualification, connection attempt, driver change, portal login, hosting deployment or release as part of this development work."
   ],
   "desktop": {
     "version": "0.1.0-dev",
@@ -135,14 +151,23 @@
     "brand": "branding/README.md",
     "logo_comparison": "branding/index.html",
     "build_status": "Compiled offline, compact profile, unsigned",
-    "live_exe_bytes": 514560,
-    "preview_exe_bytes": 334336,
+    "live_exe_bytes": 518656,
+    "preview_exe_bytes": 347136,
     "logo_board_browser_review": "Local file navigation blocked. Source reviewed.",
     "preview_visually_reviewed": true,
     "live_app_launched": false,
     "tests_run": false,
     "configured_destinations": 0,
-    "released": false
+    "released": false,
+    "fullscreen": "docs/product/desktop-fullscreen.jpeg",
+    "setup": "docs/product/desktop-setup.jpeg",
+    "launch": "docs/product/desktop-launch.gif",
+    "intro_ms": 1720,
+    "portrait": "branding/NetBruh-portrait.png",
+    "small_icon": "branding/NetBruh-compact.png",
+    "windows_icon": "assets/NetBruh.ico",
+    "side_by_side_build": "./build-dev.ps1 -Offline -OutputDirectory dist/desktop",
+    "review_scope": "Only the isolated preview was opened for visual review. No interaction with any existing live instance."
   },
   "open_work": [
     "Live recovery, startup, permissions, storage, resource use and accessibility await separate qualification.",
@@ -255,7 +280,7 @@
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "The desktop development snapshot is local. The checkpoints above refer to the published planning phase.",
+  "latest_checkpoint": "The source, branding and Windows guide cover 0.1.0-dev. Development executables are built locally. Live validation and release engineering remain pending.",
   "development": {
     "language": "Rust",
     "platform": "Windows",

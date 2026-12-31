@@ -2,9 +2,9 @@
 
 **If your Wi-Fi stops working while you’re away, try the next network you approved and check that the internet came back.**
 
-[Open the desktop guide](desktop.md) · [Try the earlier walkthrough](product/rehearsal.md) · [Read the research](research/README.md) · [Review the release plan](plan/releases.md) · [Resume the project](state.json)
+[Open the desktop guide](desktop.md) · [See the mascots](../branding/README.md) · [Try the earlier walkthrough](product/rehearsal.md) · [Read the research](research/README.md) · [Review the release plan](plan/releases.md) · [Resume the project](state.json)
 
-The [Windows development build](../README.md) now includes a native tray app and an isolated [offline preview](product/desktop-preview.jpeg) with invented networks. Only the preview has been opened for visual review. Live recovery remains untested. There is no installer, release or campus deployment. The original [browser walkthrough](product/rehearsal.html) is a separate planning artifact.
+The [Windows development build](../README.md) now includes a native tray app and an isolated [offline preview](product/desktop-preview.jpeg) with invented networks. The [launch animation](product/desktop-launch.gif), [fullscreen layout](product/desktop-fullscreen.jpeg) and [setup guide](product/desktop-setup.jpeg) were captured from the preview. Live recovery remains untested. There is no installer, release or campus deployment. The original [browser walkthrough](product/rehearsal.html) is a separate planning artifact.
 
 ## Start with one bad night
 

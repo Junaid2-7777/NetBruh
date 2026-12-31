@@ -1,8 +1,8 @@
 # Windows desktop · 0.1.0-dev
 
-[Project](../README.md) · [Recovery contract](plan/recovery.md) · [Decision rules](plan/policy.json) · [Device work still pending](plan/device-lab.md) · [Five mascots](../branding/README.md)
+[Project](../README.md) · [Recovery contract](plan/recovery.md) · [Decision rules](plan/policy.json) · [Device work still pending](plan/device-lab.md) · [Visual identity](../branding/README.md)
 
-This is a local, unsigned development build for Windows x64. The Rust sources and both executables compile. Visual work used the offline preview on a Windows desktop. The live executable has never been launched as part of this build. No device trial, automatic test suite, endpoint check, CPU or memory benchmark, startup registration, external deployment or release took place.
+This is a local, unsigned development build for Windows x64. The Rust sources and both executables compile. Visual work used the offline preview on a Windows desktop. This review did not launch or interact with the live executable. No device trial, automatic test suite, endpoint check, CPU or memory benchmark, startup registration, external deployment or release took place.
 
 ## Which window to open
 
@@ -14,7 +14,23 @@ This is a local, unsigned development build for Windows x64. The Rust sources an
 | Checks | Simulated | Off by default, requires setup |
 | Close | Exits the preview | Hides to the tray, or minimizes if the tray is unavailable |
 
-**Offline preview** in the footer opens six starting points. Selecting one replaces the sample data. Under **Settings → Sample Wi-Fi settings**, choose Annex, My phone or Guest to see how the same order behaves. **Preview an outage** freezes the displayed snapshot and lets you mark successive candidates as failed. That page issues no connection request. In the live application the existing worker still follows its own armed policy in the background. Pause first if you want to suspend recovery.
+**Offline preview** in the title bar opens six starting points. Selecting one replaces the sample data. Under **Settings → Sample Wi-Fi settings**, choose Annex, My phone or Guest to see how the same order behaves. **Preview an outage** freezes the displayed snapshot and lets you mark successive candidates as failed. That page issues no connection request. In the live application the existing worker still follows its own armed policy in the background. Pause first if you want to suspend recovery.
+
+## Getting around
+
+[Overview](product/desktop-preview.jpeg) · [Fullscreen with compact navigation](product/desktop-fullscreen.jpeg) · [First launch](product/desktop-setup.jpeg) · [Watch the intro](product/desktop-launch.gif)
+
+**Workspace** contains Overview, Recovery order, Outage preview and History. **Preferences** contains Wi-Fi adapter, Internet checks, Recovery rules and Settings. During first launch a four-step guide takes the place of the normal sidebar. **Offline preview → First launch** opens that guide with sample data.
+
+| Action | Control |
+| --- | --- |
+| Collapse or expand the sidebar | **Ctrl + B**, the sidebar button in the title bar or **Settings → Compact sidebar**. Hover over a compact icon to see its label. |
+| Enter or leave fullscreen | **F11**, **Alt + Enter**, the fullscreen button in the title bar or **Settings → Fullscreen**. Leaving restores the window to its previous position when space allows. |
+| Go back | **Esc** dismisses the current dialog, leaves fullscreen or returns to the previous page, in that order. On Overview it closes the window. |
+| Move between controls | **Tab** and **Shift + Tab** move focus. **Enter** activates a button. **Page Up** and **Page Down** page through a list. |
+| Replay the intro | Click the NetBruh wordmark or choose **About NetBruh → Replay launch animation**. Press **Esc** or click to skip. |
+
+Window choices last for this session. The silent 1.72-second intro plays on the first normal open, including after a quiet tray startup. Notification and menu shortcuts go directly to the requested page. High contrast and Windows’ reduced motion setting disable automatic playback. The [recording](product/desktop-launch.gif) uses frames from the native offline window with a longer hold at the end of the loop.
 
 ## Using the live build later
 
@@ -36,7 +52,7 @@ Windows supplies a [visible network list](https://learn.microsoft.com/en-us/wind
 
 ### Optional internet checks
 
-The app ships with **no hosts**. Enter two distinct authorized public DNS names under **Settings → Internet checks**. Each operator sees your IP and request timing. The request body is a new random challenge. No profile name, credential, account or stable device ID is sent by NetBruh. Saving a different pair pauses recovery and clears old test records. Switching back to link-only mode is an explicit decision.
+The app ships with **no hosts**. Enter two distinct authorized public DNS names under **Preferences → Internet checks**. Each operator sees your IP and request timing. The request body is a new random challenge. No profile name, credential, account or stable device ID is sent by NetBruh. Saving a different pair pauses recovery and clears old test records. Switching back to link-only mode is an explicit decision.
 
 Use **Retest while connected** on each approved network, with the necessary cost and open-network grants. Both services must answer correctly for that network. Each success has a 30-day lifetime. The earlier expiration controls readiness. A stale backup stays in the order and is excluded from verified recovery until renewed.
 
@@ -68,5 +84,6 @@ The live worker targets the signed-in active console owner, including lock while
 | [worker.rs](../src/worker.rs) | Single owner thread, bounded inbox, invalidation and last-moment rechecks |
 | [wlan.rs](../src/win/wlan.rs) · [probe.rs](../src/win/probe.rs) · [storage.rs](../src/win/storage.rs) | Windows WLAN, cost, routes, DNS, Schannel HTTPS, owner storage and startup |
 | [ui](../src/ui) · [demo.rs](../src/demo.rs) | Native windows, tray, keyboard controls, GDI drawing and fictional fixtures |
+| [shell.rs](../src/ui/layout/shell.rs) · [intro.rs](../src/ui/intro.rs) | Shared sidebar, title bar, responsive layout and timed portrait reveal |
 
-Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries carry the Windows manifest and selected icon. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
+Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico) and one [portrait](../assets/portrait.png) shared by the headers and the intro. This compact build produced a 506.5 KiB live EXE and a 339 KiB preview. These figures describe file size only. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
