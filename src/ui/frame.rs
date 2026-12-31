@@ -370,23 +370,31 @@ pub(super) unsafe fn paint(dc: HDC, damage: RECT, c: &Canvas, s: &Scene) {
         let r = c.animated_rect(item.rect);
         ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom);
     }
-    let Some(buffer) = Surface::new(dc, w, height) else {
+    // Bound the temporary compatible bitmap even on large work areas.
+    // Horizontal bands preserve the source of the intro's horizontal shifts.
+    const MAX_PIXELS: i32 = 192 * 1024; // 768 KiB at 32 bits per pixel
+    let rows = (MAX_PIXELS / w).max(1);
+    let bands = (height + rows - 1) / rows;
+    let rows = (height + bands - 1) / bands;
+    let Some(buffer) = Surface::new(dc, w, rows) else {
         SetBkMode(dc, TRANSPARENT as i32);
         c.compose(dc, s, Some(damage));
         return;
     };
-    SetViewportOrgEx(buffer.dc, -damage.left, -damage.top, null_mut());
-    c.compose(buffer.dc, s, Some(damage));
-    SetViewportOrgEx(buffer.dc, 0, 0, null_mut());
-    BitBlt(
-        dc,
-        damage.left,
-        damage.top,
-        w,
-        height,
-        buffer.dc,
-        0,
-        0,
-        SRCCOPY,
-    );
+    // Keep one decoded illustration across the bands, never between
+    // unrelated repaints. All coordinates stay relative to the full window.
+    let temporary = bands > 1 && !c.animating.replace(true);
+    let mut y = damage.top;
+    while y < damage.bottom {
+        let h = rows.min(damage.bottom - y);
+        SetViewportOrgEx(buffer.dc, -damage.left, -y, null_mut());
+        c.compose(buffer.dc, s, Some(damage));
+        SetViewportOrgEx(buffer.dc, 0, 0, null_mut());
+        BitBlt(dc, damage.left, y, w, h, buffer.dc, 0, 0, SRCCOPY);
+        y += h;
+    }
+    if temporary {
+        c.animating.set(false);
+        c.discard_illustration();
+    }
 }

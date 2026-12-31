@@ -407,16 +407,22 @@ impl Canvas {
         let head = r - d - 104;
         let mut clip = RECT::default();
         GetClipBox(dc, &mut clip);
+        SetDCBrushColor(dc, self.color(0xCEB318));
+        let dots = GetStockObject(DC_BRUSH);
         for j in (3..h).step_by(6) {
             if self.px(j + 2) <= clip.top || self.px(j) >= clip.bottom {
                 continue;
             }
-            for i in (0..d + 205).step_by(6) {
+            for i in (0..d + 194 - j / 2).step_by(6) {
                 let a = r - i;
-                if i + j / 2 < d + 194 {
-                    let size = if i + j / 3 < 196 { 2 } else { 1 };
-                    self.fill(dc, [a, y + j, size, size], 0xCEB318);
+                if self.px(a) >= clip.right {
+                    continue;
                 }
+                let size = if i + j / 3 < 196 { 2 } else { 1 };
+                if self.px(a + size) <= clip.left {
+                    break;
+                }
+                FillRect(dc, &self.rect([a, j, size, size]), dots);
             }
         }
         for (offset, thickness) in [(-52, 57), (7, 10), (24, 4)] {
@@ -462,6 +468,9 @@ impl Canvas {
         // The red slashes travel with the rail and reveal the letters as it
         // opens. Never ellipsize a partially visible wordmark.
         let width = 26 + (rail - RAIL) * 121 / (SIDEBAR - RAIL);
+        if RectVisible(dc, &self.rect([x, y, width + 18, 40])) == 0 {
+            return;
+        }
         let name = if rail == RAIL {
             windows_sys::core::w!("N")
         } else {
@@ -535,6 +544,9 @@ impl Canvas {
                 Art::Hero(b) => self.hero(dc, *b),
                 Art::Wordmark(x, y, rail) => self.wordmark(dc, *x, *y, *rail),
                 Art::Hashes([x, y, w, h], c) => {
+                    if RectVisible(dc, &self.rect([x - 2, y - 2, w + 4, h + 4])) == 0 {
+                        continue;
+                    }
                     for i in (0..w - h).step_by(6) {
                         self.points(dc, &[(x + i, y + h), (x + i + h, *y)], *c, 2);
                     }
@@ -552,7 +564,9 @@ impl Canvas {
 
     pub unsafe fn base(&self, dc: HDC, scene: &Scene) {
         // Cover any fraction of an extra logical pixel on high-DPI monitors.
-        self.fill(dc, [0, 0, self.width + 2, self.height + 2], BG);
+        if !matches!(scene.base.art.as_slice(), [Art::Intro(_)]) {
+            self.fill(dc, [0, 0, self.width + 2, self.height + 2], BG);
+        }
         if let Some(entry) = self.entrance.get() {
             let (fixed, moving) = scene.base.art.split_at(scene.body_start.0);
             self.art(dc, fixed);

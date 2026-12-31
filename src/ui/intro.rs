@@ -129,11 +129,16 @@ impl Canvas {
                 clip.left
             };
             let first = ((inset as f64 / self.scale) as i32 - 14).max(0) / 9;
+            let dots = GetStockObject(DC_BRUSH);
+            SetDCBrushColor(dc, self.color(0xC9AF12));
             for j in 0..25 {
                 let y = py + side * (222 + j * 9);
+                if self.px(y + 2) <= clip.top || self.px(y) >= clip.bottom {
+                    continue;
+                }
                 for i in first..(30 - j) {
                     let x = edge - side * (i * 9 + 10);
-                    self.fill(dc, [x, y, 2, 2], 0xC9AF12);
+                    FillRect(dc, &self.rect([x, y, 2, 2]), dots);
                 }
             }
             for (dist, dy, len, hh, color) in [
