@@ -67,3 +67,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Finished [the evidence guide](research/README.md), [two-origin hosting model](research/probe-hosting.md) and [six future network experiments](research/future-networks.md). The [register](research/sources.json) indexes 441 URL keys across 68 hosts. These are references, not independent market observations.
 - The four parallel tracks covered field work and runtimes, Windows and remote recovery, captive access and hosting, and path verification and future networks. Normalized the interactive and pre-sign-in distinction across documents.
 - Research first pass is complete. Proceed to product choices and stress-test the proposed policy. The remaining OS, driver and Vellore evidence needs controlled future trials.
+
+### 00:25 · Product direction and first policy draft
+
+- Set the [product promise](product/concept.md) and [twelve decisions](product/decisions.json). v0.1 is an ordered recovery utility. Propose an offline rehearsal to help someone understand cost, missing choices and possible interruption before leaving.
+- Published the research checkpoint at `e384051`. A separate HTTP verification of a subset of public documentation returned 200 on 316 distinct URLs. That check excluded social media, sign-in pages and raw account contexts.
+- Draft [policy defaults](plan/policy.json) separate path evidence from hardware actions. Exact timings beyond the observed reference remain trial proposals. The device study, field study and later portfolio are proceeding in parallel.

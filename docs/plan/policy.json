@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "as_of_utc": "2026-12-31",
+  "status": "Planning contract for simulation. No installed settings or user data.",
+  "source": "recovery.md",
+  "units": "Durations in seconds unless suffixed otherwise. Limits use half-open rolling windows.",
+  "modes": {
+    "basic": {
+      "first_release": "v0.1",
+      "engine": "one signed-in owner process",
+      "startup_at_sign_in_default": true,
+      "requires_arm": true,
+      "pre_sign_in": false,
+      "portal_login": false,
+      "portal_browser": false,
+      "external_heartbeat": false,
+      "radio_cycle": false,
+      "device_restart": false,
+      "router_control": false
+    },
+    "unattended": {
+      "first_release": "later v0.x",
+      "explicit_enrollment": true,
+      "engine": "one service owns the machine adapter",
+      "startup_before_sign_in": true,
+      "requires_qualified_machine_profiles": true,
+      "machine_credential_scope": "separate connector enrollment only",
+      "outside_heartbeat": "optional for owners, mandatory for full reference qualification",
+      "radio_cycle": "individually authorized and qualified devices",
+      "device_restart": "individually authorized and qualified devices",
+      "router_control": false
+    }
+  },
+  "defaults": {
+    "queue": [],
+    "automatic_joins_before_arming": false,
+    "observe_outside_queue": true,
+    "connect_outside_queue": false,
+    "open_enabled": false,
+    "owe_requires_open_consent": true,
+    "allow_metered_by_default": false,
+    "allow_unknown_cost_by_default": false,
+    "return_to_preferred_automatically": false,
+    "auto_join_unexplained_drop": false,
+    "allow_at_sign_in_if_disconnected": false,
+    "allow_same_profile_refresh": false,
+    "active_checks_require_explicit_consent": true,
+    "remote_monitoring_enabled": false,
+    "machine_mode_enabled": false,
+    "portal_secret_store_enabled": false,
+    "raw_network_history": false
+  },
+  "identity": {
+    "scope": "one physical WLAN interface selected for the active owner or machine",
+    "binding": [
+      "adapter_guid",
+      "case_sensitive_profile",
+      "ssid_bytes",
+      "bss_type",
+      "security_fingerprint",
+      "scope",
+      "witness_revision"
+    ],
+    "require_saved": true,
+    "require_observed_successful_association": true,
+    "require_exact_ssid": true,
+    "require_fresh_access": true,
+    "manual_only": [
+      "hidden",
+      "ambiguous_security",
+      "changed_identity",
+      "unapproved_enterprise_prompt",
+      "policy_managed_without_operator_support"
+    ]
+  },
+  "selection": {
+    "algorithm": "first eligible in committed order",
+    "signal_tiebreaker": false,
+    "preempt_healthy": false,
+    "already_bad_association": "exclude for this pass, try another eligible choice, optionally one same-profile request when alone",
+    "exclusive_scope": "NetBruh-initiated joins only",
+    "concurrent_joins_per_adapter": 1,
+    "guard_order": [
+      "stop_or_revoke",
+      "restore_in_progress",
+      "owner_intent_or_policy",
+      "stale_or_ambiguous_evidence",
+      "healthy_path_or_outside_queue",
+      "portal_or_authentication",
+      "candidate_eligibility",
+      "quota_and_deadline",
+      "atomic_dispatch"
+    ],
+    "permanent_skip": [
+      "not_approved",
+      "removed",
+      "not_saved",
+      "never_observed",
+      "identity_changed",
+      "scope_unavailable",
+      "security_mismatch",
+      "managed_restriction",
+      "auth_denied"
+    ],
+    "temporary_skip": [
+      "not_visible",
+      "not_connectable",
+      "open_not_enabled_or_approved",
+      "metered_or_unknown_unapproved",
+      "cost_veto",
+      "cooldown",
+      "already_tried",
+      "current_failed_path"
+    ]
+  },
+  "timers": {
+    "event_coalesce_s": 1,
+    "link_grace_s": 8,
+    "boot_resume_grace_s": 20,
+    "unexplained_grace_if_opted_s": 30,
+    "snapshot_max_age_s": 60,
+    "scan_deadline_s": 4,
+    "min_active_scan_interval_s": 60,
+    "join_deadline_s": 20,
+    "address_grace_s": 15,
+    "reconcile_quiet_s": 5,
+    "join_max_rolling": 3,
+    "join_window_s": 120,
+    "pass_backoff_s": [
+      30,
+      60,
+      120,
+      300
+    ],
+    "failed_active_path_cooldown_s": 300,
+    "recovered_stability_s": 240,
+    "attention_after_first_failure_s": 900,
+    "post_attention_retry_floor_s": 300,
+    "retry_on_new_evidence": true,
+    "metered_review_s": 1800
+  },
+  "controls": {
+    "release_requires_working_check_path": true,
+    "limited_mode_when_disabled": "link recovery only, no verified internet label or internet-only switch",
+    "period_s": 120,
+    "primary_origins": 2,
+    "alternate_primary": true,
+    "calibrate_both": true,
+    "scheduled_primary_per_slot": 1,
+    "conditional_secondary_per_slot": 1,
+    "extra_success_only_per_slot": 1,
+    "heartbeat_is_separate": true,
+    "per_origin_deadline_s": 6,
+    "round_deadline_s": 12,
+    "peer_limit_per_family_per_origin": 1,
+    "challenge_bytes": 16,
+    "echo_encoding": "32 lowercase hex ASCII bytes",
+    "expected_status": 200,
+    "max_header_bytes": 8192,
+    "max_body_bytes": 64,
+    "follow_redirects": false,
+    "independent_provider_preferred": true,
+    "scope": "matched, permitted, direct, selected path in current generation",
+    "negative": "both calibrated controls fail with attributed transport evidence, usable families covered, no contradicting or disqualifying signal",
+    "path_misses_for_switch": 2,
+    "unknown_breaks_run": true,
+    "positive_on_either_vetoes_switch": true
+  },
+  "watchdog": {
+    "first_release": "later v0.x",
+    "period_s": 120,
+    "local_misses_for_radio": 3,
+    "local_misses_for_device_restart": 6,
+    "max_per_incident": {
+      "radio": 1,
+      "device": 1
+    },
+    "max_per_rolling_24h": {
+      "radio": 2,
+      "device": 1
+    },
+    "late_slot_tolerance_s": 15,
+    "radio_pair_deadline_s": 10,
+    "device_ready_deadline_s": 60,
+    "local_vote": "One of two qualified paths. A fresh matched local driver operation failure, or for a separately commissioned dedicated PC only, sustained attributed failure of both controls plus a fresh independent local sign of a stalled path, with all guards clear.",
+    "disruptive_action_requires_independent_local_evidence": true,
+    "require_restoration_before_device": true,
+    "router_reset": false,
+    "os_reboot": false,
+    "spend_before_dispatch": true,
+    "verified_success_clears_streak": true,
+    "stability_required_for_new_incident_s": 240,
+    "missed_slot_policy": "break streak, no catch-up",
+    "escalation_s": 900,
+    "escalation_origin": "first confirmed failure in incident, awake elapsed time",
+    "dedicated_path": {
+      "extra_enrollment_required": true,
+      "permitted_corroboration": [
+        "fresh per-interface Windows no-internet indication agreeing with the complete direct transport failure on a commissioned single-purpose PC",
+        "independent same-uplink control working while the commissioned PC fails both authorized controls"
+      ],
+      "unconfirmed_cause_label": "Connection unavailable. Cause unknown.",
+      "veto": [
+        "local_work",
+        "sharing",
+        "portal",
+        "policy",
+        "power_or_permission",
+        "working_other_path",
+        "outside_queue",
+        "ambiguous_identity",
+        "known_shared_outage",
+        "conflicting_result",
+        "usable_backup_pending"
+      ]
+    },
+    "interrupted_streak": "No carried votes after an unknown gap. Preserve action spend and confirmed restoration through approved repairs. A threshold is never replayed."
+  },
+  "heartbeat": {
+    "first_release": "later v0.x",
+    "period_s": 120,
+    "example_grace_s": 180,
+    "example_eligible_down_s": 300,
+    "method": "HTTPS POST",
+    "request_body_bytes": 0,
+    "response": {
+      "status": 200,
+      "body": "OK"
+    },
+    "requires_recent_completed_evaluation": true,
+    "accepted_egress_only": true,
+    "local_vote": false,
+    "commissioning": [
+      "receiver_observed",
+      "silence_alert_delivered",
+      "recovery_observed"
+    ]
+  },
+  "portal": {
+    "first_release": "later v0.x",
+    "required_pilot": "VIT Vellore hostel Wi-Fi",
+    "pre_sign_in_required": true,
+    "credential_source": "dedicated owner enrollment or scoped operator grant",
+    "default_other_sites": "interactive",
+    "service_browser": false,
+    "automatic_login_enabled_by_default": false,
+    "max_submissions_per_authorization_incident": 1,
+    "max_submissions_per_rolling_hour": 2,
+    "terminal_holds": [
+      "explicit_stop",
+      "logout",
+      "denied",
+      "rate_limited",
+      "uncertain_after_send",
+      "origin_changed",
+      "challenge",
+      "new_terms",
+      "owner_revoked",
+      "identity_mismatch"
+    ],
+    "prevents_hardware_votes": true,
+    "needs_same_path_verification": true
+  },
+  "history": {
+    "max_events": 256,
+    "max_age_days": 7,
+    "default_export": false,
+    "redacted_export": true,
+    "retained_fields": [
+      "coarse_time",
+      "local_incident",
+      "role_or_rank",
+      "state",
+      "reason",
+      "action",
+      "result",
+      "elapsed_bucket"
+    ],
+    "never_record": [
+      "raw_ssid",
+      "profile_name",
+      "network_addresses",
+      "account_ids",
+      "urls",
+      "secrets",
+      "response_body",
+      "browser_history"
+    ]
+  }
+}

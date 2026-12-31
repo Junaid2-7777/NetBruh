@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "ideation",
-  "updated_utc": "2026-12-31T00:21Z",
+  "stage": "planning",
+  "updated_utc": "2026-12-31T00:25Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -55,17 +55,20 @@
     {
       "commit": "0cc6409",
       "work": "Research Vellore boot authorization, Windows distribution and timing tradeoffs"
+    },
+    {
+      "commit": "e384051",
+      "work": "Index primary research, cost the verification path and examine longer-term networks"
     }
   ],
   "progress": [
-    "Research chapters and machine-readable evidence indexed. Pilot scope and counterexamples preserved.",
-    "38 platform and product rows, 9 caption tracks, confirmed Instagram reference, tool feedback, standards, pinned source, 5 local runtime workers, hosting costs and 6 forward studies.",
-    "Core research complete. Some public reference link checks continue."
+    "Research and index complete on main. 316 documentation links returned HTTP 200 in an additional reachability check.",
+    "Product direction, evidence-based alternatives, scope and proposed policy defaults documented."
   ],
   "open_work": [
-    "Ideate and compare plausible product directions, prioritizing ranked reconnects for v0.1.",
-    "Plan interaction, Windows engineering, pre-sign-in access, escalation, delivery and test gates through v0.x and beyond.",
-    "Replay synthetic decisions, verify documentation and synchronize main."
+    "Complete versioned recovery, UX, service, portal, testing and release specifications.",
+    "Exercise the selections and scheduling with reproducible offline scenarios and a network-free rehearsal.",
+    "Review parallel work and verify files, links and origin/main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",

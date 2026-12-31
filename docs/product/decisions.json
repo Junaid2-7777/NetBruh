@@ -1,0 +1,117 @@
+{
+  "date_utc": "2026-12-31",
+  "labels": {
+    "owner": "Owner requirement, independent of feasibility.",
+    "proposed": "Recommendation to test. No shipped behavior implied."
+  },
+  "decisions": [
+    {
+      "id": "D01",
+      "status": "owner",
+      "horizon": "v0.1",
+      "decision": "Priority recovery only",
+      "rationale": "No portal login or hardware repair in the first release.",
+      "revisit": "Add other features only in later versions.",
+      "source": "../research/brief.md"
+    },
+    {
+      "id": "D02",
+      "status": "owner",
+      "horizon": "v0.x",
+      "decision": "Dorm reference is a minimum",
+      "rationale": "Match local two-minute cadence, three/six repairs, external monitoring and unattended restoration.",
+      "revisit": "Only revise in agreement with the owner. Document unsupported configurations.",
+      "source": "../research/watchdog.md"
+    },
+    {
+      "id": "D03",
+      "status": "owner",
+      "horizon": "v0.x",
+      "decision": "Vellore hostel computer before sign-in",
+      "rationale": "Use the enrolled owner's authorization after reboot under the special VIT permission. The 2024 document is historical.",
+      "revisit": "Confirm current technical contract in a controlled pilot.",
+      "source": "../research/vellore.md"
+    },
+    {
+      "id": "D04",
+      "status": "proposed",
+      "horizon": "v0.1",
+      "decision": "Strict recovery list",
+      "rationale": "Eligibility first. Priority overrides relative signal. Do not rewrite Windows policy or disconnect an unlisted connection.",
+      "revisit": "Reconsider only if owners can predict and want another selection rule.",
+      "source": "../research/products.md"
+    },
+    {
+      "id": "D05",
+      "status": "proposed",
+      "horizon": "v0.1",
+      "decision": "Stick to a working fallback",
+      "rationale": "Do not interrupt a working session just because a preferred network reappears.",
+      "revisit": "Test an explicit owner action for expensive fallback or context changes.",
+      "source": "../research/feedback.md"
+    },
+    {
+      "id": "D06",
+      "status": "proposed",
+      "horizon": "v0.1",
+      "decision": "Two paths to detection",
+      "rationale": "Event for link loss, two consecutive scheduled attributed failures for an upstream trial. Only approved checks.",
+      "revisit": "Compare missed silent failures and unnecessary switches on matched devices.",
+      "source": "../research/timing.md"
+    },
+    {
+      "id": "D07",
+      "status": "proposed",
+      "horizon": "v0.1",
+      "decision": "Per-user tray first",
+      "rationale": "Signed installer and visible default-on launch at sign-in. Machine components require separate enrollment later.",
+      "revisit": "Validate lifecycle and cold-start impact.",
+      "source": "../research/distribution.md"
+    },
+    {
+      "id": "D08",
+      "status": "proposed",
+      "horizon": "v0.1",
+      "decision": "Start with native Rust and a C++ control",
+      "rationale": "Test the same Windows boundaries before committing. Keep C as a comparison.",
+      "revisit": "Choose the maintainable slice satisfying safety and whole-process budgets.",
+      "source": "../research/language.md"
+    },
+    {
+      "id": "D09",
+      "status": "proposed",
+      "horizon": "v0.1",
+      "decision": "Rehearse the order offline",
+      "rationale": "Use synthetic failures and an eligibility snapshot. No real join or simulated uptime claim.",
+      "revisit": "Cut or simplify the preview if owners cannot distinguish readiness from success.",
+      "source": "../research/field-notes.md"
+    },
+    {
+      "id": "D10",
+      "status": "proposed",
+      "horizon": "v0.x",
+      "decision": "Fifteen minutes means escalation to the owner",
+      "rationale": "Save a local explanation, reduce retries, alert externally through a separately enrolled channel when available. Never reboot shared equipment.",
+      "revisit": "Consider an independently authorized owner-operated hardware product only with independent fault evidence.",
+      "source": "../research/feedback.md"
+    },
+    {
+      "id": "D11",
+      "status": "proposed",
+      "horizon": "v0.x",
+      "decision": "Different evidence for link, path, PC and job",
+      "rationale": "Do not infer internet recovery from association or remote access from an outside ping.",
+      "revisit": "Require independent job progress before first sign-in for that claim.",
+      "source": "../research/remote-readiness.md"
+    },
+    {
+      "id": "D12",
+      "status": "proposed",
+      "horizon": "later",
+      "decision": "Prioritize job recovery over adding another score",
+      "rationale": "Evaluate resumption, a second path or operator participation only where simpler controls fail.",
+      "revisit": "Drop a pilot on unsafe switching, unreliable evidence or weak demand.",
+      "source": "../research/future-networks.md"
+    }
+  ]
+}
