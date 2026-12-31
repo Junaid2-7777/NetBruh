@@ -162,6 +162,8 @@ pub struct Scene {
     pub base: BlockArt,
     pub items: Vec<Item>,
     pub pages: Option<(usize, usize, usize)>,
+    // Indices at which the scrolling content begins in the two draw lists.
+    pub body_start: (usize, usize),
 }
 
 pub struct State {
@@ -286,9 +288,15 @@ impl State {
             ));
         }
     }
-    pub fn display<D: super::Driver>(&self, canvas: &Canvas) -> Scene {
+    pub fn rail(&self) -> i32 {
+        if self.collapsed {
+            RAIL
+        } else {
+            SIDEBAR
+        }
+    }
+    pub fn display<D: super::Driver>(&self, canvas: &Canvas, rail: i32) -> Scene {
         let mut frame = Scene::default();
-        let rail = if self.collapsed { RAIL } else { SIDEBAR };
         let width = (canvas.width - rail).min(1184);
         let left = rail + (canvas.width - rail - width) / 2;
         let top = (canvas.height - H) / 2;
@@ -325,6 +333,7 @@ impl State {
         if form {
             scene.fit_form(width);
         }
+        frame.body_start = (frame.base.art.len(), frame.items.len());
         frame.place(scene, left, top);
         frame
     }
@@ -381,20 +390,20 @@ fn label(f: &Facts) -> String {
         Link::Unavailable => "No Wi-Fi data".into(),
     }
 }
-fn row_state(q: &Queue<'_>, r: &crate::model::Row) -> String {
+fn row_state(q: &Queue<'_>, r: &crate::model::Row) -> &'static str {
     if r.retired {
-        return Block::Confirm.label().into();
+        return Block::Confirm.label();
     }
     if !r.enabled {
-        return Block::Disabled.label().into();
+        return Block::Disabled.label();
     }
     if q.facts.current.as_ref() == Some(&r.key) {
         if q.policy.hosts.is_some() && !r.calibrated(q.time.utc) {
-            return "Needs a test".into();
+            return "Needs a test";
         }
-        return "Connected".into();
+        return "Connected";
     }
-    q.backup(r).err().map_or("Ready", Block::label).into()
+    q.backup(r).err().map_or("Ready", Block::label)
 }
 fn incident_time(e: &Entry, utc: u64) -> String {
     let days = (utc / DAY).saturating_sub(e.at / DAY);
@@ -823,7 +832,7 @@ impl Scene {
                 Bold,
                 14,
                 if current { YELLOW } else { DIM },
-                &reason,
+                reason,
             );
             body.icon(list - 29, 20, 16, Mark::Forward, DIM);
         }
@@ -1378,25 +1387,21 @@ impl Scene {
         self.refresh_button(v, [531, 510, 201, 44]);
     }
     fn order(&mut self, s: &State) {
-        let mut policy = s.view.book.policy.clone();
-        policy.rows = s
-            .draft
-            .iter()
-            .filter_map(|id| policy.row(*id).cloned())
-            .collect();
-        let q = Queue {
-            policy: &policy,
-            ..s.view.queue()
-        };
+        let policy = &s.view.book.policy;
+        let q = s.view.queue();
+        // A draft only changes the order. Borrow the owner's rows for both
+        // the labels and the first eligible backup instead of cloning keys.
+        let mut rows = s.draft.iter().filter_map(|id| policy.row(*id));
+        let total = rows.clone().count();
         self.heading(
             "Recovery order",
-            if policy.rows.is_empty() {
+            if total == 0 {
                 "Choose which saved networks NetBruh can try."
             } else {
                 "Drag a row or use the arrows. Saving the order keeps your current Wi-Fi."
             },
         );
-        if policy.rows.is_empty() {
+        if total == 0 {
             self.base.fill([24, 167, 708, 232], PANEL);
             self.base
                 .text([48, 188, 642, 41], Bold, 21, TEXT, "No approved Wi-Fi yet");
@@ -1427,17 +1432,11 @@ impl Scene {
             Outline,
             Navigate(Add),
         );
-        let start = self.pager(s.offset, policy.rows.len(), 5, 584, 457);
-        for (i, r) in policy.rows.iter().enumerate().skip(start).take(5) {
+        let start = self.pager(s.offset, total, 5, 584, 457);
+        for (i, r) in rows.clone().enumerate().skip(start).take(5) {
             let y = 160 + 59 * (i - start) as i32;
             let reason = row_state(&q, r);
-            let label = format!(
-                "{}, position {} of {}, {}",
-                r.name(),
-                i + 1,
-                policy.rows.len(),
-                reason
-            );
+            let label = format!("{}, position {} of {}, {}", r.name(), i + 1, total, reason);
             let body = self.item([24, y, 592, 54], label, Tile, Go(Details(r.id)));
             body.icon(13, 19, 16, Mark::Grip, DIM);
             body.text([48, 0, 38, 53], Code, 16, YELLOW, format!("{:02}", i + 1));
@@ -1454,7 +1453,7 @@ impl Scene {
                     Move(i, -1),
                 );
             }
-            if i + 1 < policy.rows.len() {
+            if i + 1 < total {
                 self.icon(
                     [681, y, 51, 54],
                     &format!("Move {} down", r.name()),
@@ -1469,7 +1468,7 @@ impl Scene {
             Bold,
             15,
             YELLOW,
-            q.next()
+            rows.find(|row| q.backup(row).is_ok())
                 .map_or("No eligible backup in this snapshot".into(), |r| {
                     format!("Next eligible backup   →   {}", r.name())
                 }),
@@ -1800,7 +1799,7 @@ impl Scene {
             self.toggle(
                 291,
                 "Compact sidebar",
-                "Keep only the icons. Use Ctrl + B to bring the labels back.",
+                "Click the NetBruh logo or press Ctrl + B to switch between icons and labels.",
                 s.collapsed,
                 Sidebar,
             );

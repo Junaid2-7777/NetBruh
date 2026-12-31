@@ -1,5 +1,4 @@
-//! A short, silent, cancellable introduction. One portrait and the window's
-//! existing GDI back buffer are the only bitmaps needed for the sequence.
+//! A short, silent, cancellable introduction using the shared portrait.
 use super::paint::*;
 use windows_sys::Win32::Graphics::Gdi::*;
 
@@ -72,7 +71,7 @@ fn beat(ms: u32) -> u32 {
         .unwrap_or(0)
 }
 
-// Hold identical frames between beats. The renderer reuses the backdrop.
+// Skip identical frames between beats.
 pub(super) fn frame(ms: u32) -> u32 {
     ms.min(beat(ms) + 120)
 }
@@ -134,7 +133,7 @@ impl Canvas {
         let left = cx - d / 2;
         let top = cy - 271;
         let pos = |p: i32| (p * d + 627) / 1254;
-        self.portrait(dc, left, top, d);
+        self.illustrate(dc, [left, top, d, d]);
         for (band, beat) in BANDS.iter().zip(BEATS) {
             let elapsed = ms.saturating_sub(beat);
             if elapsed >= 114 {
@@ -155,11 +154,11 @@ impl Canvas {
                 self.px(left + d),
                 self.px(top + d),
             );
-            let mask: Vec<_> = band
-                .iter()
-                .map(|(x, y)| (left + pos(*x), top + pos(*y)))
-                .collect();
-            self.points(dc, &mask, PRINT, 0);
+            let mut mask = [(0, 0); MAX_VERTICES];
+            for (point, &(x, y)) in mask.iter_mut().zip(*band) {
+                *point = (left + pos(x), top + pos(y));
+            }
+            self.points(dc, &mask[..band.len()], PRINT, 0);
             RestoreDC(dc, old);
         }
 

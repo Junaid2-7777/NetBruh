@@ -1,0 +1,161 @@
+//! Synchronize native accessibility and input controls without hiding the
+//! top-level window, exposing default class brushes or moving keyboard focus.
+use super::*;
+
+pub(super) unsafe fn place(h: HWND, r: RECT) {
+    SetWindowPos(
+        h,
+        null_mut(),
+        r.left,
+        r.top,
+        r.right - r.left,
+        r.bottom - r.top,
+        SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW | SWP_NOCOPYBITS | SWP_SHOWWINDOW,
+    );
+}
+
+unsafe fn retire(h: HWND) {
+    if !h.is_null() {
+        SetWindowPos(
+            h,
+            null_mut(),
+            0,
+            0,
+            0,
+            0,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW | SWP_NOSIZE | SWP_NOMOVE | SWP_HIDEWINDOW,
+        );
+        DestroyWindow(h);
+    }
+}
+
+unsafe fn child(parent: HWND, class: *const u16, value: &str, flags: u32, id: usize) -> HWND {
+    CreateWindowExW(
+        0,
+        class,
+        wide(value).as_ptr(),
+        WS_CHILD | flags,
+        0,
+        0,
+        0,
+        0,
+        parent,
+        id as _,
+        GetModuleHandleW(null()),
+        null(),
+    )
+}
+
+impl<D: Driver> App<D> {
+    pub(super) unsafe fn sync_labels(&mut self, next: &Scene, moved: bool) {
+        let mut pos = 0;
+        for (i, art) in next.base.art.iter().enumerate() {
+            let Art::Text(bounds, _, _, _, text, _) = art else {
+                continue;
+            };
+            if let Some((old_index, h)) = self.labels.get_mut(pos) {
+                let previous = self.scene.base.art.get(*old_index);
+                if !matches!(previous, Some(Art::Text(_,_,_,_,value,_)) if value == text) {
+                    SetWindowTextW(*h, wide(text).as_ptr());
+                }
+                if moved || !matches!(previous, Some(Art::Text(old,..)) if old == bounds) {
+                    place(*h, self.canvas.rect(*bounds));
+                }
+                *old_index = i;
+            } else {
+                let h = child(self.h, w!("STATIC"), text, SS_NOPREFIX, LABEL + pos);
+                if !h.is_null() {
+                    SetWindowSubclass(h, Some(label), 2, 0);
+                    place(h, self.canvas.rect(*bounds));
+                }
+                self.labels.push((i, h));
+            }
+            pos += 1;
+        }
+        for (_, h) in self.labels.drain(pos..) {
+            retire(h);
+        }
+    }
+
+    pub(super) unsafe fn sync_controls(
+        &mut self,
+        next: &Scene,
+        rebuild: bool,
+        reflow: bool,
+    ) -> Option<usize> {
+        let mut field = 0;
+        let mut wanted = None;
+        for (i, item) in next.items.iter().enumerate() {
+            let old = self.scene.items.get(i);
+            let edit = item.style == Style::Field;
+            let mut value = &item.name;
+            if edit {
+                if let Some(data) = &self.fields {
+                    value = &data[field];
+                }
+                field += 1;
+            }
+            let mut h = self.controls.get(i).copied().unwrap_or(null_mut());
+            // Preserve the sidebar across pages. A control whose action can
+            // change gets a fresh HWND so an old queued click cannot invoke it.
+            let same = old.is_some_and(|prev| {
+                matches!((prev.style, item.style), (Style::Brand, Style::Brand))
+                    || (matches!((prev.style, item.style), (Style::Nav(_), Style::Nav(_)))
+                        && prev.name == item.name)
+                    || (reflow && prev.style == item.style && prev.name == item.name)
+            });
+            if rebuild && !same {
+                if h == HOVER.get() {
+                    HOVER.set(null_mut());
+                }
+                retire(h);
+                h = null_mut();
+            }
+            let create = h.is_null();
+            if create {
+                let (class, style) = if edit {
+                    (w!("EDIT"), ES_AUTOHSCROLL)
+                } else {
+                    (w!("BUTTON"), BS_OWNERDRAW)
+                };
+                h = child(self.h, class, value, WS_TABSTOP | style as u32, FIRST + i);
+                if i < self.controls.len() {
+                    self.controls[i] = h;
+                } else {
+                    self.controls.push(h);
+                }
+                if h.is_null() {
+                    continue;
+                }
+                if edit {
+                    SendMessageW(h, EM_SETLIMITTEXT, 120, 0);
+                } else {
+                    SetWindowSubclass(h, Some(button), 1, 0);
+                }
+            } else if !edit && old.is_some_and(|prev| prev.name != item.name) {
+                SetWindowTextW(h, wide(value).as_ptr());
+            }
+            if edit && (create || reflow) {
+                SendMessageW(
+                    h,
+                    WM_SETFONT,
+                    self.canvas.font(paint::Font::Mono, 16) as usize,
+                    0,
+                );
+            }
+            if create || reflow || old.is_some_and(|prev| prev.rect != item.rect) {
+                place(h, self.canvas.rect(item.rect));
+            }
+            if item.drag.is_some() && item.drag == self.focus {
+                wanted = Some(i);
+            }
+        }
+        for h in self.controls.drain(next.items.len()..) {
+            if h == HOVER.get() {
+                HOVER.set(null_mut());
+            }
+            retire(h);
+        }
+        wanted
+    }
+}

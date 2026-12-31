@@ -12,7 +12,7 @@ One grin, two silhouettes. The portrait suits a wide strip of yellow. The compac
 ## Using the artwork
 
 - Keep the three yellow cutouts in the outer sweep of the hair and the red dot above the ear. The small red **J** hangs from the earlobe. Keep that area clear of background stripes.
-- Let the three thick arcs take the upper half of the Windows icon. In the tray, the tooltip describes recovery status and the menu offers the available actions. The silhouette stays clear at small sizes.
+- Give the signal the top three fifths of the Windows icon. The smaller face keeps the lightning shades and grin. In the tray, the tooltip describes recovery status and the menu offers the available actions. The silhouette stays clear at small sizes.
 - On launch, the [native renderer](../src/ui/intro.rs) starts with the portrait in dark ink. Three short bursts reveal the signal from the ear outward. If the portrait geometry changes, align the band masks to the new master before rebuilding.
 
 | Element | Color | Use |
@@ -25,13 +25,24 @@ One grin, two silhouettes. The portrait suits a wide strip of yellow. The compac
 
 ## Windows resources
 
-The [icon](../assets/NetBruh.ico) contains 16, 20, 24, 28, 32, 40, 48, 64, 96, 128 and 256 px frames. The [portrait](../assets/portrait.png) is a single 480 px PNG. Together they total 77,771 bytes. The source images, gallery, GIF and screenshots stay outside the executables.
+The [Windows icon](../assets/NetBruh.ico) includes 16, 20, 24, 28, 32, 40, 48, 64, 96, 128 and 256 px frames. The small frames through 64 px are 32-bit Windows bitmaps with alpha. The three large frames use PNG. This lets Windows load the common tray and taskbar sizes directly.
 
-Both resources are checked in. To regenerate them after an artwork change, run `.\branding\export-icon.ps1` at the project root and then rebuild. This optional step uses Node and installs `sharp@0.34.5` under the ignored `target\icons` folder if needed. Normal Rust builds and the Windows apps have no Node dependency.
+The [480 px portrait](../assets/portrait.png) supplies the pixels for [one embedded copy](../assets/portrait.rle). The [exporter](export-icon.mjs) stores a 64-color palette and runs of matching pixels. The [renderer](../src/ui/portrait.rs) blends transparent edges with the actual background. The 71,140-byte ICO and 44,182-byte portrait replace the old PNG-only arrangement. The masters, gallery, screenshots and preview PNG stay outside the executables.
+
+The UI uses 34 [Lucide](https://lucide.dev/guide/static) glyphs for navigation, actions, signal levels and status. The process loads a [10,820-byte subset](../assets/lucide.ttf) while the window is visible and falls back to Windows symbols if private fonts are unavailable. The [license](../assets/lucide-license.txt) is embedded in both EXEs. The slashes, corner cuts and printed dots are part of NetBruh's own artwork.
+
+### Updating the assets
+
+Both exporters are optional. Run them from the repository root after changing the relevant sources, then rebuild.
+
+- `.\branding\export-icon.ps1` uses Node and `sharp@0.34.5` in the ignored `target\icons` folder.
+- `.\branding\export-glyphs.ps1` uses npm and FontTools’ `pyftsubset`. It checks the glyph names and code points in [icons.rs](../src/ui/icons.rs) against `lucide-static@1.98.0` before writing the subset and license.
+
+Ordinary Rust builds use the checked-in resources. The apps need neither exporter at runtime.
 
 ## Original proposals
 
-The [offline comparison board](index.html) opens with the current pair. Press **0** to return to it, **1–5** to select a study or use the arrow keys. The background buttons compare silhouettes on yellow, black and off-white. The lower strip previews icon sizes. The [artwork notes](PROMPTS.md) record the original studies and the two edits.
+The [offline comparison board](index.html) opens with the current pair. Press **0** to return to it, **1–5** to select a study or use the arrow keys. The background buttons compare silhouettes on yellow, black and off-white. The lower strip previews icon sizes. The [artwork notes](PROMPTS.md) record the original studies and the selected edits.
 
 | [01 · Signal Fade](01-signal-fade.png) | [02 · Hot Head](02-hot-head.png) | [03 · Lag Spike](03-lag-spike.png) | [04 · Dead Zone](04-dead-zone.png) | [05 · After Hours](05-after-hours.png) |
 | --- | --- | --- | --- | --- |

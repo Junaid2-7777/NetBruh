@@ -1,6 +1,11 @@
+mod controls;
+mod frame;
+mod icons;
 mod intro;
 mod layout;
+mod motion;
 mod paint;
+mod portrait;
 mod tray;
 
 use crate::{
@@ -11,24 +16,21 @@ use layout::{Click, Dialog, Page, Scene, State, Style};
 use paint::{Art, Canvas, H, W};
 use std::{
     cell::{Cell, RefCell},
-    mem::size_of,
+    mem::{size_of, size_of_val},
     ptr::{null, null_mut},
     rc::Rc,
     time::Instant,
 };
-use windows_sys::Win32::System::SystemServices::SS_NOPREFIX;
+use windows_sys::Win32::System::SystemServices::{
+    HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, HEAP_OPTIMIZE_RESOURCES_INFORMATION, SS_NOPREFIX,
+};
 use windows_sys::{
     core::w,
     Win32::{
         Foundation::*,
         Graphics::{Dwm::*, Gdi::*},
         System::{
-            DataExchange::*,
-            LibraryLoader::{
-                FindResourceW, GetModuleHandleW, LoadResource, LockResource, SizeofResource,
-            },
-            Memory::*,
-            RemoteDesktop::*,
+            DataExchange::*, LibraryLoader::GetModuleHandleW, Memory::*, RemoteDesktop::*,
             Threading::*,
         },
         UI::{
@@ -48,6 +50,9 @@ const SCROLL: u32 = WM_APP + 9;
 const CLOSE: u32 = WM_APP + 10;
 const RESTORED: u32 = WM_APP + 11;
 const INTRO_TIMER: usize = 2;
+const MOTION_TIMER: usize = 3;
+const HINT_TIMER: usize = 4;
+const TRIM: u32 = WM_APP + 12;
 const FIRST: usize = 100;
 const LABEL: usize = 1000;
 
@@ -64,7 +69,6 @@ pub trait Driver {
 // procedures only see an immutable drawing snapshot and enqueue commands.
 thread_local! {
     static DISPLAY:RefCell<Option<(Rc<Canvas>,Rc<Scene>)>>=const { RefCell::new(None) };
-    static BACKDROP:RefCell<Option<Backdrop>>=const { RefCell::new(None) };
     static HOVER:Cell<HWND>=const { Cell::new(null_mut()) };
     static KEYBOARD:Cell<bool>=const { Cell::new(false) };
     static TASKBAR:Cell<u32>=const { Cell::new(0) };
@@ -77,105 +81,25 @@ fn drawing(f: impl FnOnce(&Canvas, &Scene)) {
     }
 }
 
-// One backing bitmap for the window and its native static labels. The text
-// remains available to Windows accessibility while the page is composited once.
-struct Backdrop {
-    dc: HDC,
-    bitmap: HBITMAP,
-    old: HGDIOBJ,
-    size: (i32, i32),
-}
-impl Backdrop {
-    unsafe fn paint(h: HWND, c: &Canvas, s: &Scene) {
-        let size = c.pixels;
-        if let Some(dc) =
-            BACKDROP.with(|b| b.borrow().as_ref().filter(|b| b.size == size).map(|b| b.dc))
-        {
-            c.base(dc, &s.base);
-            return;
-        }
-        let dc = GetDC(h);
-        let memory = CreateCompatibleDC(dc);
-        let bitmap = CreateCompatibleBitmap(dc, size.0, size.1);
-        ReleaseDC(h, dc);
-        if bitmap.is_null() || memory.is_null() {
-            if !bitmap.is_null() {
-                DeleteObject(bitmap);
-            }
-            if !memory.is_null() {
-                DeleteDC(memory);
-            }
-            BACKDROP.with(|b| b.replace(None));
-            return;
-        }
-        let old = SelectObject(memory, bitmap);
-        SetBkMode(memory, TRANSPARENT as i32);
-        c.base(memory, &s.base);
-        BACKDROP.with(|b| {
-            b.replace(Some(Self {
-                dc: memory,
-                bitmap,
-                old,
-                size,
-            }))
-        });
-    }
-    unsafe fn draw(c: &Canvas, s: &Scene, dc: HDC, r: RECT) {
-        BACKDROP.with(|b| {
-            if let Some(back) = b.borrow().as_ref() {
-                BitBlt(
-                    dc,
-                    0,
-                    0,
-                    r.right - r.left,
-                    r.bottom - r.top,
-                    back.dc,
-                    r.left,
-                    r.top,
-                    SRCCOPY,
-                );
-            } else {
-                let save = SaveDC(dc);
-                SetViewportOrgEx(dc, -r.left, -r.top, null_mut());
-                c.base(dc, &s.base);
-                RestoreDC(dc, save);
-            }
-        })
-    }
-}
-impl Drop for Backdrop {
-    fn drop(&mut self) {
-        unsafe {
-            SelectObject(self.dc, self.old);
-            DeleteObject(self.bitmap);
-            DeleteDC(self.dc);
-        }
-    }
-}
-
+// Native labels remain available to assistive technology. The parent paints
+// their pixels along with the rest of the frame.
 unsafe extern "system" fn label(
     h: HWND,
     msg: u32,
     w: usize,
     l: isize,
     _: usize,
-    index: usize,
+    _: usize,
 ) -> isize {
-    if msg == WM_ERASEBKGND {
-        return 1;
+    match msg {
+        WM_SETTEXT => DefWindowProcW(h, msg, w, l),
+        WM_ERASEBKGND => 1,
+        WM_PAINT => {
+            ValidateRect(h, null());
+            0
+        }
+        _ => DefSubclassProc(h, msg, w, l),
     }
-    if msg == WM_PAINT {
-        let mut ps = PAINTSTRUCT::default();
-        let dc = BeginPaint(h, &mut ps);
-        drawing(|c, s| {
-            if let Some(Art::Text(r, ..)) = s.base.art.get(index) {
-                Backdrop::draw(c, s, dc, c.rect(*r));
-            }
-        });
-        EndPaint(h, &ps);
-        return 0;
-    }
-    DefSubclassProc(h, msg, w, l)
 }
 
 unsafe extern "system" fn button(
@@ -191,26 +115,18 @@ unsafe extern "system" fn button(
             SetCursor(LoadCursorW(null_mut(), IDC_HAND));
             return 1;
         }
-        WM_MOUSEMOVE => {
-            if HOVER.replace(h) != h {
-                let mut track = TRACKMOUSEEVENT {
-                    cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
-                    dwFlags: TME_LEAVE,
-                    hwndTrack: h,
-                    dwHoverTime: 0,
-                };
-                TrackMouseEvent(&mut track);
-                InvalidateRect(h, null(), 0);
-            }
+        WM_PAINT => {
+            ValidateRect(h, null());
+            return 0;
         }
-        WM_MOUSELEAVE => {
-            if HOVER.get() == h {
-                HOVER.set(null_mut());
-            }
-            InvalidateRect(h, null(), 0);
-        }
+        WM_ERASEBKGND => return 1,
+        WM_MOUSEMOVE => frame::entered(h, l as i16 as i32),
+        WM_MOUSEHOVER => frame::hovered(h),
+        WM_MOUSELEAVE => frame::left(h),
+        WM_SETFOCUS | WM_KILLFOCUS | BM_SETSTATE => frame::changed(h),
         WM_LBUTTONDOWN => {
             KEYBOARD.set(false);
+            frame::pressed(h);
             let i = (GetDlgCtrlID(h) as usize).saturating_sub(FIRST);
             drawing(|_, scene| {
                 if let Some(from) = scene.items.get(i).and_then(|item| item.drag) {
@@ -244,7 +160,10 @@ unsafe extern "system" fn button(
                 }
             }
         }
-        WM_CAPTURECHANGED => DRAGGING.set(None),
+        WM_CAPTURECHANGED => {
+            DRAGGING.set(None);
+            frame::changed(h);
+        }
         _ => (),
     }
     DefSubclassProc(h, msg, w, l)
@@ -255,48 +174,25 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
         WM_PAINT => {
             let mut ps = PAINTSTRUCT::default();
             let dc = BeginPaint(h, &mut ps);
-            drawing(|canvas, scene| {
-                Backdrop::draw(
-                    canvas,
-                    scene,
-                    dc,
-                    RECT {
-                        left: 0,
-                        top: 0,
-                        right: canvas.pixels.0,
-                        bottom: canvas.pixels.1,
-                    },
-                )
-            });
+            drawing(|canvas, scene| frame::paint(dc, ps.rcPaint, canvas, scene));
             EndPaint(h, &ps);
             return 0;
         }
         WM_ERASEBKGND => return 1,
-        WM_DRAWITEM if l != 0 => {
-            let d = &*(l as *const DRAWITEMSTRUCT);
-            if d.CtlType == ODT_BUTTON {
-                drawing(|canvas, scene| {
-                    if let Some(item) = scene.items.get((d.CtlID as usize).saturating_sub(FIRST)) {
-                        canvas.buffer(d.hDC, d.rcItem.right, d.rcItem.bottom, |dc| {
-                            canvas.control(
-                                dc,
-                                item,
-                                HOVER.get() == d.hwndItem,
-                                d.itemState & ODS_SELECTED != 0,
-                                d.itemState & ODS_FOCUS != 0 && KEYBOARD.get(),
-                            )
-                        });
-                    }
-                });
-                return 1;
-            }
+        WM_DRAWITEM => return 1,
+        WM_CTLCOLORBTN | WM_CTLCOLORSTATIC => return GetStockObject(NULL_BRUSH) as isize,
+        WM_ACTIVATEAPP if w == 0 => {
+            HOVER.set(null_mut());
+            frame::clear_hint(h);
         }
         WM_CTLCOLOREDIT => {
             let dc = w as HDC;
             drawing(|c, _| {
-                SetTextColor(dc, c.color(paint::TEXT));
-                SetBkColor(dc, c.color(paint::PANEL2));
-                SetDCBrushColor(dc, c.color(paint::PANEL2));
+                let opacity = c.entrance.get().map_or(0, |entry| entry.opacity);
+                let shade = |ink| paint::mix(c.color(ink), c.color(paint::BG), opacity);
+                SetTextColor(dc, shade(paint::TEXT));
+                SetBkColor(dc, shade(paint::PANEL2));
+                SetDCBrushColor(dc, shade(paint::PANEL2));
             });
             return GetStockObject(DC_BRUSH) as isize;
         }
@@ -333,8 +229,9 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
         WM_SIZE if w == SIZE_MINIMIZED as usize => {
             KillTimer(h, 1);
             KillTimer(h, INTRO_TIMER);
-            drawing(|c, _| c.release_artwork());
-            BACKDROP.with(|b| b.replace(None));
+            KillTimer(h, MOTION_TIMER);
+            KillTimer(h, HINT_TIMER);
+            PostMessageW(h, TRIM, 0, 0);
         }
         WM_SIZE if w == SIZE_RESTORED as usize => {
             PostMessageW(h, RESTORED, 0, 0);
@@ -389,22 +286,6 @@ unsafe fn icon(size: i32) -> HICON {
         LR_DEFAULTCOLOR,
     )
 }
-// Only the compact face is an ICON group, so Explorer never substitutes the
-// in-app portrait for a small shell icon. Decode the PNG with Windows itself.
-unsafe fn portrait() -> HICON {
-    let module = GetModuleHandleW(null());
-    let resource = FindResourceW(module, 2usize as _, 10usize as _); // RT_RCDATA
-    if resource.is_null() {
-        return null_mut();
-    }
-    let size = SizeofResource(module, resource);
-    let bytes = LockResource(LoadResource(module, resource));
-    if bytes.is_null() {
-        return null_mut();
-    }
-    CreateIconFromResourceEx(bytes.cast(), size, 1, 0x30000, 0, 0, LR_DEFAULTCOLOR)
-}
-
 unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
@@ -455,59 +336,6 @@ unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
     )
 }
 
-// Native tooltips follow icon-only controls even with the sidebar collapsed.
-#[derive(Default)]
-struct Tips {
-    handle: HWND,
-    names: Vec<Vec<u16>>,
-}
-impl Tips {
-    unsafe fn attach(&mut self, window: HWND, control: HWND, title: &str) {
-        if self.handle.is_null() {
-            self.handle = CreateWindowExW(
-                WS_EX_TOPMOST | WS_EX_NOACTIVATE,
-                TOOLTIPS_CLASSW,
-                null(),
-                WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
-                CW_USEDEFAULT,
-                CW_USEDEFAULT,
-                CW_USEDEFAULT,
-                CW_USEDEFAULT,
-                window,
-                null_mut(),
-                GetModuleHandleW(null()),
-                null(),
-            );
-            if self.handle.is_null() {
-                return;
-            }
-            SendMessageW(self.handle, TTM_SETDELAYTIME, TTDT_INITIAL as usize, 350);
-        }
-        let mut text = wide(title);
-        let tool = TTTOOLINFOW {
-            cbSize: size_of::<TTTOOLINFOW>() as u32,
-            uFlags: TTF_IDISHWND | TTF_SUBCLASS,
-            hwnd: window,
-            uId: control as usize,
-            lpszText: text.as_mut_ptr(),
-            ..Default::default()
-        };
-        SendMessageW(
-            self.handle,
-            TTM_ADDTOOLW,
-            0,
-            (&tool as *const TTTOOLINFOW) as isize,
-        );
-        self.names.push(text);
-    }
-    unsafe fn clear(&mut self) {
-        if !self.handle.is_null() {
-            DestroyWindow(self.handle);
-            self.handle = null_mut();
-        }
-        self.names.clear();
-    }
-}
 unsafe fn copy_text(h: HWND, text: &str) -> bool {
     if OpenClipboard(h) == 0 {
         return false;
@@ -543,7 +371,8 @@ struct App<D: Driver> {
     restore: Option<RECT>,
     first_open: bool,
     intro: Option<Instant>,
-    tips: Tips,
+    motion: Option<motion::Motion>,
+    layout: Option<(Page, bool, bool)>,
     scene: Rc<Scene>,
     state: State,
     controls: Vec<HWND>,
@@ -626,17 +455,10 @@ impl<D: Driver> App<D> {
         }
     }
     unsafe fn start_intro(&mut self, replay: bool) {
-        if self.canvas.contrast || self.canvas.mascot().is_null() {
+        if self.canvas.contrast {
             return;
         }
-        let mut motion = 1i32;
-        SystemParametersInfoW(
-            SPI_GETCLIENTAREAANIMATION,
-            0,
-            (&mut motion as *mut i32).cast(),
-            0,
-        );
-        if (replay || motion != 0) && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
+        if (replay || frame::motion_enabled()) && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
             KillTimer(self.h, 1);
             self.intro = Some(Instant::now());
         }
@@ -660,14 +482,28 @@ impl<D: Driver> App<D> {
         } else {
             self.stop_intro();
             self.clock();
-            Rc::new(self.state.display::<D>(&self.canvas))
+            Rc::new(self.state.display::<D>(&self.canvas, self.state.rail()))
         };
+        let layout = self.intro.is_none().then_some((
+            self.state.page,
+            self.state.collapsed,
+            self.state.dialog.is_some(),
+        ));
+        let from = self.motion.as_ref().map_or_else(
+            || match self.layout {
+                Some((_, true, _)) => paint::RAIL,
+                _ => paint::SIDEBAR,
+            },
+            |motion| motion.rail,
+        );
+        let animate = matches!((self.layout,layout), (Some(prev),Some(new)) if prev != new)
+            && !self.scene.items.is_empty();
         let reflow = self.reflow.take();
         let current_focus = GetFocus();
         let previous = self.controls.iter().position(|w| *w == current_focus);
-        let canvas = &self.canvas;
         let keep_fields = self.editing && next.items.iter().any(|i| i.style == Style::Field);
-        let rebuild = next.items.len() != self.controls.len()
+        let rebuild = reflow.is_some()
+            || next.items.len() != self.controls.len()
             || self
                 .scene
                 .items
@@ -678,7 +514,7 @@ impl<D: Driver> App<D> {
         // If all visible content is identical, do no painting or control work.
         if !rebuild
             && self.focus.is_none()
-            && BACKDROP.with(|b| b.borrow().is_some())
+            && !animate
             && next.base.art == self.scene.base.art
             && next
                 .items
@@ -686,7 +522,9 @@ impl<D: Driver> App<D> {
                 .zip(&self.scene.items)
                 .all(|(a, b)| a.name == b.name && a.body.art == b.body.art && a.drag == b.drag)
         {
-            DISPLAY.with(|d| d.replace(Some((self.canvas.clone(), next.clone()))));
+            if self.motion.is_none() {
+                DISPLAY.with(|d| d.replace(Some((self.canvas.clone(), next.clone()))));
+            }
             self.scene = next;
             return;
         }
@@ -697,116 +535,13 @@ impl<D: Driver> App<D> {
         if self.state.page != Page::Checks {
             self.fields = None;
         }
-        let relabel = rebuild
-            || next.base.art.len() != self.scene.base.art.len()
-            || next
-                .base
-                .art
-                .iter()
-                .zip(&self.scene.base.art)
-                .any(|(a, b)| match (a, b) {
-                    (Art::Text(ra, ..), Art::Text(rb, ..)) => ra != rb,
-                    (Art::Text(..), _) | (_, Art::Text(..)) => true,
-                    _ => false,
-                });
-        if relabel {
-            for (_, h) in self.labels.drain(..) {
-                DestroyWindow(h);
-            }
-        }
+        self.stop_motion();
         if rebuild {
-            self.tips.clear();
-            for h in self.controls.drain(..) {
-                DestroyWindow(h);
-            }
-            HOVER.set(null_mut());
+            frame::clear_hint(self.h);
         }
-        DISPLAY.with(|d| d.replace(Some((self.canvas.clone(), next.clone()))));
-        Backdrop::paint(self.h, canvas, &next);
-        if relabel {
-            for (i, part) in next.base.art.iter().enumerate() {
-                if let Art::Text(rect, _, _, _, value, _) = part {
-                    let r = canvas.rect(*rect);
-                    let child = CreateWindowExW(
-                        0,
-                        w!("STATIC"),
-                        wide(value).as_ptr(),
-                        WS_CHILD | WS_VISIBLE | SS_NOPREFIX,
-                        r.left,
-                        r.top,
-                        r.right - r.left,
-                        r.bottom - r.top,
-                        self.h,
-                        (LABEL + i) as _,
-                        GetModuleHandleW(null()),
-                        null(),
-                    );
-                    SetWindowSubclass(child, Some(label), 2, i);
-                    self.labels.push((i, child));
-                }
-            }
-        } else {
-            for &(i, h) in &self.labels {
-                if let (Art::Text(_, _, _, _, v, _), Art::Text(_, _, _, _, old, _)) =
-                    (&next.base.art[i], &self.scene.base.art[i])
-                {
-                    if v != old {
-                        SetWindowTextW(h, wide(v).as_ptr());
-                    }
-                }
-            }
-        }
-        let mut input = 0;
-        let mut wanted = None;
-        for (i, item) in next.items.iter().enumerate() {
-            let r = canvas.rect(item.rect);
-            let edit = item.style == Style::Field;
-            let mut value = &item.name;
-            if edit {
-                if let Some(data) = &self.fields {
-                    value = &data[input];
-                }
-                input += 1;
-            }
-            if rebuild {
-                let class = if edit { w!("EDIT") } else { w!("BUTTON") };
-                let flags = if edit { ES_AUTOHSCROLL } else { BS_OWNERDRAW };
-                let h = CreateWindowExW(
-                    0,
-                    class,
-                    wide(value).as_ptr(),
-                    WS_CHILD | WS_VISIBLE | WS_TABSTOP | flags as u32,
-                    r.left,
-                    r.top,
-                    r.right - r.left,
-                    r.bottom - r.top,
-                    self.h,
-                    (FIRST + i) as _,
-                    GetModuleHandleW(null()),
-                    null(),
-                );
-                if edit {
-                    SendMessageW(h, EM_SETLIMITTEXT, 120, 0);
-                    SendMessageW(
-                        h,
-                        WM_SETFONT,
-                        canvas.font(paint::Font::Mono, 16) as usize,
-                        0,
-                    );
-                } else {
-                    SetWindowSubclass(h, Some(button), 1, 0);
-                    if item.rect[2] <= 62 || item.style == Style::Brand {
-                        self.tips.attach(self.h, h, &item.name);
-                    }
-                }
-                self.controls.push(h);
-            } else if !edit && item.name != self.scene.items[i].name {
-                SetWindowTextW(self.controls[i], wide(&item.name).as_ptr());
-            }
-            if item.drag.is_some() && item.drag == self.focus {
-                wanted = Some(i);
-            }
-        }
+        let reflowed = reflow.is_some() || self.layout.is_none();
+        self.sync_labels(&next, reflowed);
+        let mut wanted = self.sync_controls(&next, rebuild, reflowed);
         if rebuild {
             if wanted.is_none() && keep_fields {
                 wanted = previous;
@@ -836,6 +571,7 @@ impl<D: Driver> App<D> {
             }
         }
         self.focus = None;
+        self.layout = layout;
         self.scene = next;
         if let Some(i) = wanted.filter(|i| *i < self.controls.len()) {
             SetFocus(self.controls[i]);
@@ -849,13 +585,46 @@ impl<D: Driver> App<D> {
             }
             NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, self.controls[i], OBJID_CLIENT, 0);
         }
-        RedrawWindow(
-            self.h,
-            null(),
-            null_mut(),
-            RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW,
+        if animate {
+            self.animate(from);
+        } else {
+            self.present(self.scene.clone(), None);
+        }
+    }
+    unsafe fn release_view(&mut self) {
+        self.stop_intro();
+        self.stop_motion();
+        frame::clear_hint(self.h);
+        HOVER.set(null_mut());
+        if self.editing {
+            self.fields = self.fields();
+        }
+        self.editing = false;
+        self.layout = None;
+        for child in std::mem::take(&mut self.controls) {
+            DestroyWindow(child);
+        }
+        for (_, child) in std::mem::take(&mut self.labels) {
+            DestroyWindow(child);
+        }
+        self.reflow = None;
+        self.scene = Rc::new(Scene::default());
+        DISPLAY.with(|slot| slot.replace(None));
+        self.canvas.release_artwork();
+        // The view and controls are gone. Return unused heap pages at this
+        // lifecycle boundary without evicting active worker or code pages.
+        let info = HEAP_OPTIMIZE_RESOURCES_INFORMATION {
+            Version: HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION,
+            Flags: 0,
+        };
+        HeapSetInformation(
+            GetProcessHeap(),
+            HeapOptimizeResources,
+            (&raw const info).cast(),
+            size_of_val(&info),
         );
     }
+
     unsafe fn show(&mut self, launch: bool) {
         // A silent tray startup defers the intro until the first normal open.
         // Notification and menu shortcuts go straight to the requested task.
@@ -878,15 +647,14 @@ impl<D: Driver> App<D> {
         KillTimer(self.h, 1);
         if self.tray.as_ref().is_some_and(|t| t.present) {
             ShowWindow(self.h, SW_HIDE);
-            self.canvas.release_artwork();
-            BACKDROP.with(|b| b.replace(None));
+            self.release_view();
         } else {
             ShowWindow(self.h, SW_MINIMIZE);
         }
     }
     unsafe fn exit(&mut self) {
         self.stop_intro();
-        self.tips.clear();
+        self.stop_motion();
         self.send(Action::Quit);
         self.tray.take();
         DestroyWindow(self.h);
@@ -958,7 +726,7 @@ impl<D: Driver> App<D> {
                 if D::OFFLINE {
                     self.send(Action::Sample(i));
                     let collapsed = self.state.collapsed;
-                    self.state = State::new(self.state.view.clone());
+                    self.state = State::new(std::mem::take(&mut self.state.view));
                     self.state.collapsed = collapsed;
                     if i == 1 {
                         self.state.page = Page::Welcome;
@@ -1149,21 +917,10 @@ impl<D: Driver> App<D> {
             y,
             w,
             h,
-            SWP_NOZORDER | SWP_NOACTIVATE,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW,
         );
-        if self.editing {
-            self.fields = self.fields();
-        }
-        self.editing = false;
-        self.tips.clear();
-        HOVER.set(null_mut());
-        for h in self.controls.drain(..) {
-            DestroyWindow(h);
-        }
-        for (_, h) in self.labels.drain(..) {
-            DestroyWindow(h);
-        }
-        BACKDROP.with(|b| b.replace(None));
+        self.stop_motion();
+        self.layout = None;
         self.canvas = c;
         self.render();
     }
@@ -1198,6 +955,13 @@ impl<D: Driver> App<D> {
                 }
             }
             REDRAW => self.resize(None),
+            TRIM => {
+                if IsIconic(self.h) != 0 {
+                    self.release_view();
+                }
+            }
+            WM_TIMER if msg.hwnd == self.h && w == MOTION_TIMER => self.advance(),
+            WM_TIMER if msg.hwnd == self.h && w == HINT_TIMER => frame::clear_hint(self.h),
             RESTORED => {
                 if self.intro.is_some() {
                     SetTimer(self.h, INTRO_TIMER, 33, None);
@@ -1277,11 +1041,11 @@ impl<D: Driver> App<D> {
                         i.map_or(0, |x| (x + 1) % n)
                     };
                     SetFocus(self.controls[index]);
-                } else if key == VK_RETURN && i.is_some() {
+                } else if let (VK_RETURN, Some(index)) = (key, i) {
                     if l & (1 << 30) != 0 {
                         return true;
                     }
-                    let item = &self.scene.items[i.unwrap()];
+                    let item = &self.scene.items[index];
                     if item.style == Style::Field {
                         self.click(Click::ConfigHosts);
                     } else {
@@ -1337,10 +1101,6 @@ pub fn run<D: Driver>(mut driver: D) {
         let (w, h) = c.pixels;
         let main = icon(GetSystemMetrics(SM_CXICON));
         let small = icon(GetSystemMetrics(SM_CXSMICON));
-        InitCommonControlsEx(&INITCOMMONCONTROLSEX {
-            dwSize: size_of::<INITCOMMONCONTROLSEX>() as u32,
-            dwICC: ICC_WIN95_CLASSES,
-        });
         let cls = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(window_proc),
@@ -1361,7 +1121,7 @@ pub fn run<D: Driver>(mut driver: D) {
             WS_EX_APPWINDOW,
             class,
             title,
-            WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN,
+            WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX,
             area.left + (area.right - area.left - w) / 2,
             area.top + (area.bottom - area.top - h) / 2,
             w,
@@ -1414,7 +1174,8 @@ pub fn run<D: Driver>(mut driver: D) {
             restore: None,
             first_open: true,
             intro: None,
-            tips: Tips::default(),
+            motion: None,
+            layout: None,
             scene: Rc::new(Scene::default()),
             state: State::new(initial),
             controls: Vec::new(),
@@ -1441,7 +1202,7 @@ pub fn run<D: Driver>(mut driver: D) {
             WTSUnRegisterSessionNotification(window);
         }
         DISPLAY.with(|cell| cell.replace(None));
-        BACKDROP.with(|cell| cell.replace(None));
+        app.stop_motion();
         drop(app);
         DestroyIcon(main);
         DestroyIcon(small);

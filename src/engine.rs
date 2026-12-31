@@ -340,13 +340,11 @@ impl Engine {
                 }
             }
         }
-        if f.portal {
-            if self.checked.map(|c| c.1) != Some(ResultKind::Captive) {
-                self.invalidate();
-                self.checked = Some((now, ResultKind::Captive));
-                if b.policy.armed {
-                    b.log(t.utc, Event::Portal, b.policy.current(f).map(|r| r.id));
-                }
+        if f.portal && self.checked.map(|c| c.1) != Some(ResultKind::Captive) {
+            self.invalidate();
+            self.checked = Some((now, ResultKind::Captive));
+            if b.policy.armed {
+                b.log(t.utc, Event::Portal, b.policy.current(f).map(|r| r.id));
             }
         }
         if let Some(r) = b.policy.current(f) {
@@ -547,10 +545,10 @@ impl Engine {
     pub fn arm_offline(&mut self) {
         self.explicit_start = true;
     }
-    pub fn fresh_list(&mut self, previous: &[Choice], q: &Queue<'_>) {
+    pub fn fresh_list(&mut self, previous: &[Visible], q: &Queue<'_>) {
         self.scanning = None;
         if let Some(row) = q.next() {
-            if !previous.contains(&row.key.choice) {
+            if !previous.iter().any(|v| v.choice == row.key.choice) {
                 self.incident.retry_at = 0;
             }
         }

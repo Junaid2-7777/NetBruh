@@ -1,5 +1,6 @@
 //! Entirely in memory. The preview has no live worker or adapter handle.
 use crate::{book::*, engine::*, model::*, view::*};
+use std::sync::Arc;
 
 pub fn sample(t: Time) -> View {
     let device = [1; 16];
@@ -13,14 +14,17 @@ pub fn sample(t: Time) -> View {
     };
     let f = &mut view.facts;
     f.adapter = Some(device);
-    f.devices.push(Device {
+    f.devices = Arc::from([Device {
         id: device,
         name: "Sample Wi-Fi 6 adapter".into(),
-    });
+    }]);
     f.link = Link::Joined;
     f.addressed = true;
     f.scanned = Some(t.awake.saturating_sub(12));
-    let p = &mut view.book.policy;
+    let mut nearby = Vec::with_capacity(7);
+    let mut profiles = Vec::with_capacity(4);
+    let book = Arc::make_mut(&mut view.book);
+    let p = &mut book.policy;
     p.armed = true;
     p.adapter = Some(device);
     p.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
@@ -47,7 +51,7 @@ pub fn sample(t: Time) -> View {
         } else {
             Vec::new()
         };
-        f.nearby.push(Visible {
+        nearby.push(Visible {
             choice: choice.clone(),
             profile: profile.clone(),
             signal,
@@ -56,7 +60,7 @@ pub fn sample(t: Time) -> View {
         if n >= 4 {
             continue;
         }
-        f.profiles.push(Profile {
+        profiles.push(Profile {
             name: profile.clone(),
             scope: 2,
             cost: if n == 2 { Cost::Metered } else { Cost::Free },
@@ -75,6 +79,8 @@ pub fn sample(t: Time) -> View {
         row.echoes = [t.utc - DAY, t.utc - 2 * DAY];
         p.rows.push(row);
     }
+    f.nearby = nearby.into();
+    f.profiles = profiles.into();
     for (ago, event, id) in [
         (20520, Event::Armed, None),
         (3700, Event::Lost, Some(2)),
@@ -83,7 +89,7 @@ pub fn sample(t: Time) -> View {
         (3630, Event::Verified, Some(1)),
         (3390, Event::Stable, Some(1)),
     ] {
-        view.book.log(t.utc - ago, event, id);
+        book.log(t.utc - ago, event, id);
     }
     view
 }
@@ -109,11 +115,12 @@ fn sample_join(v: &mut View, index: usize, requested: bool) {
     v.facts = f;
     v.checked = None;
     v.until = None;
-    let id = v.book.policy.current(&v.facts).map(|r| r.id);
+    let book = Arc::make_mut(&mut v.book);
+    let id = book.policy.current(&v.facts).map(|r| r.id);
     if requested {
-        v.book.log(v.time.utc, Event::Request, id);
+        book.log(v.time.utc, Event::Request, id);
     }
-    v.book.log(
+    book.log(
         v.time.utc,
         if requested {
             Event::Joined
@@ -134,11 +141,11 @@ pub fn change(v: &mut View, a: Action) {
             *v = sample(v.time);
             match i {
                 1 | 2 => {
-                    v.book = Book::default();
+                    v.book = Arc::default();
                     v.checked = None;
                     v.startup = Some(false);
                     if i == 2 {
-                        v.book.policy.adapter = v.facts.adapter;
+                        Arc::make_mut(&mut v.book).policy.adapter = v.facts.adapter;
                     } else {
                         v.facts = Facts {
                             devices: v.facts.devices.clone(),
@@ -154,7 +161,13 @@ pub fn change(v: &mut View, a: Action) {
                 3 => {
                     v.facts.current = None;
                     v.facts.link = Link::Down;
-                    v.facts.nearby.retain(|n| n.choice.ssid != b"Cedar");
+                    v.facts.nearby = v
+                        .facts
+                        .nearby
+                        .iter()
+                        .filter(|n| n.choice.ssid != b"Cedar")
+                        .cloned()
+                        .collect();
                     v.checked = None;
                     v.status = Status::Waiting;
                     v.until = Some(v.time.awake + 8);
@@ -175,8 +188,8 @@ pub fn change(v: &mut View, a: Action) {
                     v.facts.current = None;
                     v.facts.link = Link::Unavailable;
                     v.facts.scanned = None;
-                    v.facts.nearby.clear();
-                    v.facts.profiles.clear();
+                    v.facts.nearby = Arc::default();
+                    v.facts.profiles = Arc::default();
                     v.facts.issue = Some(
                         "Windows blocked nearby access. Review Location permissions, then retry.",
                     );
@@ -211,11 +224,11 @@ pub fn change(v: &mut View, a: Action) {
         }
         Action::Edit(rev, c) => {
             let select = matches!(c, Change::Use(_));
-            let mut book = v.book.clone();
+            let mut book = (*v.book).clone();
             match edit(&mut book, &v.facts, v.time, rev, c, 100 + rev) {
                 Err(e) => v.note = Some(e),
                 Ok(()) => {
-                    v.book = book;
+                    v.book = Arc::new(book);
                     if select {
                         v.facts = sample(v.time).facts;
                     }
@@ -248,10 +261,11 @@ pub fn change(v: &mut View, a: Action) {
                 v.note = Some("Review the connection and its data permissions before checking.");
                 return;
             }
-            if let Some(row) = v.book.policy.rows.iter_mut().find(|r| r.id == id) {
+            let book = Arc::make_mut(&mut v.book);
+            if let Some(row) = book.policy.rows.iter_mut().find(|r| r.id == id) {
                 row.echoes = [v.time.utc; 2];
                 v.checked = Some((v.time.awake, ResultKind::Good));
-                v.book.log(v.time.utc, Event::Calibrated, Some(id));
+                book.log(v.time.utc, Event::Calibrated, Some(id));
                 v.note = Some("Simulated check complete. No traffic sent.");
             }
         }
@@ -291,7 +305,8 @@ pub fn change(v: &mut View, a: Action) {
         } else {
             if v.checked.is_none() {
                 v.checked = Some((v.time.awake, ResultKind::Good));
-                v.book.log(v.time.utc, Event::Verified, Some(r.id));
+                let id = r.id;
+                Arc::make_mut(&mut v.book).log(v.time.utc, Event::Verified, Some(id));
             }
             Status::Healthy
         }
