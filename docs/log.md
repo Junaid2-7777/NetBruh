@@ -123,3 +123,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Backup readiness can expire. Test both controls on the enrollment visit, warn before the last standby expires, guide a retest and never silently relax checks. Permit one named and revalidated choice on a portal hint or internet uncertainty. Exclude aliases of the failed path.
 - The resolver study keeps combined DNS-loss experiments observation-only. Five sign-in tools and five reports clarified review, rejection and deletion. The lab matrix links all 188 planned items across 12 collections. No live observations are claimed.
 - Regenerated the research register. It groups 711 citation mentions into 560 URL keys on 82 hosts including subpages and project files.
+
+### 00:55 · Exercise the priority and watchdog contracts offline
+
+- The Python rehearsal embedded in docs/plan/replay.md used invented inputs only. Extracted the final block and verified the output exactly matched the stored JSON. The 1,206,227 comparisons include 139 named cases, 7 earlier counter examples, ordering grids, eight-slot sequences and boundary calculations.
+- The example moves from a third-vote radio pair at 361 seconds to a sixth-vote device action at 721 seconds if restoration was confirmed. A missing confirmation stops the branch. Those timings come from a model, with no Windows operations.
+- Checked public documentation and project links independently. 488 URL keys returned HTTP 200. An Apple news item returned HTTP 500 as noted in the research. Other social and institutional material was not automatically rechecked.

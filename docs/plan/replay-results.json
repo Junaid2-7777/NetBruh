@@ -1,0 +1,71 @@
+{
+  "scope": "Offline finite decision checks. No application, OS or site tested.",
+  "comparisons": 1206227,
+  "by_group": {
+    "queue": 44,
+    "evidence": 15,
+    "outside": 9,
+    "portal": 12,
+    "handoffs": 7,
+    "offers": 17,
+    "discovery": 10,
+    "timelines": 25,
+    "earlier_nominal_examples": 7,
+    "ordered_queue_grid": 421824,
+    "eight_slots": 390625,
+    "basic_eight_slots": 390625,
+    "driver_phases": 360,
+    "driver_spend_shape": 360,
+    "restore_uncertain": 360,
+    "late_result": 120,
+    "rolling_budget_after_3": 301,
+    "standby_days": 34,
+    "nominal_alert": 1,
+    "same_current_guard": 640,
+    "scan_cooldown": 427,
+    "revision_order": 24,
+    "two_vote_deadline": 360,
+    "portal_hour": 20
+  },
+  "mismatches": 0,
+  "sample_driver_seconds": {
+    "actions": [
+      [
+        "radio",
+        361
+      ],
+      [
+        "restart",
+        721
+      ]
+    ],
+    "joins": [
+      8,
+      120,
+      240,
+      360,
+      370,
+      480,
+      600,
+      720
+    ],
+    "peak": 2,
+    "attention": 908
+  },
+  "interrupted_before_restore": {
+    "actions": [
+      [
+        "radio",
+        361
+      ]
+    ],
+    "joins": [
+      8,
+      120,
+      240,
+      360
+    ],
+    "peak": 2,
+    "attention": 908
+  }
+}

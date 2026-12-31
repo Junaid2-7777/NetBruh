@@ -1,0 +1,1449 @@
+{
+  "schema": 1,
+  "description": "Synthetic policy fixtures only. One row status is a deviation from an otherwise verified, saved, witnessed and authorized profile. Row grants are explicit. The only global option for open access is allow_open. The time series exercise rule boundaries, not OS operations.",
+  "policy": "policy.json",
+  "queue_defaults": {
+    "mode": "verified",
+    "permits": [],
+    "order": [
+      "home",
+      "annex",
+      "phone",
+      "guest"
+    ],
+    "rows": {
+      "home": "offline",
+      "annex": "ready",
+      "phone": "metered",
+      "guest": "open"
+    },
+    "grants": {},
+    "tried_choices": [],
+    "choice_ids": {}
+  },
+  "queue": [
+    {
+      "id": "first_permitted",
+      "change": {},
+      "want": "annex"
+    },
+    {
+      "id": "strict_over_signal",
+      "change": {
+        "rows": {
+          "home": "weak",
+          "annex": "strong"
+        }
+      },
+      "want": "home"
+    },
+    {
+      "id": "try_original_after_link_drop",
+      "change": {
+        "rows": {
+          "home": "ready"
+        }
+      },
+      "want": "home"
+    },
+    {
+      "id": "mid_pass_edit",
+      "change": {
+        "order": [
+          "phone",
+          "guest",
+          "annex"
+        ],
+        "grants": {
+          "phone": [
+            "metered"
+          ]
+        }
+      },
+      "want": "phone"
+    },
+    {
+      "id": "removed_cannot_run",
+      "change": {
+        "order": [
+          "home",
+          "phone",
+          "guest"
+        ]
+      },
+      "want": null
+    },
+    {
+      "id": "unknown_free",
+      "change": {
+        "rows": {
+          "annex": "unknown_cost"
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "unknown_approved",
+      "change": {
+        "rows": {
+          "annex": "unknown_cost"
+        },
+        "grants": {
+          "annex": [
+            "unknown_cost"
+          ]
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "fresh_open_is_not_saved",
+      "change": {
+        "rows": {
+          "annex": "unsaved"
+        },
+        "permits": [
+          "allow_open"
+        ]
+      },
+      "want": null
+    },
+    {
+      "id": "saved_open_two_gates",
+      "change": {
+        "rows": {
+          "annex": "unavailable"
+        },
+        "permits": [
+          "allow_open"
+        ],
+        "grants": {
+          "guest": [
+            "confirm_open"
+          ]
+        }
+      },
+      "want": "guest"
+    },
+    {
+      "id": "enhanced_open_one_gate",
+      "change": {
+        "rows": {
+          "annex": "owe"
+        },
+        "permits": [
+          "allow_open"
+        ]
+      },
+      "want": null
+    },
+    {
+      "id": "open_metered_both",
+      "change": {
+        "rows": {
+          "annex": "open_metered"
+        },
+        "permits": [
+          "allow_open"
+        ],
+        "grants": {
+          "annex": [
+            "confirm_open",
+            "metered"
+          ]
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "open_metered_denied",
+      "change": {
+        "rows": {
+          "annex": "open_metered"
+        },
+        "permits": [
+          "allow_open"
+        ],
+        "order": [
+          "annex",
+          "home"
+        ],
+        "grants": {
+          "annex": [
+            "confirm_open"
+          ]
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "first_block_no_downgrade",
+      "change": {
+        "rows": {
+          "home": "security_changed"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "renamed_profile",
+      "change": {
+        "rows": {
+          "home": "new_identity"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "preprovisioned",
+      "change": {
+        "rows": {
+          "home": "unwitnessed"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "roaming_veto",
+      "change": {
+        "rows": {
+          "home": "roaming"
+        },
+        "grants": {
+          "home": [
+            "metered"
+          ]
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "already_tried",
+      "change": {
+        "rows": {
+          "home": "tried"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "defer_cooldown",
+      "change": {
+        "rows": {
+          "home": "cooling"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "link_only_accepts_witnessed",
+      "change": {
+        "mode": "link_only",
+        "rows": {
+          "home": "uncalibrated"
+        }
+      },
+      "want": "home"
+    },
+    {
+      "id": "skip_unproven",
+      "change": {
+        "rows": {
+          "home": "uncalibrated"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "empty_order",
+      "change": {
+        "order": []
+      },
+      "want": null
+    },
+    {
+      "id": "late_after_pause",
+      "change": {
+        "stop": "pause"
+      },
+      "want": null
+    },
+    {
+      "id": "windows_only",
+      "change": {
+        "stop": "outside_order"
+      },
+      "want": null
+    },
+    {
+      "id": "noninteractive_scope",
+      "change": {
+        "rows": {
+          "home": "wrong_session"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "all_paused",
+      "change": {
+        "rows": {
+          "home": "disabled",
+          "annex": "disabled"
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "never_preempt",
+      "change": {
+        "stop": "healthy"
+      },
+      "want": null
+    },
+    {
+      "id": "all_gone",
+      "change": {
+        "rows": {
+          "annex": "offline",
+          "phone": "offline",
+          "guest": "offline"
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "known_auth_denial",
+      "change": {
+        "rows": {
+          "home": "auth_denied"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "false_location",
+      "change": {
+        "stop": "permission"
+      },
+      "want": null
+    },
+    {
+      "id": "cost_changed",
+      "change": {
+        "rows": {
+          "home": "over_limit"
+        },
+        "grants": {
+          "home": [
+            "metered"
+          ]
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "metered_permission_scoped",
+      "change": {
+        "rows": {
+          "annex": "metered"
+        },
+        "grants": {
+          "phone": [
+            "metered"
+          ]
+        }
+      },
+      "want": "phone"
+    },
+    {
+      "id": "open_permission_scoped",
+      "change": {
+        "rows": {
+          "annex": "open"
+        },
+        "permits": [
+          "allow_open"
+        ],
+        "grants": {
+          "guest": [
+            "confirm_open"
+          ]
+        }
+      },
+      "want": "guest"
+    },
+    {
+      "id": "open_switch_required",
+      "change": {
+        "rows": {
+          "annex": "open"
+        },
+        "grants": {
+          "guest": [
+            "confirm_open"
+          ],
+          "annex": [
+            "confirm_open"
+          ]
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "owe_permitted",
+      "change": {
+        "rows": {
+          "annex": "owe"
+        },
+        "permits": [
+          "allow_open"
+        ],
+        "grants": {
+          "annex": [
+            "confirm_open"
+          ]
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "mixed_meter_permission",
+      "change": {
+        "rows": {
+          "annex": "unknown_cost"
+        },
+        "grants": {
+          "annex": [
+            "metered"
+          ]
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "paid_and_open_separate",
+      "change": {
+        "rows": {
+          "annex": "open_metered"
+        },
+        "permits": [
+          "allow_open"
+        ],
+        "grants": {
+          "annex": [
+            "metered"
+          ],
+          "guest": [
+            "confirm_open"
+          ]
+        }
+      },
+      "want": "guest"
+    },
+    {
+      "id": "same_advertised_choice",
+      "change": {
+        "choice_ids": {
+          "home": "A",
+          "annex": "A"
+        },
+        "tried_choices": [
+          "A"
+        ],
+        "grants": {
+          "phone": [
+            "metered"
+          ]
+        }
+      },
+      "want": "phone"
+    },
+    {
+      "id": "alias_only",
+      "change": {
+        "choice_ids": {
+          "home": "A",
+          "annex": "A"
+        },
+        "tried_choices": [
+          "A"
+        ]
+      },
+      "want": null
+    },
+    {
+      "id": "stale_backup",
+      "change": {
+        "rows": {
+          "annex": "expired"
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "expired_link_only",
+      "change": {
+        "mode": "link_only",
+        "rows": {
+          "annex": "expired"
+        }
+      },
+      "want": "annex"
+    },
+    {
+      "id": "disabled_backup_limit",
+      "change": {
+        "rows": {
+          "annex": "capped"
+        },
+        "grants": {
+          "annex": [
+            "metered"
+          ]
+        }
+      },
+      "want": null
+    },
+    {
+      "id": "callback_in_doubt",
+      "change": {
+        "stop": "uncertain_outstanding"
+      },
+      "want": null
+    },
+    {
+      "id": "one_token_empty",
+      "change": {
+        "stop": "quota"
+      },
+      "want": null
+    },
+    {
+      "id": "policy_change",
+      "change": {
+        "rows": {
+          "annex": "managed"
+        }
+      },
+      "want": null
+    }
+  ],
+  "evidence": [
+    {
+      "id": "both_timeout",
+      "signals": [
+        "timeout",
+        "timeout"
+      ],
+      "want": "path_miss"
+    },
+    {
+      "id": "primary_ok",
+      "signals": [
+        "ok",
+        "skip"
+      ],
+      "want": "verified"
+    },
+    {
+      "id": "primary_timeout_second_ok",
+      "signals": [
+        "timeout",
+        "ok"
+      ],
+      "want": "partial"
+    },
+    {
+      "id": "dual_one_family_works",
+      "signals": [
+        "partial",
+        "timeout"
+      ],
+      "want": "partial"
+    },
+    {
+      "id": "forbidden_proxy",
+      "signals": [
+        "proxy",
+        "timeout"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "portal_before_green",
+      "signals": [
+        "ok",
+        "portal"
+      ],
+      "want": "sign_in"
+    },
+    {
+      "id": "sign_in",
+      "signals": [
+        "portal",
+        "skip"
+      ],
+      "want": "sign_in"
+    },
+    {
+      "id": "one_family_untried",
+      "signals": [
+        "incomplete",
+        "timeout"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "dns_only",
+      "signals": [
+        "dns",
+        "dns"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "unknown_path",
+      "signals": [
+        "unattributed",
+        "unattributed"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "cached_reply",
+      "signals": [
+        "stale_echo",
+        "timeout"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "server_error",
+      "signals": [
+        "server_error",
+        "timeout"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "challenge_response",
+      "signals": [
+        "tls_error",
+        "timeout"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "superseded",
+      "signals": [
+        "old_generation",
+        "ok"
+      ],
+      "want": "discard"
+    },
+    {
+      "id": "limited_online",
+      "signals": [
+        "ok",
+        "server_error"
+      ],
+      "want": "partial"
+    }
+  ],
+  "timelines": [
+    {
+      "id": "three_six",
+      "slots": "LLLLLL",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          6
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "ending_after_three",
+      "slots": "LLLV",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "gaps_do_not_count",
+      "slots": "LLULLL",
+      "options": {},
+      "want": {
+        "cycle": [
+          6
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "spent_action_survives",
+      "slots": "DDDUDDDDDD",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          10
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "basic_never_repairs",
+      "slots": "LLLLLL",
+      "options": {
+        "basic": true
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "basic_fallback",
+      "slots": "PP",
+      "options": {
+        "basic": true
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "path_only",
+      "slots": "PPNNNN",
+      "options": {},
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "fresh_peer",
+      "slots": "DDDDDD",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          6
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "windows_only_negative",
+      "slots": "NNNNNN",
+      "options": {},
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "shared_outage",
+      "slots": "DDDDDD",
+      "options": {
+        "veto": "known_shared_outage"
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "mixed_class",
+      "slots": "LLDDLL",
+      "options": {},
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "pause_breaks",
+      "slots": "LLXLL",
+      "options": {},
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "portal_interrupt",
+      "slots": "LLTLL",
+      "options": {},
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "no_restore",
+      "slots": "LLLLLL",
+      "options": {
+        "restore": false
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "spent_radio_quota",
+      "slots": "LLLLLL",
+      "options": {
+        "radio_quota": 0
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "device_quota",
+      "slots": "LLLLLL",
+      "options": {
+        "device_quota": 0
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "grant_withdrawn",
+      "slots": "LLLLLL",
+      "options": {
+        "withdraw_at": 5
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "unknown_after_radio",
+      "slots": "LLLULL",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "sustained",
+      "slots": "DDDDDDDDD",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          6
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "stability_rearm",
+      "slots": "LLLVVVLLL",
+      "options": {
+        "radio_quota": 2
+      },
+      "want": {
+        "cycle": [
+          3,
+          9
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "miss_after_class_change",
+      "slots": "DLLL",
+      "options": {},
+      "want": {
+        "cycle": [
+          4
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "fresh_boundary",
+      "slots": "LLVLLL",
+      "options": {},
+      "want": {
+        "cycle": [
+          6
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "unknown_breaks_path",
+      "slots": "PUP",
+      "options": {},
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "earlier_persists",
+      "slots": "DDDVDDDDDD",
+      "options": {},
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          10
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "daily_budget_after_recovery",
+      "slots": "DDDDDDVVVDDDDDD",
+      "options": {},
+      "want": {
+        "cycle": [
+          3,
+          12
+        ],
+        "restart": [
+          6
+        ],
+        "fallback": []
+      }
+    }
+  ],
+  "slot_key": {
+    "L": "A new qualified local driver failure, per-slot evidence supplied. Driver timing constraints are tested separately.",
+    "D": "Both controls failed in this scheduled slot and a fresh authenticated independent same-uplink witness corroborates a dedicated PC with no remaining alternative.",
+    "N": "Windows plus failed controls, no independent witness and no alternative",
+    "U": "Missing, skipped or uncertain slot",
+    "T": "Portal",
+    "X": "Interruption or owner decision followed by fresh authorization",
+    "P": "Complete path miss on the same association with one potential backup. A second P represents a fallback intent and consumes the single available backup for that trace. See handoffs for actual transitions.",
+    "V": "Verified access"
+  },
+  "portal": [
+    {
+      "id": "v01",
+      "flags": [
+        "basic"
+      ],
+      "want": "disabled"
+    },
+    {
+      "id": "before_login",
+      "flags": [
+        "eligible",
+        "boot",
+        "machine"
+      ],
+      "want": "submit_once"
+    },
+    {
+      "id": "already_inside",
+      "flags": [
+        "eligible",
+        "online"
+      ],
+      "want": "verify_only"
+    },
+    {
+      "id": "before_login_ui_only",
+      "flags": [
+        "boot",
+        "eligible"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "mismatch",
+      "flags": [
+        "eligible",
+        "mismatch"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "reboot_after_send",
+      "flags": [
+        "eligible",
+        "machine",
+        "boot",
+        "reserved"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "logout",
+      "flags": [
+        "eligible",
+        "logout"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "wrong_account",
+      "flags": [
+        "eligible",
+        "revoked"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "new_mfa",
+      "flags": [
+        "eligible",
+        "challenge"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "too_many",
+      "flags": [
+        "eligible",
+        "budget_spent"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "rejected",
+      "flags": [
+        "eligible",
+        "denied"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "trusted_owner",
+      "flags": [
+        "eligible"
+      ],
+      "want": "submit_once"
+    }
+  ],
+  "outside": [
+    {
+      "id": "evaluated",
+      "flags": [
+        "evaluated",
+        "egress"
+      ],
+      "want": "success"
+    },
+    {
+      "id": "stalled",
+      "flags": [
+        "egress"
+      ],
+      "want": "silent"
+    },
+    {
+      "id": "paused_recovery",
+      "flags": [
+        "paused",
+        "evaluated",
+        "egress"
+      ],
+      "want": "success"
+    },
+    {
+      "id": "pause_all",
+      "flags": [
+        "off",
+        "evaluated",
+        "egress"
+      ],
+      "want": "silent"
+    },
+    {
+      "id": "unverified_repair",
+      "flags": [
+        "critical",
+        "evaluated",
+        "egress",
+        "can_fail"
+      ],
+      "want": "failure"
+    },
+    {
+      "id": "already_reported",
+      "flags": [
+        "critical",
+        "evaluated",
+        "egress",
+        "can_fail",
+        "spent"
+      ],
+      "want": "silent"
+    },
+    {
+      "id": "no_route",
+      "flags": [
+        "critical",
+        "evaluated"
+      ],
+      "want": "silent"
+    },
+    {
+      "id": "no_support",
+      "flags": [
+        "critical",
+        "evaluated",
+        "egress"
+      ],
+      "want": "silent"
+    },
+    {
+      "id": "budget_denied",
+      "flags": [
+        "evaluated"
+      ],
+      "want": "silent"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "a_to_b_to_c",
+      "by_association": [
+        "PP",
+        "PP",
+        "V"
+      ],
+      "want": {
+        "joins": [
+          "B",
+          "C"
+        ],
+        "status": "verified"
+      }
+    },
+    {
+      "id": "uncertain_b",
+      "by_association": [
+        "PP",
+        "U"
+      ],
+      "want": {
+        "joins": [
+          "B"
+        ],
+        "status": "hold"
+      }
+    },
+    {
+      "id": "b_fresh",
+      "by_association": [
+        "PP",
+        "P"
+      ],
+      "want": {
+        "joins": [
+          "B"
+        ],
+        "status": "waiting"
+      }
+    },
+    {
+      "id": "b_misses_split",
+      "by_association": [
+        "PP",
+        "PUP"
+      ],
+      "want": {
+        "joins": [
+          "B"
+        ],
+        "status": "waiting"
+      }
+    },
+    {
+      "id": "b_only_portal",
+      "by_association": [
+        "PP",
+        "T"
+      ],
+      "want": {
+        "joins": [
+          "B"
+        ],
+        "status": "hold"
+      }
+    },
+    {
+      "id": "access_returns_before_switch",
+      "by_association": [
+        "PV"
+      ],
+      "want": {
+        "joins": [],
+        "status": "verified"
+      }
+    },
+    {
+      "id": "no_fourth",
+      "by_association": [
+        "PP",
+        "PP",
+        "PP"
+      ],
+      "want": {
+        "joins": [
+          "B",
+          "C"
+        ],
+        "status": "none"
+      }
+    }
+  ],
+  "offers": [
+    {
+      "id": "unknown_to_next",
+      "at_click": {},
+      "want": "annex"
+    },
+    {
+      "id": "hint_to_next",
+      "at_click": {
+        "reason": "portal_hint"
+      },
+      "want": "annex"
+    },
+    {
+      "id": "held_credential",
+      "at_click": {
+        "reason": "denied"
+      },
+      "want": null
+    },
+    {
+      "id": "new_revision",
+      "at_click": {
+        "revision": 2
+      },
+      "want": null
+    },
+    {
+      "id": "different_network",
+      "at_click": {
+        "association": 2
+      },
+      "want": null
+    },
+    {
+      "id": "new_route",
+      "at_click": {
+        "route": 2
+      },
+      "want": null
+    },
+    {
+      "id": "other_owner",
+      "at_click": {
+        "owner": 2
+      },
+      "want": null
+    },
+    {
+      "id": "changed_priority",
+      "at_click": {
+        "target": "phone"
+      },
+      "want": null
+    },
+    {
+      "id": "lost_eligibility",
+      "at_click": {
+        "eligible": false
+      },
+      "want": null
+    },
+    {
+      "id": "new_incident",
+      "at_click": {
+        "incident": 2
+      },
+      "want": null
+    },
+    {
+      "id": "after_verified",
+      "at_click": {
+        "stop": "healthy"
+      },
+      "want": null
+    },
+    {
+      "id": "second_click",
+      "at_click": {
+        "spent": true
+      },
+      "want": null
+    },
+    {
+      "id": "late_cost",
+      "at_click": {
+        "stop": "metered_denied"
+      },
+      "want": null
+    },
+    {
+      "id": "other_request",
+      "at_click": {
+        "stop": "outstanding"
+      },
+      "want": null
+    },
+    {
+      "id": "no_longer_unlocked",
+      "at_click": {
+        "stop": "locked"
+      },
+      "want": null
+    },
+    {
+      "id": "budget_exceeded",
+      "at_click": {
+        "stop": "quota"
+      },
+      "want": null
+    },
+    {
+      "id": "new_evidence",
+      "at_click": {
+        "reason_now": "portal_hint"
+      },
+      "want": null
+    }
+  ],
+  "discovery": [
+    {
+      "id": "stale_original",
+      "flags": [
+        "old_list",
+        "fresh_absent"
+      ],
+      "want": "queue"
+    },
+    {
+      "id": "timeout",
+      "flags": [
+        "old_list",
+        "timeout"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "clicked_disconnect",
+      "flags": [
+        "manual",
+        "fresh_present"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "manual_gone",
+      "flags": [
+        "manual",
+        "fresh_absent"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "windows_first",
+      "flags": [
+        "recovered"
+      ],
+      "want": "verify"
+    },
+    {
+      "id": "lost_access",
+      "flags": [
+        "permission_denied"
+      ],
+      "want": "unknown"
+    },
+    {
+      "id": "cooldown",
+      "flags": [
+        "scan_limit"
+      ],
+      "want": "defer"
+    },
+    {
+      "id": "ambiguous",
+      "flags": [
+        "fresh_present"
+      ],
+      "want": "hold"
+    },
+    {
+      "id": "ambiguous_opted",
+      "flags": [
+        "fresh_present",
+        "opt_in"
+      ],
+      "want": "grace_30"
+    },
+    {
+      "id": "fresh_without_scan",
+      "flags": [
+        "fresh_absent"
+      ],
+      "want": "queue"
+    }
+  ]
+}

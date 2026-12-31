@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T00:51Z",
+  "updated_utc": "2026-12-31T00:55Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -87,15 +87,18 @@
     {
       "commit": "b76f2af",
       "work": "Plan a visible field builder, result checks, deletion and later background sign-in"
+    },
+    {
+      "commit": "40b431e",
+      "work": "Resolve ambiguous Wi-Fi loss, backup expiry, profile changes and one-shot fallback"
     }
   ],
   "progress": [
-    "General sign-in design recorded. Release, risk, architecture and lab records now cover it."
+    "Evidence, operating contracts, lab plans and release estimates recorded. Finite policy model checked."
   ],
   "open_work": [
-    "Offline recovery and incident simulations",
-    "Rehearsal for the user",
-    "Final guide, cross-checks and push"
+    "Finish the local user rehearsal and documentation guide.",
+    "Cross-check final work and confirm main and remote match."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -158,5 +161,14 @@
     "collections": 12,
     "items": 188,
     "device_tests_run": 0
+  },
+  "replay": {
+    "scope": "Finite model only. No application, real WLAN, repair or authorization.",
+    "source": "docs/plan/replay.md",
+    "cases": "docs/plan/cases.json",
+    "output": "docs/plan/replay-results.json",
+    "comparisons": 1206227,
+    "mismatches": 0,
+    "rerun_from_markdown": true
   }
 }
