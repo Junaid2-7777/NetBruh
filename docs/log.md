@@ -158,3 +158,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Compared 20 fixed in-memory pages in each browser channel. The two mismatches from 40 checks were the same Playwright role prediction. A matched follow-up found that both empty plain and password inputs appeared as textboxes. Keep exact native type and owner-approved context in the field contract. Both runs reproduced from the Markdown blocks.
 - The final guide now points to 566 URL keys on 82 hosts, including 494 public documentation and project links that returned HTTP 200. One indexed Apple guide was unavailable directly. Other materials include the confirmed Instagram reel, caption reviews and qualitative reports. No exhaustive coverage or independent-source count is implied.
 - The owner-facing entry is docs/README.md. The live implementation, operator pilot, hardware, battery, installer and field trials belong to a future build. The walkthrough, physical trial plan, measurements, source index and reproducible checks have separate scopes. Use the latest main commit for the complete study.
+
+### 01:34 · Rust selected for Windows
+
+- Recorded the owner's choice in D08, the architecture and the release plan. The initial engineering target is stable Rust on x64 Windows MSVC with Win32.
+- P2 now covers one Rust implementation and its Windows lifecycle tests. The earlier language benchmarks remain available for context.
+- Documentation only. Implementation, live Wi-Fi testing and deployment remain future work.

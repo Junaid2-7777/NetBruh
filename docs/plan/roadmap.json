@@ -1,6 +1,6 @@
 {
   "as_of_utc": "2026-12-31",
-  "scope": "Planning only. Proposed intermediate numbering. The general sign-in builder is requested after v0.1. Its qualification in v0.x is a planning choice. P4, E1 and E2 can be pursued independently of their surrounding work packages once prerequisites are met.",
+  "scope": "Proposed intermediate numbering. The general sign-in builder is requested after v0.1. Its qualification in v0.x is a planning choice. P4, E1 and E2 can be pursued independently of their surrounding work packages once prerequisites are met.",
   "guides": [
     "releases.md",
     "policy.json",
@@ -27,7 +27,7 @@
         "L05",
         "L09"
       ],
-      "exit": "Prove consent, exact saved-profile join, attributed negative evidence and measured runtime choice on a disposable PC.",
+      "exit": "Prove consent, exact saved-profile join, attributed negative evidence and measured Rust worker overhead on a disposable PC.",
       "status": "planned",
       "parallel": [
         "P4"
@@ -251,8 +251,8 @@
     {
       "id": "P2",
       "workstream": "Core",
-      "work": "Replay queued choices, schedule and late results in pure Rust. Build C++ control with same read-only callback and tray exercise.",
-      "evidence": "Equivalent outputs, teardown and resource traces, recorded language decision.",
+      "work": "Replay recovery decisions, timers and late events in Rust. Test read-only Windows callbacks, the native tray and shutdown.",
+      "evidence": "Match the reviewed fixtures. Record clean callback teardown and Windows resource measurements.",
       "engineering_days_if_estimated": [
         3,
         6
@@ -515,5 +515,13 @@
     "Unresolved harmful action, reboot request or device ambiguity",
     "Observer, privacy, cancellation or uninstall failure",
     "Unqualified build, unsupported feature passed off as available, or missing negative controls"
-  ]
+  ],
+  "development": {
+    "language": "Rust",
+    "platform": "Windows",
+    "decision": "D08",
+    "initial_target": "x86_64-pc-windows-msvc",
+    "native_ui": "Win32",
+    "current_scope": "Windows only. Other platforms are deferred."
+  }
 }

@@ -70,12 +70,14 @@
     },
     {
       "id": "D08",
-      "status": "proposed",
-      "horizon": "v0.1",
-      "decision": "Start with native Rust and a C++ control",
-      "rationale": "Test the same Windows boundaries before committing. Keep C as a comparison.",
-      "revisit": "Choose the maintainable slice satisfying safety and whole-process budgets.",
-      "source": "../research/language.md"
+      "status": "owner",
+      "horizon": "current development",
+      "decision": "Build NetBruh in Rust for Windows",
+      "rationale": "The owner selected Rust and a Windows-only development focus. Use one implementation of the recovery policy. Retain the small C and C++ benchmarks as historical measurements.",
+      "revisit": "The Windows implementation must meet the reliability and resource goals. Other operating systems are deferred.",
+      "source": "../research/brief.md",
+      "language": "Rust",
+      "platform": "Windows"
     },
     {
       "id": "D09",

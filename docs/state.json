@@ -1,11 +1,11 @@
 {
   "project": "NetBruh",
   "stage": "Research, product design and planning complete",
-  "updated_utc": "2026-12-31T01:18Z",
+  "updated_utc": "2026-12-31T01:34Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
-  "scope": "Research first, then ideation and planning. No application, system changes or deployment.",
+  "scope": "Research and planning complete. Rust selected for Windows. Documentation only, with no application, system changes or deployment.",
   "workflow": [
     "Maintain Markdown and JSON under docs as work proceeds.",
     "Commit checkpoints, push substantial checkpoints, finish clean on origin/main.",
@@ -16,7 +16,7 @@
     "Distinguish available, saved and open networks. Editable ordered queue limited to previously joined saved profiles. Separate opt-in for open Wi-Fi.",
     "Recover while away even if association survives internet loss. Evaluate escalation after 15 minutes.",
     "Detect browser sign-in, evaluate opening the right site and filling user-provided details safely.",
-    "Compare C against alternatives. Research products, articles, guides, social posts and YouTube transcripts."
+    "Language comparison complete. The owner chose Rust and a Windows-only development focus. Research includes products, articles, guides, social posts and YouTube transcripts."
   ],
   "starting_commit": "b5a2caf",
   "checkpoints": [
@@ -111,6 +111,10 @@
     {
       "commit": "dc17852",
       "work": "Index the research and reconcile links, measurements, release dependencies and planned checks"
+    },
+    {
+      "commit": "6671fb9",
+      "work": "Verify field and submit behavior on inert pages and finish the NetBruh design study"
     }
   ],
   "progress": [
@@ -218,10 +222,18 @@
   },
   "future_build": [
     "P1. Compare Windows alone on a disposable device, same approved profiles, real drops and useful workload progress.",
-    "P2. Prototype the Rust / Win32 path and equivalent C++ control after replaying the saved cases.",
+    "P2. Replay the saved recovery cases in Rust, then verify Win32 callbacks, tray shutdown and resource use.",
     "P3. Prove attributed negative and positive controls on a real approved Wi-Fi path.",
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "The newest study commit can be identified with git log -1 -- docs. Earlier checkpoint IDs are listed here to avoid a self-reference."
+  "latest_checkpoint": "Use git log -1 -- docs for the latest documentation checkpoint. Earlier checkpoint IDs are listed here to avoid a self-reference.",
+  "development": {
+    "language": "Rust",
+    "platform": "Windows",
+    "decision": "D08",
+    "initial_target": "x86_64-pc-windows-msvc",
+    "native_ui": "Win32",
+    "current_scope": "Windows only. Other platforms are deferred."
+  }
 }

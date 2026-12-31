@@ -4,6 +4,8 @@
 
 **v0.1 must be useful on its own.** A signed Windows installer, startup, an ordered recovery list and real verification after a failure. Everything else must earn its way into a later build. The full v0.x goal still includes the dorm watchdog and the Vellore machine connector. All milestone numbers between v0.1 and the v0.x exit are proposed sequence markers, not delivery dates.
 
+**Development target.** Use Rust on Windows. Start with native Win32 on x64 MSVC. Keep the first resource comparison against the same Windows machine with NetBruh disabled. Reserve P2 for the Rust implementation and its lifecycle tests.
+
 ## The first build meeting
 
 Prepare one sacrificial Windows 11 test PC with one physical adapter, two approved saved networks on independently controlled upstreams, a third visible decoy and an observer on another link. Have a way to recover the PC locally. Before writing an installer, time Windows alone in three cases.
@@ -21,7 +23,7 @@ The ranges below are initial planning allowances for one experienced Windows dev
 | ID | Work | Evidence of completion | Days |
 | --- | --- | --- | ---: |
 | P1 | Baseline two test networks and one Windows adapter. Check location grants, exact profile binding, delayed AP and owner intent. | Lab manifest, Windows-only times and denied-path trace. | 2–4 |
-| P2 | Replay queued choices, schedule and late results in pure Rust. Build C++ control with same read-only callback and tray exercise. | Equivalent outputs, teardown and resource traces, recorded language decision. | 3–6 |
+| P2 | Replay recovery decisions, timers and late events in Rust. Test read-only Windows callbacks, the native tray and shutdown. | Match the reviewed fixtures. Record clean callback teardown and Windows resource measurements. | 3–6 |
 | P3 | Calibrate two authorized test controls under real policy. Establish path-specific negative evidence and dual-family timing. | Demonstrate working Ethernet cannot mask failed Wi-Fi. Include proxy and endpoint-down controls. | 3–7 |
 | P4 | Early service-only feasibility spike on a test host, independent of v0.1 packaging. | Identify pre-login consent and authority gaps before designing the machine installer. | 2–4 |
 | A1 | Inventory, witnessed binding, counts, private queue and serialized settings revisions. | Fixture and Windows counts match, including open overlap and repeated profile rows. | 3–5 |

@@ -25,7 +25,7 @@ The first decision is whether to trust the app while absent. Show which backups 
 
 **There are close alternatives.** [wifi-fallback](https://github.com/FYJ2024/wifi-fallback/tree/0df6c6eb8d7718e1fd9c6e91eef7afd33b186169) already has an ordered Windows list. [Thunder](https://github.com/GunturThunder/Thunder-WiFi-Switcher/tree/5846a17e41aa486d2b3326d8ff824a9c2ef23acc) examines link quality. [Wifix](https://github.com/DukeAvi/Wifix/blob/b3c10d12c5e4a18cc20de3da76a706b500bb0f9d/README.md) tackles campus sign-in and recovery. [WiFi Web Login](https://www.wifiweblogin.com/guide.html) lets people teach a portal. The case for NetBruh depends on how reliably an owner can predict the next action, trust it on a metered or shared network and find out what happened afterward. Test those claims against Windows alone and the [closest tools](research/products.md).
 
-**Measure the whole worker.** In [five small Windows worker experiments](research/language.md), the median private memory was about 1.50 MiB for C and C++ and 1.53 MiB for Rust. The C-to-Rust difference was 24 KiB. Start with **native Rust and Win32**, keep C++20 as the control and decide after comparing the same tray, callbacks, cancellation and probes on hardware. C remains viable. Test an idle ceiling of 12 MiB private commit and 0.1% of one logical core for v0.1. Those targets are unproven.
+**Rust on Windows.** The owner selected Rust and is focusing development on Windows. The first target is native Win32 on x64 MSVC. In [five small Windows worker experiments](research/language.md), the median private memory was about 1.50 MiB for C and C++ and 1.53 MiB for Rust. The C-to-Rust difference was 24 KiB. Measure the full Rust tray, callbacks, cancellation and probes on hardware. Test an idle ceiling of 12 MiB private commit and 0.1% of one logical core for v0.1. Those targets are unproven.
 
 **A browser changes the budget.** The [offline browser exercise](research/browser-runtime.md) measured roughly 353 MiB for Chrome plus its driver and 469 MiB for Edge plus its driver on this PC. Run the later browser feature only on demand, then close its entire process tree. Keeping the driver alone would exceed the proposed tray budget. The [form tests](research/lab/forms.md) also caught two wrong predictions about password recognition. Require the native input type and owner-approved field evidence.
 
@@ -33,7 +33,7 @@ The first decision is whether to trust the app while absent. Show which backups 
 
 ## Release order
 
-Only v0.1 and the overall v0.x outcomes are fixed. Intermediate version numbers, targets, timing, safeguards and language are recommendations.
+The current platform and language, v0.1 scope and overall v0.x outcomes are settled. Intermediate version numbers, budgets, timing and safeguards are proposals.
 
 | When | Owner outcome | Where the decision lives |
 | --- | --- | --- |

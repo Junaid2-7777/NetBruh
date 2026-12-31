@@ -4,11 +4,11 @@
 
 **Build the policy once.** In v0.1 a single per-user process owns one selected Wi-Fi adapter. A later machine installation transfers action ownership to one service. The tray then displays state and submits bounded, authenticated requests. It never competes with a second reconnect loop.
 
-## Implementation choice to test
+## Rust on Windows
 
-Use stable **Rust on the MSVC target** for the first slice, with native Windows controls and a small integration layer over the [Microsoft bindings](https://github.com/microsoft/windows-rs). Use typed projections for COM where useful, raw bindings only at audited edges and no asynchronous runtime unless it solves a measured problem. Begin with x64. Avoid a long-lived browser, shell subprocess polling and a custom kernel driver.
+The owner selected Rust for NetBruh and Windows as the current platform. Start with stable **Rust for x64 MSVC** (`x86_64-pc-windows-msvc`), native Win32 controls and a small integration layer over the [Microsoft bindings](https://github.com/microsoft/windows-rs). Use typed projections for COM where useful, raw bindings only at audited edges and no asynchronous runtime unless it solves a measured problem. Avoid a long-lived browser, shell subprocess polling and a custom kernel driver.
 
-Build the same read-only slice in C++20 with scoped Win32 resources. Keep the small C experiment as a footprint reference. Compare build friction, debugger support, callback shutdown, scan permission denial, CPU, wakeups, private bytes, binary distribution and maintainability. If the Rust binding path requires unreviewable lifetime tricks or misses a hard budget that the same C++ slice meets, take C++. If both miss, measure scans, timers, TLS, UI and dependencies before blaming the language. Reassess C if a specific measured platform constraint justifies its additional manual resource management. This is a provisional engineering choice.
+Keep Windows handles, pointer conversions, callbacks and release functions in the Windows adapter. Keep selection and timing code safe and testable without a live radio. Use the same Rust implementation for the tray and later unattended service. Investigate a missed budget by measuring wakeups, scans, TLS, UI and dependencies separately. Only the Windows build is in scope for now.
 
 ## Start with one process
 
