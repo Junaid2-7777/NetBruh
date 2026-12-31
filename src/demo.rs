@@ -3,7 +3,6 @@ use crate::{book::*, engine::*, model::*, view::*};
 use std::sync::Arc;
 
 pub fn sample(t: Time) -> View {
-    let device = [1; 16];
     let mut view = View {
         demo: true,
         time: t,
@@ -12,22 +11,46 @@ pub fn sample(t: Time) -> View {
         startup: Some(true),
         ..View::default()
     };
-    let f = &mut view.facts;
-    f.adapter = Some(device);
-    f.devices = Arc::from([Device {
-        id: device,
-        name: "Sample Wi-Fi 6 adapter".into(),
-    }]);
-    f.link = Link::Joined;
-    f.addressed = true;
-    f.scanned = Some(t.awake.saturating_sub(12));
+    let book = Arc::make_mut(&mut view.book);
+    book.policy.armed = true;
+    book.policy.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
+    view.facts = sample_facts(t, Some(&mut book.policy));
+    book.policy.adapter = view.facts.adapter;
+    book.history.reserve_exact(6);
+    for (ago, event, id) in [
+        (20520, Event::Armed, None),
+        (3700, Event::Lost, Some(2)),
+        (3640, Event::Request, Some(1)),
+        (3638, Event::Joined, Some(1)),
+        (3630, Event::Verified, Some(1)),
+        (3390, Event::Stable, Some(1)),
+    ] {
+        book.log(t.utc - ago, event, id);
+    }
+    view
+}
+
+fn sample_name(name: &str) -> Box<[u16]> {
+    let mut result = Vec::with_capacity(name.encode_utf16().count());
+    result.extend(name.encode_utf16());
+    result.into_boxed_slice()
+}
+
+fn sample_facts(t: Time, mut policy: Option<&mut Policy>) -> Facts {
+    let device = [1; 16];
+    let mut f = Facts {
+        adapter: Some(device),
+        devices: Arc::from([Device {
+            id: device,
+            name: "Sample Wi-Fi 6 adapter".into(),
+        }]),
+        link: Link::Joined,
+        addressed: true,
+        scanned: Some(t.awake.saturating_sub(12)),
+        ..Facts::default()
+    };
     let mut nearby = Vec::with_capacity(7);
     let mut profiles = Vec::with_capacity(20);
-    let book = Arc::make_mut(&mut view.book);
-    let p = &mut book.policy;
-    p.armed = true;
-    p.adapter = Some(device);
-    p.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
     for (n, (name, auth, signal)) in [
         ("Cedar", 9, 92),
         ("Annex", 7, 68),
@@ -41,25 +64,27 @@ pub fn sample(t: Time) -> View {
     .enumerate()
     {
         let choice = Choice {
-            ssid: name.as_bytes().to_vec(),
+            ssid: name.as_bytes().into(),
             auth,
             cipher: if auth == 1 { 0 } else { 4 },
             secured: auth != 1,
         };
-        let profile = if n < 4 {
-            name.encode_utf16().collect()
-        } else {
-            Vec::new()
-        };
+        if n >= 4 {
+            nearby.push(Visible {
+                choice,
+                profile: Box::default(),
+                signal,
+                possible: true,
+            });
+            continue;
+        }
+        let profile = sample_name(name);
         nearby.push(Visible {
             choice: choice.clone(),
             profile: profile.clone(),
             signal,
             possible: true,
         });
-        if n >= 4 {
-            continue;
-        }
         profiles.push(Profile {
             name: profile.clone(),
             scope: 2,
@@ -72,12 +97,14 @@ pub fn sample(t: Time) -> View {
             choice,
         };
         if n == 0 {
-            f.current = Some(key.clone());
+            f.current = Some(Arc::new(key.clone()));
             f.signal = signal;
         }
-        let mut row = Row::new(n as u64 + 1, key, t.utc - 3 * DAY);
-        row.echoes = [t.utc - DAY, t.utc - 2 * DAY];
-        p.rows.push(row);
+        if let Some(p) = policy.as_deref_mut() {
+            let mut row = Row::new(n as u64 + 1, key, t.utc - 3 * DAY);
+            row.echoes = [t.utc - DAY, t.utc - 2 * DAY];
+            p.rows.push(row);
+        }
     }
     // Saved outside the sample's current range. These give the preview a
     // scrollable list without representing any real profiles or credentials.
@@ -100,7 +127,7 @@ pub fn sample(t: Time) -> View {
         "Workshop",
     ] {
         profiles.push(Profile {
-            name: name.encode_utf16().collect(),
+            name: sample_name(name),
             scope: if matches!(name, "Campus lab" | "North Campus") {
                 1
             } else {
@@ -111,23 +138,13 @@ pub fn sample(t: Time) -> View {
     }
     f.nearby = nearby.into();
     f.profiles = profiles.into();
-    for (ago, event, id) in [
-        (20520, Event::Armed, None),
-        (3700, Event::Lost, Some(2)),
-        (3640, Event::Request, Some(1)),
-        (3638, Event::Joined, Some(1)),
-        (3630, Event::Verified, Some(1)),
-        (3390, Event::Stable, Some(1)),
-    ] {
-        book.log(t.utc - ago, event, id);
-    }
-    view
+    f
 }
 
 fn sample_join(v: &mut View, index: usize, requested: bool) {
     // Rebuild only the fixture's radio observations. The user's in-memory
     // approvals, order, grants and event log survive a sample handoff.
-    let mut f = sample(v.time).facts;
+    let mut f = sample_facts(v.time, None);
     let Some(profile) = f.profiles.get(index) else {
         return;
     };
@@ -135,12 +152,12 @@ fn sample_join(v: &mut View, index: usize, requested: bool) {
         return;
     };
     f.signal = network.signal;
-    f.current = Some(Binding {
+    f.current = Some(Arc::new(Binding {
         adapter: [1; 16],
         profile: profile.name.clone(),
         scope: profile.scope,
         choice: network.choice.clone(),
-    });
+    }));
     f.scanned = Some(v.time.awake);
     v.facts = f;
     v.checked = None;
@@ -195,7 +212,7 @@ pub fn change(v: &mut View, a: Action) {
                         .facts
                         .nearby
                         .iter()
-                        .filter(|n| n.choice.ssid != b"Cedar")
+                        .filter(|n| n.choice.ssid.as_ref() != b"Cedar")
                         .cloned()
                         .collect::<Vec<_>>()
                         .into();
@@ -247,7 +264,7 @@ pub fn change(v: &mut View, a: Action) {
         Action::SampleJoin(i) => sample_join(v, i, false),
         Action::SampleAccess => {
             if v.book.policy.adapter.is_some() {
-                v.facts = sample(v.time).facts;
+                v.facts = sample_facts(v.time, None);
                 v.note = Some("Sample location access restored. Windows settings are unchanged.");
             } else {
                 v.note = Some("Sample access is available. Choose an adapter to continue.");
@@ -261,7 +278,7 @@ pub fn change(v: &mut View, a: Action) {
                 Ok(()) => {
                     v.book = Arc::new(book);
                     if select {
-                        v.facts = sample(v.time).facts;
+                        v.facts = sample_facts(v.time, None);
                     }
                     if !v.book.policy.armed {
                         v.checked = None;

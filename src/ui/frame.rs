@@ -272,7 +272,7 @@ impl Canvas {
             } else {
                 self.rect(item.rect)
             };
-            if let (Some(lift), Some(slot)) = (lift, item.drag) {
+            if let (Some(lift), Some(slot)) = (lift, item.slot()) {
                 if slot == lift.slot {
                     if !floating {
                         // The empty, inset slot is the landing position.
@@ -346,7 +346,7 @@ impl Canvas {
                 .items
                 .iter()
                 .enumerate()
-                .find(|(_, item)| item.drag == Some(pick.slot))
+                .find(|(_, item)| item.slot() == Some(pick.slot))
             {
                 control(i, item, true);
             }

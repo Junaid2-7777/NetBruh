@@ -16,12 +16,12 @@ pub enum OptionKey {
 #[derive(Clone)]
 pub enum Change {
     Use(Guid),
-    Add(Binding),
+    Add(Box<Binding>),
     Order(Vec<Id>),
     Forget(Id),
     Set(OptionKey, bool),
-    Hosts(Option<[String; 2]>),
-    Arm(Option<Binding>),
+    Hosts(Option<Box<[String; 2]>>),
+    Arm(Option<Arc<Binding>>),
     Pause,
     Clear,
 }
@@ -135,6 +135,7 @@ pub fn edit(
             }
         }
         Change::Add(key) => {
+            let key = *key;
             if f.can_witness() != Some(&key) || p.adapter != Some(key.adapter) {
                 return Err("Wi-Fi changed. Review the connected network again.");
             }
@@ -203,6 +204,7 @@ pub fn edit(
             }
         },
         Change::Hosts(pair) => {
+            let pair = pair.map(|hosts| *hosts);
             if pair.as_ref().is_some_and(|h| !valid_hosts(h)) {
                 return Err("Use two different public hostnames without https:// or paths.");
             }

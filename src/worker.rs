@@ -143,7 +143,7 @@ impl crate::ui::Driver for Live {
         }));
         View::default()
     }
-    fn action(&mut self, a: Action) -> Option<View> {
+    fn action(&mut self, a: Action, _: &mut View) {
         if matches!(a, Action::Edit(_, Change::Pause)) {
             STOP.store(true, SeqCst);
         }
@@ -151,7 +151,6 @@ impl crate::ui::Driver for Live {
             EXIT.store(true, SeqCst);
         }
         push(Input::Action(a));
-        None
     }
     fn read(&self) -> Option<View> {
         LATEST.lock().unwrap().take()
@@ -336,6 +335,27 @@ impl Owner {
         }
         self.persist(t, false);
     }
+    // Also used when WlanScan itself is denied. Windows may allow
+    // profile reads while withholding permission for nearby networks.
+    fn unavailable(&mut self, t: Time, code: u32) {
+        let devices = std::mem::take(&mut self.facts.devices);
+        self.denied = code == ERROR_ACCESS_DENIED;
+        let issue = if self.denied {
+            "Windows blocked nearby access. Review Location permissions, then retry."
+        } else {
+            "Wi-Fi information unavailable. Waiting for Windows."
+        };
+        self.facts = Facts {
+            adapter: self.book.policy.adapter,
+            devices,
+            issue: Some(issue),
+            ..Default::default()
+        };
+        self.channel = None;
+        self.reopen = t.awake + 15;
+        self.engine.reset(t.awake, false);
+        self.boot_offline = false;
+    }
     // False means the association changed or a fresh snapshot was
     // unavailable. A proposed operation must then be abandoned.
     fn refresh(&mut self, t: Time, stamp: Option<u64>) -> bool {
@@ -360,23 +380,7 @@ impl Owner {
         let mut f = match client.snapshot(&self.book.policy, stamp, &self.facts) {
             Ok(f) => f,
             Err(code) => {
-                let devices = std::mem::take(&mut self.facts.devices);
-                self.denied = code == ERROR_ACCESS_DENIED;
-                let issue = if self.denied {
-                    "Windows blocked nearby access. Review Location permissions, then retry."
-                } else {
-                    "Wi-Fi information unavailable. Waiting for Windows."
-                };
-                self.facts = Facts {
-                    adapter: self.book.policy.adapter,
-                    devices,
-                    issue: Some(issue),
-                    ..Default::default()
-                };
-                self.channel = None;
-                self.reopen = t.awake + 15;
-                self.engine.reset(t.awake, false);
-                self.boot_offline = false;
+                self.unavailable(t, code);
                 return false;
             }
         };
@@ -392,7 +396,9 @@ impl Owner {
                 }
                 let k = &row.key;
                 let mismatch = f.current.as_ref().is_some_and(|key| {
-                    key.profile == k.profile && key.choice.ssid == k.choice.ssid && key != k
+                    key.profile == k.profile
+                        && key.choice.ssid == k.choice.ssid
+                        && key.as_ref() != k
                 });
                 let changed = f.fresh(t.awake) && {
                     let seen = f.nearby.for_ssid(&k.choice.ssid);
@@ -508,7 +514,7 @@ impl Owner {
         let matched = self
             .submitted
             .as_ref()
-            .is_some_and(|key| Some(key) == self.facts.current.as_ref());
+            .is_some_and(|key| Some(key) == self.facts.current.as_deref());
         if (success && matched) || (!success && stable && !matched && t.awake > at) {
             self.engine
                 .finish_join(Arc::make_mut(&mut self.book), t, success, denied);
@@ -888,9 +894,14 @@ impl Owner {
         match e {
             Effect::Scan => {
                 self.scan_expired = false;
-                if client.scan(id).is_err() {
+                if let Err(code) = client.scan(id) {
                     self.engine.scanning = None;
-                    self.note = Some("Nearby scan unavailable. Windows may need location access.");
+                    if code == ERROR_ACCESS_DENIED {
+                        self.unavailable(t, code);
+                    } else {
+                        self.note =
+                            Some("Nearby scan unavailable. Windows may need location access.");
+                    }
                 }
             }
             Effect::Connect(target, mode) => {

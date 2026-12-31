@@ -18,7 +18,7 @@ pub struct Time {
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Choice {
-    pub ssid: Vec<u8>,
+    pub ssid: Box<[u8]>,
     pub auth: i32,
     pub cipher: i32,
     pub secured: bool,
@@ -91,7 +91,7 @@ pub fn clean_wide(s: &[u16]) -> String {
 pub struct Binding {
     pub adapter: Guid,
     // Exact case-sensitive Windows UTF-16, without a terminating NUL.
-    pub profile: Vec<u16>,
+    pub profile: Box<[u16]>,
     pub scope: u32,
     pub choice: Choice,
 }
@@ -244,7 +244,7 @@ impl Policy {
     pub fn current(&self, facts: &Facts) -> Option<&Row> {
         self.rows
             .iter()
-            .find(|r| Some(&r.key) == facts.current.as_ref() && !r.retired && r.enabled)
+            .find(|r| Some(&r.key) == facts.current.as_deref() && !r.retired && r.enabled)
     }
     pub fn rank(&self, id: Id) -> u8 {
         self.rows
@@ -262,7 +262,7 @@ pub struct Device {
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Profile {
-    pub name: Vec<u16>,
+    pub name: Box<[u16]>,
     pub scope: u32,
     pub cost: Cost,
 }
@@ -270,7 +270,7 @@ pub struct Profile {
 #[derive(Clone, PartialEq, Eq)]
 pub struct Visible {
     pub choice: Choice,
-    pub profile: Vec<u16>,
+    pub profile: Box<[u16]>,
     pub possible: bool,
     pub signal: u32,
 }
@@ -296,9 +296,9 @@ impl std::ops::Deref for Nearby {
 
 impl Nearby {
     pub fn for_ssid(&self, ssid: &[u8]) -> &[Visible] {
-        let first = self.partition_point(|v| v.choice.ssid.as_slice() < ssid);
+        let first = self.partition_point(|v| v.choice.ssid.as_ref() < ssid);
         let tail = &self[first..];
-        &tail[..tail.partition_point(|v| v.choice.ssid == ssid)]
+        &tail[..tail.partition_point(|v| v.choice.ssid.as_ref() == ssid)]
     }
 }
 
@@ -319,7 +319,7 @@ pub struct Facts {
     pub devices: Arc<[Device]>,
     pub adapter: Option<Guid>,
     pub link: Link,
-    pub current: Option<Binding>,
+    pub current: Option<Arc<Binding>>,
     pub profiles: Arc<[Profile]>,
     pub nearby: Nearby,
     pub scanned: Option<u64>,
@@ -331,8 +331,9 @@ pub struct Facts {
 }
 
 impl Facts {
+    pub const FRESH_FOR: u64 = 60;
     pub fn recent(stamp: u64, now: u64) -> bool {
-        stamp <= now && now - stamp < 60
+        stamp <= now && now - stamp < Self::FRESH_FOR
     }
     pub fn fresh(&self, now: u64) -> bool {
         self.scanned.is_some_and(|t| Self::recent(t, now))
@@ -347,7 +348,7 @@ impl Facts {
     }
     pub fn can_witness(&self) -> Option<&Binding> {
         self.current
-            .as_ref()
+            .as_deref()
             .filter(|k| self.link == Link::Joined && k.valid() && self.profile(k).is_some())
     }
     pub fn device_name(&self) -> Option<&str> {

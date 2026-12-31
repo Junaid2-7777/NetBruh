@@ -23,9 +23,9 @@ pub enum Notice {
     Route,
     Scan(Guid, bool),
     Changed(Guid),
-    Profiles(Guid, Option<Vec<u16>>),
+    Profiles(Guid, Option<Box<[u16]>>),
     Intent(Guid),
-    Done(Guid, Vec<u16>, Vec<u8>, u32),
+    Done(Guid, Box<[u16]>, Box<[u8]>, u32),
 }
 
 static NOTIFY: OnceLock<fn(Notice)> = OnceLock::new();
@@ -46,8 +46,8 @@ fn guid(b: Guid) -> GUID {
 fn units(s: &[u16]) -> &[u16] {
     &s[..s.iter().position(|v| *v == 0).unwrap_or(s.len())]
 }
-fn trim(s: &[u16]) -> Vec<u16> {
-    units(s).to_owned()
+fn trim(s: &[u16]) -> Box<[u16]> {
+    units(s).into()
 }
 fn nul_name(name: &[u16]) -> Option<[u16; 256]> {
     if name.is_empty() || name.len() >= 256 || name.contains(&0) {
@@ -93,7 +93,7 @@ unsafe extern "system" fn notify(p: *mut L2_NOTIFICATION_DATA, _: *mut c_void) {
                 s.iter()
                     .position(|v| *v == 0)
                     .filter(|n| *n > 0)
-                    .map(|n| s[..n].to_vec())
+                    .map(|n| s[..n].into())
             } else {
                 None
             };
@@ -118,7 +118,7 @@ unsafe extern "system" fn notify(p: *mut L2_NOTIFICATION_DATA, _: *mut c_void) {
                     let profile = ptr::addr_of!((*c).strProfileName).read_unaligned();
                     let ssid = ptr::addr_of!((*c).dot11Ssid).read_unaligned();
                     if let Some(s) = ssid.ucSSID.get(..ssid.uSSIDLength as usize) {
-                        send(Notice::Done(id, trim(&profile), s.to_vec(), reason));
+                        send(Notice::Done(id, trim(&profile), s.into(), reason));
                         return;
                     }
                 }
@@ -327,7 +327,7 @@ impl Client {
             // order and scope. Stable snapshots need no per-name allocations.
             if list.len() == previous.len()
                 && list.iter().zip(previous.iter()).all(|(raw, old)| {
-                    scope(raw) == old.scope && units(&raw.strProfileName) == old.name
+                    scope(raw) == old.scope && units(&raw.strProfileName) == old.name.as_ref()
                 })
             {
                 return Ok(Arc::clone(previous));
@@ -374,7 +374,7 @@ impl Client {
                 }
                 rows.push(Visible {
                     choice: Choice {
-                        ssid: ssid.to_vec(),
+                        ssid: ssid.into(),
                         auth: v.dot11DefaultAuthAlgorithm,
                         cipher: v.dot11DefaultCipherAlgorithm,
                         secured: v.bSecurityEnabled != 0,
@@ -382,7 +382,7 @@ impl Client {
                     profile: if v.dwFlags & WLAN_AVAILABLE_NETWORK_HAS_PROFILE != 0 {
                         trim(&v.strProfileName)
                     } else {
-                        Vec::new()
+                        Box::default()
                     },
                     possible: v.bNetworkConnectable != 0,
                     signal: v.wlanSignalQuality.min(100),
@@ -447,12 +447,12 @@ impl Client {
                 }
                 return Ok(f);
             }
-            let name = trim(&c.strProfileName);
+            let name = units(&c.strProfileName);
             let scope = f
                 .profiles
                 .iter()
                 .find(|p| {
-                    p.name == name
+                    p.name.as_ref() == name
                         && s.bOneXEnabled == 0
                         && matches!(
                             c.wlanConnectionMode,
@@ -467,17 +467,39 @@ impl Client {
                 .ok_or(ERROR_INVALID_DATA)?;
             f.signal = a.wlanSignalQuality.min(100);
             f.addressed = p.hosts.is_none() || addressed(index);
-            f.current = Some(Binding {
-                adapter: active,
-                profile: name,
-                scope,
-                choice: Choice {
-                    ssid: ssid.to_vec(),
-                    auth: s.dot11AuthAlgorithm,
-                    cipher: s.dot11CipherAlgorithm,
-                    secured: s.bSecurityEnabled != 0,
-                },
-            });
+            let (auth, cipher, secured) = (
+                s.dot11AuthAlgorithm,
+                s.dot11CipherAlgorithm,
+                s.bSecurityEnabled != 0,
+            );
+            // Share an identity only after checking every field returned by
+            // Windows. Signal, addressing and effective costs are always new.
+            f.current = previous
+                .current
+                .as_ref()
+                .filter(|k| {
+                    k.adapter == active
+                        && k.scope == scope
+                        && k.profile.as_ref() == name
+                        && k.choice.ssid.as_ref() == ssid
+                        && k.choice.auth == auth
+                        && k.choice.cipher == cipher
+                        && k.choice.secured == secured
+                })
+                .cloned()
+                .or_else(|| {
+                    Some(Arc::new(Binding {
+                        adapter: active,
+                        profile: name.into(),
+                        scope,
+                        choice: Choice {
+                            ssid: ssid.into(),
+                            auth,
+                            cipher,
+                            secured,
+                        },
+                    }))
+                });
         }
         // Restrict WCM calls to approved profiles and the associated profile.
         for i in 0..f.profiles.len() {

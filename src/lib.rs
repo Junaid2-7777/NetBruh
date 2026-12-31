@@ -11,20 +11,19 @@ pub fn desktop() {
     ui::run(worker::Live::new());
 }
 
-struct Offline(view::View);
+struct Offline;
 impl ui::Driver for Offline {
     const OFFLINE: bool = true;
     fn begin(&mut self, _: isize, _: bool) -> view::View {
-        self.0.clone()
+        demo::sample(win::now())
     }
-    fn action(&mut self, a: view::Action) -> Option<view::View> {
-        demo::change(&mut self.0, a);
-        Some(self.0.clone())
+    fn action(&mut self, a: view::Action, current: &mut view::View) {
+        demo::change(current, a);
     }
     fn read(&self) -> Option<view::View> {
         None
     }
 }
 pub fn preview() {
-    ui::run(Offline(demo::sample(win::now())));
+    ui::run(Offline);
 }

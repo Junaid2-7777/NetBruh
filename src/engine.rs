@@ -183,7 +183,7 @@ pub struct Engine {
     next_slot: u64,
     next_check: u64,
     observed: bool,
-    last_key: Option<Binding>,
+    last_key: Option<Arc<Binding>>,
 }
 
 impl Engine {
@@ -316,7 +316,7 @@ impl Engine {
                     .policy
                     .rows
                     .iter()
-                    .find(|r| r.enabled && !r.retired && Some(&r.key) == old.as_ref())
+                    .find(|r| r.enabled && !r.retired && Some(&r.key) == old.as_deref())
                 {
                     self.incident = Incident::default();
                     self.dropped = Some((r.key.choice.clone(), now));

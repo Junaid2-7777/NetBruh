@@ -170,7 +170,7 @@ impl<D: Driver> App<D> {
             if create || reflow || old.is_some_and(|prev| prev.rect != item.rect) {
                 place(h, self.canvas.rect(item.rect));
             }
-            if item.drag.is_some() && item.drag == self.focus {
+            if item.slot().is_some() && item.slot() == self.focus {
                 wanted = Some(i);
             }
         }

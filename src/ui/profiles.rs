@@ -220,7 +220,7 @@ impl Rows {
                 } else {
                     "Join once in Windows"
                 };
-                (i as i32 * ROW - clipped, profile.name.as_slice(), hint)
+                (i as i32 * ROW - clipped, profile.name.as_ref(), hint)
             })
     }
     pub fn accessible(&self) -> String {

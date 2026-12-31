@@ -97,6 +97,7 @@ pub struct Dialog {
 #[derive(Clone)]
 pub enum Click {
     Go(Page),
+    NetworkRow(Id, usize),
     Navigate(Page),
     Discard(Page),
     Fullscreen,
@@ -179,7 +180,15 @@ pub struct Item {
     pub style: Style,
     pub click: Click,
     pub start: usize,
-    pub drag: Option<usize>,
+}
+
+impl Item {
+    pub fn slot(&self) -> Option<usize> {
+        match self.click {
+            NetworkRow(_, slot) => Some(slot),
+            _ => None,
+        }
+    }
 }
 #[derive(Default)]
 pub struct Scene {
@@ -189,6 +198,8 @@ pub struct Scene {
     // controls with no drawn content (native text fields).
     pub controls: BlockArt,
     pub pages: Option<(usize, usize, usize)>,
+    // Milliseconds until a visible label can change. Zero means no timer.
+    pub next_label: u32,
     // Indices at which the scrolling content begins in the two draw lists.
     pub body_start: (usize, usize),
 }
@@ -212,6 +223,14 @@ pub struct State {
     pub onboarded: bool,
     pub collapsed: bool,
     pub saved: super::profiles::Search,
+}
+
+pub(super) fn move_row(rows: &mut [Id], from: usize, to: usize) {
+    if from < to {
+        rows[from..=to].rotate_left(1);
+    } else if from > to {
+        rows[to..=from].rotate_right(1);
+    }
 }
 
 impl State {
@@ -238,7 +257,16 @@ impl State {
     pub fn edit(&self, c: Change, go: Option<Page>) -> Click {
         apply(Action::Edit(self.view.book.policy.revision, c), go)
     }
-    pub fn update(&mut self, mut v: View) {
+    pub fn update(&mut self, v: View) {
+        let profiles_changed = self.page == Add
+            && (v.book.policy.revision != self.view.book.policy.revision
+                || v.facts.current != self.view.facts.current
+                || v.facts.profiles != self.view.facts.profiles);
+        self.view = v;
+        self.sync_view(profiles_changed);
+    }
+    pub fn sync_view(&mut self, profiles_changed: bool) {
+        let v = &mut self.view;
         if !self.onboarded && (v.book.policy.adapter.is_some() || v.status == Status::Store) {
             self.page = Dash;
             self.onboarded = true;
@@ -252,14 +280,9 @@ impl State {
         if let Some(n) = v.note.take() {
             self.note = Some(n.into());
         }
-        if self.page == Add
-            && (v.book.policy.revision != self.view.book.policy.revision
-                || v.facts.current != self.view.facts.current
-                || v.facts.profiles != self.view.facts.profiles)
-        {
-            self.saved.refresh(&v, false);
+        if self.page == Add && profiles_changed {
+            self.saved.refresh(v, false);
         }
-        self.view = v;
     }
     pub fn order_dirty(&self) -> bool {
         let policy = &self.view.book.policy;
@@ -324,8 +347,8 @@ impl State {
         if self.page != Order || i >= self.draft.len() || j >= self.draft.len() {
             return;
         }
-        let id = self.draft.remove(i);
-        self.draft.insert(j, id);
+        let id = self.draft[i];
+        move_row(&mut self.draft, i, j);
         if !(self.offset..self.offset + ORDER_PAGE).contains(&j) {
             self.offset = (j / ORDER_PAGE) * ORDER_PAGE;
         }
@@ -404,6 +427,33 @@ impl State {
                 }
             }
         }
+        if !D::OFFLINE && self.dialog.is_none() {
+            // These pages show the eligibility of approved networks. Losing
+            // scan evidence or a calibration can change a row or a count.
+            let v = &self.view;
+            let p = &v.book.policy;
+            if matches!(self.page, Dash | Add | Order | Details(_) | Arm)
+                && v.facts.fresh(v.time.awake)
+            {
+                if let Some(at) = v.facts.scanned {
+                    scene.refresh_in(Facts::FRESH_FOR - (v.time.awake - at));
+                }
+            }
+            if p.hosts.is_some() && matches!(self.page, Dash | Order | Details(_) | Arm) {
+                for row in &p.rows {
+                    if !row.calibrated(v.time.utc) {
+                        continue;
+                    }
+                    let left = row.expires() - v.time.utc;
+                    if self.page == Arm || self.page == Details(row.id) {
+                        // "Retest in Nd" rounds up.
+                        scene.refresh_in(1 + (left - 1) % DAY);
+                    } else if row.enabled && !row.retired && matches!(self.page, Dash | Order) {
+                        scene.refresh_in(left);
+                    }
+                }
+            }
+        }
         if form {
             scene.fit_form(width);
         }
@@ -470,7 +520,7 @@ fn row_state(q: &Queue<'_>, r: &crate::model::Row) -> &'static str {
     if !r.enabled {
         return Block::Disabled.label();
     }
-    if q.facts.current.as_ref() == Some(&r.key) {
+    if q.facts.current.as_deref() == Some(&r.key) {
         if q.policy.hosts.is_some() && !r.calibrated(q.time.utc) {
             return "Needs a test";
         }
@@ -512,6 +562,18 @@ pub fn redacted(view: &View) -> String {
 }
 
 impl Scene {
+    fn refresh_in(&mut self, seconds: u64) {
+        if seconds == 0 {
+            return;
+        }
+        // Win32 caps SetTimer at a signed 32-bit interval. Very long
+        // calibrations are re-evaluated at that boundary.
+        let delay = seconds.saturating_mul(1000).min(i32::MAX as u64) as u32;
+        if self.next_label == 0 || delay < self.next_label {
+            self.next_label = delay;
+        }
+    }
+
     pub fn content(&self, i: usize) -> std::ops::Range<usize> {
         let end = self
             .items
@@ -541,7 +603,7 @@ impl Scene {
             }
         }
         for (i, (a, b)) in self.items.iter().zip(&old.items).enumerate() {
-            if a.drag != b.drag {
+            if a.slot() != b.slot() {
                 return None;
             }
             if self.controls.art[self.content(i)] != old.controls.art[old.content(i)] {
@@ -565,7 +627,6 @@ impl Scene {
             style,
             click,
             start: self.controls.art.len(),
-            drag: None,
         });
         &mut self.controls
     }
@@ -761,11 +822,13 @@ impl Scene {
             .checked
             .filter(|(when, _)| active && v.time.awake.saturating_sub(*when) <= 132)
         {
-            format!(
-                "{}   ·   {}",
-                k.text(),
-                age(v.time.awake.saturating_sub(when))
-            )
+            let elapsed = v.time.awake.saturating_sub(when);
+            self.refresh_in(if elapsed < 60 {
+                5.min(60 - elapsed)
+            } else {
+                (60 - elapsed % 60).min(133 - elapsed)
+            });
+            format!("{}   ·   {}", k.text(), age(elapsed))
         } else if active {
             "Wi-Fi connected   ·   Internet unchecked".into()
         } else {
@@ -938,7 +1001,7 @@ impl Scene {
             return;
         }
         for (i, row) in p.rows.iter().enumerate().skip(start).take(4) {
-            let current = f.current.as_ref() == Some(&row.key);
+            let current = f.current.as_deref() == Some(&row.key);
             let reason = row_state(&q, row);
             let name = row.name();
             let signal = if f.fresh(v.time.awake) {
@@ -1030,6 +1093,9 @@ impl Scene {
     fn refresh_button(&mut self, v: &View, r: Bounds) {
         let left = v.scan_after.saturating_sub(v.time.awake);
         if left > 0 || v.scanning {
+            if !v.scanning {
+                self.refresh_in(left.min(5));
+            }
             self.base.right(
                 r,
                 Mono,
@@ -1043,6 +1109,7 @@ impl Scene {
             );
         } else {
             let title = if let Some(at) = v.facts.scanned.filter(|_| v.facts.fresh(v.time.awake)) {
+                self.refresh_in(5);
                 format!("Refresh · {}", age(v.time.awake.saturating_sub(at)))
             } else {
                 "Refresh nearby".into()
@@ -1143,7 +1210,9 @@ impl Scene {
                     | Status::Late
             )
         }) {
-            format!("Recheck in {}s", due.saturating_sub(v.time.awake))
+            let left = due.saturating_sub(v.time.awake);
+            self.refresh_in(left.min(1));
+            format!("Recheck in {left}s")
         } else if let Some(r) = backup {
             format!(
                 "{}   →   {}",
@@ -1482,7 +1551,7 @@ impl Scene {
             } else {
                 let click=confirm(format!("Approve {}?",k.choice.label()),
                     format!("Save this {} profile for this adapter. Review data and open network permissions separately.\n\nA replacement with identical details can look the same while NetBruh is closed. You can forget approval at any time.",k.choice.security()),
-                    "Save approval",false,s.edit(Change::Add(k.clone()),Some(Dash)));
+                    "Save approval",false,s.edit(Change::Add(Box::new(k.clone())),Some(Dash)));
                 self.labeled(
                     [right - 229, 185, 209, 44],
                     Mark::Plus,
@@ -1606,13 +1675,12 @@ impl Scene {
             let label = format!("{name}, position {} of {total}, {reason}", i + 1);
             let up = (i > 0).then(|| format!("Move {name} up"));
             let down = (i + 1 < total).then(|| format!("Move {name} down"));
-            let body = self.item([24, y, 592, 54], label, Tile, Go(Details(r.id)));
+            let body = self.item([24, y, 592, 54], label, Tile, NetworkRow(r.id, i));
             body.icon(13, 19, 16, Mark::Grip, DIM);
             body.text([48, 0, 38, 53], Code, 16, YELLOW, format!("{:02}", i + 1));
             body.text([92, 0, 272, 53], Bold, 17, TEXT, name);
             body.right([373, 0, 190, 53], Normal, 15, DIM, reason);
             body.icon(568, 20, 14, Mark::Forward, DIM);
-            self.items.last_mut().unwrap().drag = Some(i);
             if let Some(label) = up {
                 self.icon([623, y, 51, 54], label, Mark::Up, Outline, Move(i, -1));
             }
@@ -1685,13 +1753,21 @@ impl Scene {
         } else {
             format!("    /    {reason}")
         };
+        let elapsed = v.time.utc.saturating_sub(r.witnessed);
+        let unit = match elapsed {
+            0..60 => 30,
+            60..3600 => 60,
+            3600..DAY => 3600,
+            _ => DAY,
+        };
+        self.refresh_in(unit - elapsed % unit);
         self.heading(
             r.name(),
             format!(
                 "{}    /    {}    /    Approved {}{suffix}",
                 r.key.choice.security(),
                 cost.label(),
-                age(v.time.utc.saturating_sub(r.witnessed))
+                age(elapsed)
             ),
         );
         self.base.text(
@@ -1836,6 +1912,9 @@ impl Scene {
             },
         );
         let list = &v.book.history;
+        if !export && !list.is_empty() {
+            self.refresh_in(DAY - v.time.utc % DAY);
+        }
         let start = self.pager(s.offset, list.len(), 7, 584, 75);
         if list.is_empty() {
             self.base
@@ -2077,6 +2156,7 @@ impl Scene {
         if let Some(label) = hold {
             self.base.right(b, Bold, 15, DIM, label);
         } else if v.test_after > v.time.awake {
+            self.refresh_in((v.test_after - v.time.awake).min(5));
             self.base.right(
                 b,
                 Mono,

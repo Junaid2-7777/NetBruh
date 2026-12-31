@@ -645,7 +645,7 @@ impl Canvas {
         }
         self.art(dc, body);
         if item
-            .drag
+            .slot()
             .is_some_and(|row| self.lift.get().is_some_and(|lift| lift.slot == row))
         {
             self.outline(dc, [0, 0, w, h], YELLOW);

@@ -143,6 +143,9 @@ impl Plan {
         } else {
             // Single-family paths already run off the owner thread. The
             // socket is deadline-bound, so an extra thread and queue buy nothing.
+            if !(self.valid)(self.generation) {
+                return Err(R::Unclear);
+            }
             connect(first, self.index, finish).map(|socket| (first, socket))
         };
         let answer = match connected {

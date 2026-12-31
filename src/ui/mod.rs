@@ -69,7 +69,7 @@ pub trait Driver {
     // cannot route a click into a live settings or Wi-Fi implementation.
     const OFFLINE: bool = false;
     fn begin(&mut self, window: isize, tray: bool) -> View;
-    fn action(&mut self, a: Action) -> Option<View>;
+    fn action(&mut self, a: Action, current: &mut View);
     fn read(&self) -> Option<View>;
 }
 
@@ -245,6 +245,10 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
             PostQuitMessage(0);
             return 0;
         }
+        WM_TIMECHANGE => {
+            // Recompute UTC day and expiry labels if the wall clock jumps.
+            PostMessageW(h, WM_TIMER, 1, 0);
+        }
         WM_DPICHANGED | WM_SETTINGCHANGE | WM_DISPLAYCHANGE => {
             PostMessageW(h, REDRAW, 0, 0);
         }
@@ -384,8 +388,9 @@ struct App<D: Driver> {
 
 impl<D: Driver> App<D> {
     fn send(&mut self, a: Action) {
-        if let Some(v) = self.driver.action(a) {
-            self.state.update(v);
+        self.driver.action(a, &mut self.state.view);
+        if D::OFFLINE {
+            self.state.sync_view(true);
         }
     }
     unsafe fn fields(&self) -> Option<[String; 2]> {
@@ -413,46 +418,6 @@ impl<D: Driver> App<D> {
             .filter(|&i| self.scene.items[i].style.is_edit())
             .map(|_| SendMessageW(focus, EM_GETSEL, 0, 0) as usize);
         self.reflow = Some(WindowFocus { index, selection });
-    }
-    unsafe fn clock(&mut self) {
-        if D::OFFLINE {
-            return;
-        }
-        // Timers exist solely to render a changing label in a visible window.
-        // The worker, not the UI, owns scheduling of any connection or check.
-        use crate::engine::Status;
-        let v = &mut self.state.view;
-        v.time = win::now();
-        let now = v.time.awake;
-        let tick = match self.state.page {
-            _ if self.state.dialog.is_some() => 0,
-            Page::Dash
-                if v.until.is_some_and(|d| d > now)
-                    && matches!(
-                        v.status,
-                        Status::Waiting
-                            | Status::Backoff
-                            | Status::Miss
-                            | Status::Joining
-                            | Status::Settling
-                            | Status::Addressing
-                            | Status::Late
-                    ) =>
-            {
-                1000
-            }
-            Page::Dash | Page::Add if v.scan_after > now || v.facts.fresh(now) => 5000,
-            Page::Dash if v.checked.is_some_and(|(t, _)| now.saturating_sub(t) <= 132) => 5000,
-            Page::Details(_) | Page::Checks if v.test_after > now => 5000,
-            Page::Arm | Page::Order if v.facts.fresh(now) => 5000,
-            Page::Details(_) | Page::Arm | Page::Order | Page::History => 30000,
-            _ => 0,
-        };
-        if tick == 0 {
-            KillTimer(self.h, 1);
-        } else {
-            SetTimer(self.h, 1, tick, None);
-        }
     }
     unsafe fn start_intro(&mut self) {
         if self.canvas.contrast {
@@ -507,8 +472,18 @@ impl<D: Driver> App<D> {
         } else {
             self.stop_intro();
             self.usage.start(self.h, &self.canvas);
-            self.clock();
-            Rc::new(self.state.display::<D>(&self.canvas, self.state.rail()))
+            if !D::OFFLINE {
+                self.state.view.time = win::now();
+            }
+            let scene = self.state.display::<D>(&self.canvas, self.state.rail());
+            if !D::OFFLINE {
+                if scene.next_label != 0 {
+                    SetTimer(self.h, 1, scene.next_label, None);
+                } else if self.scene.next_label != 0 {
+                    KillTimer(self.h, 1);
+                }
+            }
+            Rc::new(scene)
         };
         let layout = self.intro.is_none().then_some((
             self.state.page,
@@ -547,7 +522,7 @@ impl<D: Driver> App<D> {
                 .items
                 .iter()
                 .zip(&self.scene.items)
-                .all(|(a, b)| a.name == b.name && a.start == b.start && a.drag == b.drag)
+                .all(|(a, b)| a.name == b.name && a.start == b.start && a.slot() == b.slot())
         {
             if self.motion.is_none() {
                 DISPLAY.with(|d| d.replace(Some((self.canvas.clone(), next.clone()))));
@@ -824,6 +799,7 @@ impl<D: Driver> App<D> {
                 self.state.go(page);
             }
             Go(page) => self.state.go(page),
+            NetworkRow(id, _) => self.state.go(Page::Details(id)),
             Return if self.state.dialog.is_some() => self.state.dialog = None,
             Return if self.state.page == Page::Dash || self.state.page == Page::Welcome => {
                 self.hide();
@@ -938,7 +914,9 @@ impl<D: Driver> App<D> {
                         body: body.into(),
                         label: "Use these hosts".into(),
                         danger: false,
-                        action: self.state.edit(Change::Hosts(Some(pair)), Some(Page::Dash)),
+                        action: self
+                            .state
+                            .edit(Change::Hosts(Some(Box::new(pair))), Some(Page::Dash)),
                     });
                 }
             }
@@ -1147,7 +1125,7 @@ impl<D: Driver> App<D> {
                     && (key == VK_UP || key == VK_DOWN)
                     && self.state.page == Page::Order
                 {
-                    if let Some(row) = i.and_then(|i| self.scene.items[i].drag) {
+                    if let Some(row) = i.and_then(|i| self.scene.items[i].slot()) {
                         self.click(Click::Move(row, if key == VK_UP { -1 } else { 1 }));
                     }
                 } else if key == VK_NEXT || key == VK_PRIOR {
