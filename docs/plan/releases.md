@@ -8,7 +8,9 @@
 
 ## Development status · 31 December 2026
 
-The [v0.1.2 snapshot](../desktop.md) follows the v0.1.1 source baseline. It builds two native executables. Both tags identify development source. The [preview memory readings](../desktop.md#preview-memory) cover the interface only. The default development launch is a fictional preview with no Wi-Fi worker. The second executable includes the owner thread and recovery implementation. Only the preview has been opened for visual review. P1, live portions of P2, P3 and the release gates below remain pending. The live app starts with link loss only. Verified mode needs two authorized destinations and per-network setup.
+The [v0.1.3 snapshot](../desktop.md) adds direct dragging, saved profile search and process meters. The three tags from v0.1.1 through v0.1.3 identify development source. The [preview memory readings](../desktop.md#preview-memory) cover the v0.1.1 and v0.1.2 interfaces only.
+
+The default development launch is a fictional preview with no Wi-Fi worker. The second executable includes the owner thread and recovery implementation. Only the preview has been opened for visual review. P1, live portions of P2, P3 and the release gates below remain pending. The live app starts with link loss only. Verified mode needs two authorized destinations and per-network setup.
 
 ## The first hardware trial
 

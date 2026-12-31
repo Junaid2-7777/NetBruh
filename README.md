@@ -2,7 +2,7 @@
 
 A small Windows tray app that tries your approved Wi-Fi networks in order when a connection fails. Windows keeps the passwords. You choose the backups, the order and when recovery is allowed.
 
-**0.1.2** · Rust and Win32 · Windows x64 · Unsigned development build
+**0.1.3** · Rust and Win32 · Windows x64 · Unsigned development build
 
 [Windows guide](docs/desktop.md) · [Launch animation](docs/product/desktop-launch.gif) · [Fullscreen](docs/product/desktop-fullscreen.jpeg) · [Mascots](branding/README.md) · [Research and plans](docs/README.md)
 
@@ -13,13 +13,16 @@ A small Windows tray app that tries your approved Wi-Fi networks in order when a
 Open **`NetBruh-Preview.exe`** from your build folder. It uses fictional networks in memory and has no Wi-Fi worker. Closing the preview discards sample changes.
 
 - Select **Offline preview** in the title bar for [first launch](docs/product/desktop-setup.jpeg), an empty order, a dropped connection, a sign-in prompt or unavailable location access.
-- Open **Recovery order**. Drag a network, use its arrows or press **Ctrl + ↑ / ↓** on a selected row. Choose **Save order** to apply the change to the sample.
+- Open [Recovery order](docs/product/desktop-order.jpeg). Drag a row by its name or grip, use its arrows or press **Ctrl + ↑ / ↓**. The row follows the pointer and its neighbors slide aside. **Save order** applies your changes to the sample.
+- Choose [Other saved profiles](docs/product/desktop-profiles.jpeg) or press **Ctrl + F** in Recovery order. Search by name, scroll with the wheel or drag the yellow scrollbar. **Esc** clears a search.
 - Open **Outage preview** to see which backup qualifies next. Each skipped choice shows its reason.
 - In **Settings → Sample Wi-Fi settings**, change the fictional connection. **History** has a redacted clipboard preview.
 
-Click the **NetBruh logo** at the top left or press **Ctrl + B** to collapse or expand the sidebar. Hover over an icon for its [section name](docs/product/desktop-tooltip.jpeg). Use **F11** or **Alt + Enter** for fullscreen. Both options are also in **Settings**.
+Click the **NetBruh logo** or press **Ctrl + B** to collapse or expand the sidebar. Hover over an icon for its [section name](docs/product/desktop-tooltip.jpeg). **F11** and **Alt + Enter** fill the available desktop while leaving room for the Windows taskbar. Both display options are also in **Settings**.
 
-The three Wi-Fi bands in the mascot’s hair light up on first open. **Esc** skips the intro. To see it again, choose **About NetBruh → Replay launch animation**.
+The expanded sidebar shows the version below the wordmark. At the bottom, the [CPU and RAM meters](docs/desktop.md#sidebar-and-windows-icons) show NetBruh’s own usage. All ten slashes light up at 1%.
+
+Three Wi-Fi bands light up in the **Big NetBruh Head** on first open. **Esc** skips the intro. The **Small NetBruh Head** identifies the app in Explorer, the taskbar and the hidden-icons panel.
 
 ## The live build
 
@@ -27,7 +30,7 @@ The three Wi-Fi bands in the mascot’s hair light up on first open. **Esc** ski
 
 Closing the live window leaves the tray running. **Pause recovery** stops new requests. **Exit NetBruh** ends the session. Windows may complete a request it already accepted.
 
-Only the isolated preview was used for visual review. See [preview memory readings](docs/desktop.md#preview-memory) for a comparison with v0.1.1. Live wireless behavior, startup, checks, resource use and device compatibility await verification. The [v0.1.1](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.1) and [v0.1.2](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.2) tags mark source snapshots. No installer or signed build has been distributed.
+Only the isolated preview was used for visual review. The [earlier memory comparison](docs/desktop.md#preview-memory) covers v0.1.1 and v0.1.2. Live wireless behavior, startup, checks, resource use and device compatibility await verification. [v0.1.1](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.1), [v0.1.2](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.2) and [v0.1.3](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.3) are source snapshots. No installer or signed build has been distributed.
 
 ## Build locally
 
