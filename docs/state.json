@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "research",
-  "updated_utc": "2026-12-31T00:12Z",
+  "updated_utc": "2026-12-31T00:14Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -43,12 +43,16 @@
     {
       "commit": "2a9411b",
       "work": "Compare five Windows runtimes with reproducible offline measurements"
+    },
+    {
+      "commit": "4f9860c",
+      "work": "Define Windows recovery boundaries and record the Vellore boot requirement"
     }
   ],
   "progress": [
-    "Dorm reel floor, nine video tracks, social and implementation comparisons recorded.",
-    "Measured five small desktop workers. Results and sources on main.",
-    "Windows feasibility evidence recorded. VIT pilot clarification supersedes the historical policy inference."
+    "Core field work, feedback, market, Windows, reachability, remote readiness and portal evidence on disk.",
+    "Reproducible five-runtime comparison documented.",
+    "Further technical evidence for the Vellore connector, distribution and ambitious later options in progress."
   ],
   "open_work": [
     "Research authorized Vellore hostel pre-sign-in connector, deployment and recovery dependencies.",
@@ -77,5 +81,10 @@
     "requirement": "Automatically reauthenticate with the enrolled owner's authorization, including after a reboot before Windows sign-in.",
     "scope": "Plan the connector. Do not collect credentials or access a live portal during research.",
     "release_status": "Required in v0.x. No device or site demonstration yet."
+  },
+  "release_scope": {
+    "v0_1": "Pure ranked recovery for previously joined, approved saved Wi-Fi networks on loss of link or usable internet. No portal login.",
+    "v0_x": "Deliver full unattended watchdog and VIT Vellore hostel authorization after cold boot before sign-in.",
+    "beyond": "Extensive forward-looking ideation and planning beyond beta."
   }
 }

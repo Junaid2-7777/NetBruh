@@ -1,0 +1,173 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "scope": "Purposive public examples with relevant outcomes. Dates refer to published reports, not necessarily incident dates.",
+  "verification": "Read GitHub issues and replies, the vendor support thread, a review and community posts. Cross-checked product documentation where linked. Reddit dates come from indexed date labels paired with the linked posts. No device tests, prevalence estimates or independent confirmation of outcomes.",
+  "cases": [
+    {
+      "id": "F01",
+      "category": "Windows and the unattended PC",
+      "product": "Wifinian",
+      "source_type": "issue 39",
+      "source": "https://github.com/emoacht/Wifinian/issues/39",
+      "date": "2025-04-07",
+      "experience": "With LAN attached, Wi-Fi returned after login. The owner wanted a headless PC to reconnect before login after a power cut.",
+      "outcome": "On 9 April the maintainer explained that the app controls the OS auto-connect setting. The issue closed on 17 May 2025.",
+      "limit": "The discussion left the pre-login problem unresolved.",
+      "reproduction_question": "During a cold boot with Ethernet attached but no upstream access, does the approved Wi-Fi path become usable before sign-in?"
+    },
+    {
+      "id": "F02",
+      "category": "Windows and the unattended PC",
+      "product": "Wifinian",
+      "source_type": "issue 45",
+      "source": "https://github.com/emoacht/Wifinian/issues/45",
+      "date": "2026-03-27",
+      "experience": "After months of intermittent disconnects, an owner valued the manual connection UI and requested automatic retries on the same network.",
+      "outcome": "The request was still open without replies at review.",
+      "limit": "No adapter trace explains the interruptions.",
+      "reproduction_question": "When an access point returns, how long until Windows alone, a manual click and an approved retry each restore usable access?"
+    },
+    {
+      "id": "F03",
+      "category": "Windows and the unattended PC",
+      "product": "Wifinian",
+      "source_type": "issue 12",
+      "source": "https://github.com/emoacht/Wifinian/issues/12",
+      "date": "2021-03-30",
+      "experience": "After overnight sleep, a user reported crashes or a disappearing tray icon.",
+      "outcome": "The maintainer investigated an exception and recommended 2.8.1. The reporter confirmed success on 2 April 2021.",
+      "limit": "A short trial on one PC cannot explain every silent exit.",
+      "reproduction_question": "After repeated overnight resumes, do the tray, monitor and remote heartbeat all recover without a click?"
+    },
+    {
+      "id": "F04",
+      "category": "Windows and the unattended PC",
+      "product": "NetSetMan",
+      "source_type": "support thread",
+      "source": "https://www.netsetman.com/support/viewtopic.php?pid=4358",
+      "date": "2021-05-12",
+      "experience": "After docking, the switch back to wired sometimes ran only when someone interacted with the tray. A June follow-up described testing on ten Windows 10 laptops.",
+      "outcome": "Support could not reproduce the symptom. On 16 July the reporter said it persisted on 5.0.6.",
+      "limit": "All machines came from one fleet with onboard and dock Ethernet in use.",
+      "reproduction_question": "With the window hidden, compare docking, a direct cable and one omitted adapter event. Does the next scheduled check reconcile all interfaces without a UI refresh?"
+    },
+    {
+      "id": "F05",
+      "category": "Monitors and outage records",
+      "product": "Net Uptime Monitor",
+      "source_type": "community post",
+      "source": "https://www.reddit.com/r/HomeNetworking/comments/1ruwrr0",
+      "date": "2026-03-16",
+      "experience": "During a reported interruption, incoming call audio continued but others could no longer hear the user. Router administration often still worked while ping failed.",
+      "outcome": "The reporter described effects across wired and Wi-Fi devices. The thread was marked unsolved.",
+      "limit": "Buffered audio and different protocols leave the direction and cause of failure uncertain.",
+      "reproduction_question": "With ping blocked, then with brief upstream loss, can the report distinguish a failed test from a lost Wi-Fi association?"
+    },
+    {
+      "id": "F06",
+      "category": "Monitors and outage records",
+      "product": "Net Uptime Monitor",
+      "source_type": "community reply",
+      "source": "https://www.reddit.com/r/HomeNetworking/comments/1w3p3y8/comment/p71suoc/",
+      "date": "2026-08-31",
+      "experience": "A commenter recalled sharing a two-week log with the ISP after repeated unsuccessful calls. They reported over 70 interruptions longer than two minutes.",
+      "outcome": "The commenter said the provider found a street-side fault, repaired it and the interruptions stopped.",
+      "limit": "No raw log or provider records accompany the recollection.",
+      "reproduction_question": "Can support reconstruct start, end, duration, affected path and collection gaps from a redacted export without a claim of proven ISP fault?"
+    },
+    {
+      "id": "F07",
+      "category": "Monitors and outage records",
+      "product": "Healthchecks",
+      "source_type": "issue 363",
+      "source": "https://github.com/healthchecks/healthchecks/issues/363",
+      "date": "2020-04-29",
+      "experience": "In a self-hosted deployment, test messages arrived but actual check failures never produced notifications.",
+      "outcome": "The reporter confirmed delivery the same day after keeping the alert worker running.",
+      "limit": "This was a deployment error on a self-hosted instance. It says nothing about the hosted service’s reliability.",
+      "reproduction_question": "On an isolated test receiver, can one successful integration test hide a failed alert worker? Does a deliberately missed check reach the owner?"
+    },
+    {
+      "id": "F08",
+      "category": "Hardware watchdogs",
+      "product": "Keep Connect",
+      "source_type": "seller-hosted review",
+      "source": "https://www.johnson-creative.com/shop/keep-connect/keep-connect-auto-router-rebooter/",
+      "date": "2024-04-07",
+      "experience": "An owner used two units at separate locations, one prone to high winds and frequent outages.",
+      "outcome": "The owner reported successful reconnection when service returned.",
+      "limit": "The seller hosted the review. There was no action log or comparison against waiting.",
+      "reproduction_question": "With simulated upstream loss and delayed restoration, how often does recovery need local action at all?"
+    },
+    {
+      "id": "F09",
+      "category": "Hardware watchdogs",
+      "product": "UniFi Smart Power Plug",
+      "source_type": "community reply",
+      "source": "https://www.reddit.com/r/Ubiquiti/comments/11bkacr/comment/ja2v4wa/",
+      "date": "2023-02-26",
+      "experience": "An operator using LTE backup reported repeated failover, modem restart and return to the primary link, followed by another interruption about a minute later.",
+      "outcome": "The operator disabled the automatic feature.",
+      "limit": "The suspected monitoring endpoint was never established as the cause. Firmware and topology matter.",
+      "reproduction_question": "When a backup works and the primary briefly returns, can the system avoid interrupting the backup or starting a new repair loop?"
+    },
+    {
+      "id": "F10",
+      "category": "Hardware watchdogs",
+      "product": "MikroTik 951-2n",
+      "source_type": "community thread",
+      "source": "https://forum.mikrotik.com/t/router-fails-to-ping-next-hop-watchdog-reboot/169255",
+      "date": "2023-09-01",
+      "experience": "Two older devices reportedly lost Ethernet output and restarted when their watchdog could no longer ping upstream. A third similar unit on the same switch kept working.",
+      "outcome": "The owner reported recurrence after replacing power adapters. No confirmed cause or cure appeared through 20 September.",
+      "limit": "The account concerns aging hardware at one installation.",
+      "reproduction_question": "With a recurring local fault and a healthy control device, do action limits survive apparent recovery and leave enough history to identify recurrence?"
+    }
+  ],
+  "checks": [
+    {
+      "cases": [
+        "F01",
+        "F02"
+      ],
+      "source": "https://github.com/emoacht/Wifinian",
+      "finding": "The README describes Auto Connect and the separate Engage logic. Support for one is not proof of the other."
+    },
+    {
+      "cases": [
+        "F05",
+        "F06"
+      ],
+      "source": "https://netuptimemonitor.com/details/",
+      "finding": "Timing and failure logs are documented."
+    },
+    {
+      "cases": [
+        "F05"
+      ],
+      "source": "https://netuptimemonitor.com/num-says-my-connection-is-down/",
+      "finding": "The vendor documents slow or blocked probes on usable connections."
+    },
+    {
+      "cases": [
+        "F07"
+      ],
+      "source": "https://healthchecks.io/docs/configuring_checks/",
+      "finding": "Period and grace govern late check-ins."
+    },
+    {
+      "cases": [
+        "F07"
+      ],
+      "source": "https://github.com/healthchecks/healthchecks/issues/1247",
+      "finding": "A separate timing discussion distinguishes reported failures from silence."
+    },
+    {
+      "cases": [
+        "F08"
+      ],
+      "source": "https://www.johnson-creative.com/shop/keep-connect/keep-connect-auto-router-rebooter/",
+      "finding": "The vendor distinguishes local recovery and notification after restoration."
+    }
+  ]
+}

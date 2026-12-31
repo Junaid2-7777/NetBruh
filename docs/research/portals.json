@@ -1,0 +1,285 @@
+{
+  "topic": "NetBruh captive portal research",
+  "reviewed_utc": "2026-12-31",
+  "scope": "Evidence and proposed decisions for review. No live portal tests or credentials.",
+  "notes": "portals.md",
+  "campus_example": {
+    "institution": "VIT Vellore hostel Wi-Fi",
+    "source": "https://vit.ac.in/wp-content/uploads/2024/08/IT-Policy-Aug-2024-Ver5.0.pdf",
+    "version": "August 2024 v5.0",
+    "pdf_pages": [
+      39,
+      40,
+      48
+    ],
+    "printed_pages": [
+      38,
+      39,
+      47
+    ],
+    "observed": [
+      "Student accounts in scope",
+      "Application password remembering prohibited",
+      "Policy calls for blocking after more than three failed attempts",
+      "Access control bypass prohibited"
+    ],
+    "recommendation": "Plan automatic, operator-specific, user-enrolled reauthentication including boot before Windows sign-in in v0.x, after v0.1.",
+    "unknown": [
+      "Current supported noninteractive flow, server identity and session semantics",
+      "Eligibility of device grants and boot-time dependencies",
+      "Current failure responses and cooldown contract"
+    ],
+    "document_status": "Historical only. The owner identified this material as outdated. Observations describe the 2024 document only.",
+    "authorization": "Owner confirmed special VIT permission for this project on 2026-12-31 UTC."
+  },
+  "signals": [
+    {
+      "id": "nlm",
+      "scope": "Windows connection and IP family",
+      "observed": "WEBHIJACK or NCSI hotspot detection",
+      "means": "Possible web interception",
+      "source": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_internet_connectivity"
+    },
+    {
+      "id": "wispr",
+      "scope": "Supporting hotspot and OS policy",
+      "observed": "Success after manual authentication",
+      "means": "Windows can handle later connections",
+      "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-hotspotauth"
+    },
+    {
+      "id": "operator",
+      "scope": "Privileged applications",
+      "observed": "HotspotAuthenticationContext",
+      "means": "Not a general desktop login API",
+      "source": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.networkoperators.hotspotauthenticationcontext"
+    },
+    {
+      "id": "discovery",
+      "scope": "Interface and join",
+      "observed": "DHCPv4 114, DHCPv6 103, IPv6 RA 37",
+      "means": "Advertised CAPPORT status API or unrestricted identifier",
+      "source": "https://www.rfc-editor.org/rfc/rfc8910.html"
+    },
+    {
+      "id": "api",
+      "scope": "Validated HTTPS response",
+      "observed": "application/captive+json with boolean captive",
+      "means": "Operator-reported captivity only",
+      "source": "https://www.rfc-editor.org/rfc/rfc8908.html",
+      "erratum": "https://www.rfc-editor.org/rfc/inline-errata/rfc8910.html"
+    },
+    {
+      "id": "limits",
+      "scope": "Headless devices",
+      "observed": "Architecture leaves negotiation unspecified",
+      "means": "No standard automatic sign-in guarantee",
+      "source": "https://www.rfc-editor.org/rfc/rfc8952.html"
+    }
+  ],
+  "deployment": {
+    "apple": "https://developer.apple.com/news/?id=q78sq5rv",
+    "android": "https://source.android.com/docs/core/connect/android-custom-tabs-captive-portal",
+    "opnsense": "https://docs.opnsense.org/manual/captiveportal.html",
+    "opennds": "https://opennds.readthedocs.io/en/latest/howitworks.html"
+  },
+  "notes_on_access": "Apple deployment guide available as indexed text. Direct HTTP request returned 500.",
+  "trial_scope": "Private lab scenarios with synthetic identities only. Outcomes are proposals, not test results.",
+  "base_rules": {
+    "hardware_failure_votes_from_portal": 0,
+    "automatic_browser_launch_by_default": false,
+    "default_portal_secret_storage": false,
+    "default_automatic_submissions": 0,
+    "required_for_future_connector": [
+      "operator approval",
+      "supported protocol and reviewed integration",
+      "per-site consent",
+      "exact approved profile, plus open-network consent if applicable",
+      "same current interface and join",
+      "active unlocked owner for interaction or separately enrolled machine connector for a supported noninteractive flow",
+      "exact verified endpoint and valid TLS",
+      "no unresolved stop",
+      "no OS sign-in in progress"
+    ],
+    "terminal_stop_survives": [
+      "rejoin",
+      "restart",
+      "timer tick"
+    ],
+    "log_fields": [
+      "time",
+      "incident_id",
+      "state",
+      "reason",
+      "outcome"
+    ],
+    "automatic_launch_trial": [
+      "separate site opt-in",
+      "verified destination",
+      "active unlocked owner",
+      "OS handoff ruled out",
+      "one launch per incident",
+      "no implicit submission authority"
+    ],
+    "watchdog_can_read_portal_secret": false,
+    "interactive_only_vault_available_before_logon": false,
+    "boot_connector_requires_separate_enrollment": true
+  },
+  "scenarios": [
+    {
+      "id": "P01",
+      "given": "Wi-Fi profile association accepted, access untested",
+      "state": "verify",
+      "expect": "Check the selected interface before declaring success."
+    },
+    {
+      "id": "P02",
+      "given": "Enterprise network unexpectedly requests eduroam password on a web page",
+      "state": "warn",
+      "expect": "Do not enter credentials. Refer to institution."
+    },
+    {
+      "id": "P03",
+      "given": "Approved open or OWE network presents an unrecognized portal",
+      "state": "interactive",
+      "expect": "Separate open opt-in and queue approval. No automatic sign-in."
+    },
+    {
+      "id": "P04",
+      "given": "Same SSID returns with weaker security",
+      "state": "blocked",
+      "expect": "Do not silently join."
+    },
+    {
+      "id": "P05",
+      "given": "HTTP interception or WEBHIJACK, owner unlocked",
+      "state": "interactive",
+      "expect": "Offer help once. If OS handoff is uncertain, launch only on user action. No hardware actions."
+    },
+    {
+      "id": "P06",
+      "given": "Proxy challenge, VPN transition or contradictory address families",
+      "state": "unknown",
+      "expect": "Preserve working paths. No secret, reset or proxy bypass."
+    },
+    {
+      "id": "P07",
+      "given": "Valid CAPPORT captive true before logon or during lock, no enrolled machine connector",
+      "state": "waiting",
+      "expect": "Hold user interaction and hardware repairs. Watchdog cannot access portal credentials."
+    },
+    {
+      "id": "P08",
+      "given": "CAPPORT unavailable, malformed, conflicting or invalid certificate",
+      "state": "unknown",
+      "expect": "Discard API evidence. No URL replay, trust exception or automatic redirect."
+    },
+    {
+      "id": "P09",
+      "given": "Unrestricted indicator, captive false or a success page alone",
+      "state": "verify",
+      "expect": "Require independent same-path evidence."
+    },
+    {
+      "id": "P10",
+      "given": "WISPr flow already in progress",
+      "state": "waiting",
+      "expect": "Allow Windows to finish, then verify."
+    },
+    {
+      "id": "P11",
+      "given": "Authorized VIT Vellore hostel on enrolled PC starts before Windows sign-in, exact trusted endpoint and supported service authentication available",
+      "state": "machine_reauthentication",
+      "expect": "One authorized noninteractive attempt, then verify same-path access. No user desktop or Windows auto-logon."
+    },
+    {
+      "id": "P12",
+      "given": "All future connector conditions met on an authorized synthetic site",
+      "state": "conditional",
+      "expect": "At most one submission per incident, followed by independent verification."
+    },
+    {
+      "id": "P13",
+      "given": "Untrusted IP, changed endpoint, TLS failure or new flow",
+      "state": "blocked",
+      "expect": "No secret release. Invalidate approval for changed identity."
+    },
+    {
+      "id": "P14",
+      "given": "MFA, CAPTCHA, payment or terms challenge",
+      "state": "interactive",
+      "expect": "No automatic acceptance, solving or retry."
+    },
+    {
+      "id": "P15",
+      "given": "Denial, rate limit or ambiguous timeout after send",
+      "state": "stopped",
+      "expect": "Require manual review. No automatic resubmission."
+    },
+    {
+      "id": "P16",
+      "given": "Lock, user switch or network change during interactive sign-in",
+      "state": "cancelled",
+      "expect": "Cancel pending actions. Ignore late results. Treat sent outcome as unknown."
+    },
+    {
+      "id": "P17",
+      "given": "Manual logout or pause",
+      "state": "stopped",
+      "expect": "Honor stop across reconnect. Require explicit resumption."
+    },
+    {
+      "id": "P18",
+      "given": "Consent withdrawn or linked profile removed offline",
+      "state": "revoked",
+      "expect": "Block all use immediately. Delete local secret. Report any remote revocation gap."
+    },
+    {
+      "id": "P19",
+      "given": "Portal appears while a third- or sixth-miss action is queued",
+      "state": "waiting",
+      "expect": "Cancel radio and driver actions. Break the eligible hardware failure run."
+    },
+    {
+      "id": "P20",
+      "given": "Same-path access verified with no remaining portal evidence",
+      "state": "online",
+      "expect": "Close incident and discard transient URLs."
+    },
+    {
+      "id": "P21",
+      "given": "v0.1 sees web interception on an associated profile",
+      "state": "sign_in_possible",
+      "expect": "Do not open or submit a portal. No portal storage or hardware repairs. A previously approved backup is subject to normal recovery rules."
+    },
+    {
+      "id": "P22",
+      "given": "Vellore connector encounters a changed flow or interactive challenge at boot",
+      "state": "needs_owner",
+      "expect": "No resubmission, password prompt on the service desktop or forced logon. Offer an approved alternative and notify on return."
+    }
+  ],
+  "privacy_evidence": [
+    {
+      "sample": "67 Montréal hotspots",
+      "source": "https://arxiv.org/abs/1907.02142"
+    },
+    {
+      "sample": "55 German hotspots in preliminary studies",
+      "source": "https://www.wi.uni-muenster.de/research/publications/142068588"
+    }
+  ],
+  "windows_sources": {
+    "service": "https://learn.microsoft.com/en-us/windows/win32/services/interactive-services",
+    "sessions": "https://learn.microsoft.com/en-us/windows/win32/termserv/wm-wtssession-change",
+    "credentials": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw",
+    "read": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credreadw",
+    "delete": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-creddeletew",
+    "dpapi": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata",
+    "http": "https://learn.microsoft.com/en-us/windows/win32/WinHttp/option-flags"
+  },
+  "release_boundary": {
+    "v0_1": "Priority-list reconnection and verification only. No portal login or stored portal credentials.",
+    "later_v0_x": "Vellore hostel connector required including before sign-in."
+  }
+}

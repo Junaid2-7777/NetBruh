@@ -48,3 +48,10 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - The owner confirmed special VIT permission, identified the older public rules as out of date and selected **Vellore hostel Wi-Fi**. The pilot must reauthenticate using the enrolled owner’s own authorization after reboot, before Windows sign-in. This is a project requirement, without a claim of general campus policy or endorsement.
 - The [Windows review](research/windows-recovery.md) covers 19 capabilities. The service must prove privacy access, an unambiguous device binding and unattended association. The signed-in tray alone cannot deliver this.
 - The runtime series and product work reached GitHub in `2a9411b`. Next, revise the portal evidence and research pre-sign-in credentials, safe sign-out and secret deletion.
+
+### 00:14 · Reconnect-only v0.1 and the rest of v0.x
+
+- The owner defined **v0.1** as prioritized Wi-Fi reconnection with no portal login. Preserve the broader requirements across v0.x. Explore ambitious post-beta options separately.
+- Added [path evidence](research/connectivity.md), [portal findings](research/portals.md), [remote readiness](research/remote-readiness.md) and [ten tool-specific experiences](research/feedback.md). The companion JSON includes candidate cases. No live networks were changed.
+- A working path and an outside alert are independent. A responsive check-in endpoint can ignore a request. Verify actual receipt, a missing-ping alert and subsequent recovery remotely.
+- The service-specific pilot design and longer-range network options follow. The VIT project permission supersedes the earlier general reading of the old PDF.

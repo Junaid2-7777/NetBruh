@@ -1,0 +1,177 @@
+{
+  "reviewed_utc": "2026-12-31",
+  "scope": "Consumer Windows field guide. Documentation review only.",
+  "inspiration": {
+    "source": "reference.json",
+    "segment": "~00:54–01:20",
+    "shown_restart_seconds": 76,
+    "service_level_target_seconds": null
+  },
+  "gates": [
+    {
+      "id": "desktop_ac",
+      "owner": "Hardware and firmware",
+      "evidence": "Verify exact model, prior state and actual AC restoration separately from a warm restart.",
+      "hold": "If the host stays off the watchdog cannot act.",
+      "sources": [
+        "dellwake",
+        "adesk"
+      ]
+    },
+    {
+      "id": "laptop_power",
+      "owner": "Hardware and Windows power policy",
+      "evidence": "Observe whether it remained awake, slept, hibernated or shut down. Confirm model-specific AC wake.",
+      "hold": "An access point can lose power while the laptop stays awake.",
+      "sources": [
+        "latitude",
+        "surface",
+        "battery"
+      ]
+    },
+    {
+      "id": "preboot",
+      "owner": "Windows and device owner",
+      "evidence": "Windows reaches service startup without local input.",
+      "hold": "Do not weaken protection or handle recovery secrets.",
+      "sources": [
+        "encryption",
+        "recovery"
+      ]
+    },
+    {
+      "id": "standby",
+      "owner": "Hardware and Windows power policy",
+      "evidence": "Distinguish locked and awake from sleeping. Qualify resume separately.",
+      "hold": "Do not promise remote wake over Wi-Fi.",
+      "sources": [
+        "standbyWake"
+      ]
+    },
+    {
+      "id": "edition",
+      "owner": "Windows edition and distribution",
+      "evidence": "Check host edition and installer eligibility.",
+      "hold": "Home cannot host built-in RDP. Separate S mode from standard Home.",
+      "sources": [
+        "smodeus",
+        "rdp"
+      ]
+    },
+    {
+      "id": "wifi",
+      "owner": "NetBruh and Windows",
+      "evidence": "Observe the approved Wi-Fi path before any interactive login.",
+      "hold": "Record masking routes and unknown path separately.",
+      "sources": [
+        "scm"
+      ]
+    },
+    {
+      "id": "observer",
+      "owner": "External monitor",
+      "evidence": "Verify time of accepted heartbeat and actual grace.",
+      "hold": "Missing check-ins have multiple possible causes. A fresh one cannot establish workload health.",
+      "sources": [
+        "rheartbeat",
+        "rheart"
+      ]
+    },
+    {
+      "id": "private_path",
+      "owner": "Existing authorized remote provider",
+      "evidence": "Validate unattended operation and traffic permission for the destination application.",
+      "hold": "A working overlay ping is insufficient.",
+      "sources": [
+        "trun",
+        "grants",
+        "tailping"
+      ]
+    },
+    {
+      "id": "identity",
+      "owner": "Remote provider and owner",
+      "evidence": "Verify device key validity, account access and reauthentication readiness at both ends.",
+      "hold": "Do not disable expiry. Distinguish enrollment expiry from node expiry or a suspended user.",
+      "sources": [
+        "texp",
+        "tkey",
+        "tacct",
+        "winacct"
+      ]
+    },
+    {
+      "id": "remote_host",
+      "owner": "Authorized second device and remote host",
+      "evidence": "Complete an authenticated connection over an existing approved path.",
+      "hold": "Local approval required or host unavailable cannot pass an unattended test.",
+      "sources": [
+        "trdp",
+        "rdp",
+        "crd",
+        "quick"
+      ]
+    },
+    {
+      "id": "work",
+      "owner": "Workload owner",
+      "evidence": "Verify fresh progress, including before remote login for a continuous job.",
+      "hold": "Record absent or stale work independently of access.",
+      "sources": [
+        "run"
+      ]
+    }
+  ],
+  "trial": {
+    "status": "not_run",
+    "observer": "Authorized second device using a separate uplink and an existing remote access path.",
+    "controls": [
+      "Windows alone under matched conditions",
+      "Healthy internet with remote application unavailable",
+      "Identify any route masking loss of the target Wi-Fi"
+    ],
+    "conditions": [
+      "restart_no_local_login",
+      "separately_observed_power_return",
+      "delayed_access_point",
+      "wake_after_standby"
+    ],
+    "times_utc": {
+      "trigger": null,
+      "service_ready": null,
+      "network_available": null,
+      "wifi_verified": null,
+      "heartbeat_accepted": null,
+      "remote_session_authenticated": null,
+      "workload_progress": null
+    },
+    "pass": "Remote owner reaches the intended workload without local intervention. Continuous jobs show progress before login.",
+    "limits": "A restart cannot validate AC return. No fixed recovery deadline inferred from the reel. Do not record monitor URLs, keys, credentials or personal data."
+  },
+  "sources": {
+    "adesk": "https://www.asus.com/us/support/faq/1049855/",
+    "battery": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/battery-settings-critical-battery-action",
+    "crd": "https://support.google.com/chrome/answer/1649523?hl=en",
+    "dellwake": "https://dl.dell.com/manuals/common/dell-emc-remote-wake-up-config-dell-client-cmd-suite.pdf#page=6",
+    "encryption": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker",
+    "grants": "https://tailscale.com/docs/features/access-control/grants",
+    "latitude": "https://www.dell.com/support/manuals/en-uk/latitude-14-7480-laptop/latitude_7480_ownersmanual/power-management-screen-options?guid=guid-c13905ac-3eea-4640-b14d-33aaf4fbc172&lang=en-us",
+    "quick": "https://support.microsoft.com/en-us/windows/apps/solve-pc-problems-remotely-using-quick-assist",
+    "rdp": "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/remotepc/remote-desktop-allow-access",
+    "recovery": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview",
+    "rheart": "https://healthchecks.io/docs/configuring_checks/",
+    "rheartbeat": "https://healthchecks.io/docs/http_api/",
+    "run": "https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys",
+    "scm": "https://learn.microsoft.com/en-us/windows/win32/services/automatically-starting-services",
+    "smodeus": "https://support.microsoft.com/en-us/windows/experience/platform-variants/windows-10-and-windows-11-in-s-mode-faq",
+    "standbyWake": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources",
+    "surface": "https://learn.microsoft.com/en-us/surface/wake-on-power-for-surface",
+    "tacct": "https://tailscale.com/docs/features/sharing/how-to/remove-team-members",
+    "tailping": "https://tailscale.com/docs/reference/ping-types",
+    "texp": "https://tailscale.com/docs/features/access-control/key-expiry",
+    "tkey": "https://tailscale.com/docs/features/access-control/auth-keys",
+    "trdp": "https://tailscale.com/docs/solutions/access-remote-desktops-using-windows-rdp?tab=windows",
+    "trun": "https://tailscale.com/docs/how-to/run-unattended",
+    "winacct": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/net-user"
+  }
+}

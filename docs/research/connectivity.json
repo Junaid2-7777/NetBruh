@@ -1,0 +1,691 @@
+{
+  "scope": "Windows internet health signals and evidence needed before recovery",
+  "status": "Research completed. All budgets, scenarios and action gates are proposed tests.",
+  "basis": "Desk research and synthetic examples. No network or device test.",
+  "reference": "watchdog.md",
+  "scopes": [
+    "wlan_association",
+    "selected_path",
+    "device_default",
+    "remote_heartbeat",
+    "application_specific"
+  ],
+  "evidence_key": [
+    "interface_guid",
+    "current_luid_and_index",
+    "profile_and_association_revision",
+    "owner_and_security_context",
+    "route_and_address_generation",
+    "queue_and_policy_revision",
+    "sample_slot"
+  ],
+  "default_holds": [
+    "user_pause_or_disconnect",
+    "radio_or_hardware_off",
+    "outside_queue",
+    "cost_disallowed_or_unknown",
+    "association_identity_missing",
+    "changed_generation",
+    "policy_uncertain",
+    "active_portal_or_auth",
+    "local_only_intent"
+  ],
+  "attribution": [
+    {
+      "scope": "device_default",
+      "positive": "Expected HTTPS contract in caller context.",
+      "negative": "Only request outcome or uncertainty for the caller.",
+      "cannot_establish": [
+        "which_wifi_failed",
+        "owner_can_connect_remotely"
+      ],
+      "sources": [
+        "hproxy",
+        "proxysettings",
+        "woptions",
+        "winfo"
+      ]
+    },
+    {
+      "scope": "selected_path",
+      "positive": "Expected HTTPS contract plus current unique source, expected peer, direct route and stable generation.",
+      "negative": "Only specific failed operations with target, interface and actual attempt established.",
+      "cannot_establish": [
+        "radio_fault",
+        "universal_internet",
+        "remote_application_works"
+      ],
+      "sources": [
+        "route",
+        "ifmap",
+        "winpeer",
+        "connwin",
+        "streamsock"
+      ]
+    },
+    {
+      "scope": "application_specific",
+      "positive": "Authorized second-device test reached the intended service.",
+      "negative": "Application or path may have failed independently.",
+      "cannot_establish": [
+        "physical_radio_fault"
+      ],
+      "sources": [
+        "tailscale2",
+        "kb"
+      ]
+    }
+  ],
+  "reviewed_utc": "2026-12-31",
+  "notes": "connectivity.md",
+  "proposed_control": {
+    "transport": "HTTPS",
+    "origins": 2,
+    "origin_policy": "Operator-approved, separate hosting and DNS where possible, calibrated under the worker account.",
+    "status_code": 200,
+    "challenge_bytes": 16,
+    "body_max_bytes": 64,
+    "headers_max_bytes": 8192,
+    "check_rule": "exact fresh echo with valid TLS, hostname, expected peer and stable path",
+    "redirects": false,
+    "ambient_auth": false,
+    "client_certificates": false,
+    "store_response": false,
+    "maximum_round_seconds": 12,
+    "maximum_origin_seconds": 6,
+    "max_peers_per_eligible_family_per_origin": 1
+  },
+  "proposed_budget": {
+    "period_seconds": 120,
+    "awake_seconds_per_day_assumed": 86400,
+    "limits_per_slot": {
+      "primary": 1,
+      "conditional_secondary": 1,
+      "post_change_success_only": 1,
+      "optional_heartbeat": 1
+    },
+    "unit": "logical application requests, not packets",
+    "slots_per_day": 720,
+    "healthy_with_heartbeat_per_day": 1440,
+    "maximum_per_day": 2880,
+    "illustration": {
+      "measured": false,
+      "bytes_per_logical_exchange": 8192,
+      "days": 30,
+      "healthy_with_heartbeat_mib": 337.5,
+      "clients": 10000,
+      "healthy_control_requests_per_day": 7200000
+    }
+  },
+  "heartbeat": {
+    "scope": "remote_heartbeat",
+    "provider_example": "Healthchecks.io",
+    "opt_in": true,
+    "per_device": true,
+    "method": "HTTPS POST",
+    "body_bytes": 0,
+    "period_seconds": 120,
+    "example_grace_seconds": 180,
+    "example_eligible_for_down_after_seconds": 300,
+    "local_recovery_vote": false,
+    "enrollment_checks": [
+      "server_observed_first_success",
+      "outside_silence_notification",
+      "outside_recovery_confirmation"
+    ],
+    "caveat": "A 200 with OK may coexist with a filter or paused check. It does not verify that a remote application is reachable."
+  },
+  "proposed_recovery": {
+    "counting": "At most one fresh vote per scheduled slot. Unknown breaks consecutive runs. Actions never fabricate votes.",
+    "path_misses_before_ordered_trial": 2,
+    "local_misses_for_radio": 3,
+    "local_misses_for_device_restart": 6,
+    "maximum_each_disruptive_action_per_incident": 1,
+    "post_action_unverified_restoration": "hold",
+    "optional_attention_seconds_from_first_miss": 900,
+    "router_actions": false,
+    "disruptive_actions_renew_on_worker_restart": false
+  },
+  "scenarios": [
+    {
+      "id": "ethernet_only",
+      "given": "Ethernet satisfies machine status and heartbeat while Wi-Fi is unverified.",
+      "classification": "device_only",
+      "expected": "preserve_working_egress"
+    },
+    {
+      "id": "proxy_user_only",
+      "given": "Interactive browser succeeds through a proxy. The service receives a proxy challenge.",
+      "classification": "policy_uncertain",
+      "expected": "report_worker_context"
+    },
+    {
+      "id": "forced_tunnel",
+      "given": "A force tunnel or managed DNS policy prevents direct verification.",
+      "classification": "policy_uncertain",
+      "expected": "respect_policy"
+    },
+    {
+      "id": "overlay",
+      "given": "A remote session is live through a split-tunnel overlay while controls fail.",
+      "classification": "conflicting",
+      "expected": "preserve_remote_session"
+    },
+    {
+      "id": "weak_host",
+      "given": "IP forwarding or weak-host mode makes a source-address match ambiguous.",
+      "classification": "device_only",
+      "expected": "withhold_attribution"
+    },
+    {
+      "id": "stale_callback",
+      "given": "A response for profile A arrives after a switch to B.",
+      "classification": "stale",
+      "expected": "discard"
+    },
+    {
+      "id": "reused_index",
+      "given": "The adapter index matches after restart but the enrolled identity has changed.",
+      "classification": "stale",
+      "expected": "reconcile_identity"
+    },
+    {
+      "id": "old_pool",
+      "given": "A prior connection returns a valid reply after a route change.",
+      "classification": "stale",
+      "expected": "discard"
+    },
+    {
+      "id": "dns_only",
+      "given": "A cached DNS answer succeeds with no completed connection.",
+      "classification": "unknown",
+      "expected": "report_incomplete_path"
+    },
+    {
+      "id": "dns_failure",
+      "given": "Neither approved name resolves via system policy.",
+      "classification": "dns",
+      "expected": "keep_current_connection"
+    },
+    {
+      "id": "ipv6_only",
+      "given": "IPv4 has link-local addressing. IPv6 reaches the named HTTPS destination.",
+      "classification": "partial",
+      "expected": "keep_current_connection"
+    },
+    {
+      "id": "icmp_filtered",
+      "given": "The gateway ignores echo but the selected HTTPS path succeeds.",
+      "classification": "verified",
+      "expected": "clear_misses"
+    },
+    {
+      "id": "one_origin",
+      "given": "Origin A fails but B succeeds on the selected path.",
+      "classification": "partial",
+      "expected": "clear_misses"
+    },
+    {
+      "id": "device_timeout",
+      "given": "An ordinary WinHTTP request times out before any response addresses are available.",
+      "classification": "unknown",
+      "expected": "withhold_attribution"
+    },
+    {
+      "id": "socket_refusal",
+      "given": "A local socket setup callback rejects a peer. The client returns a generic connect failure.",
+      "classification": "unknown",
+      "expected": "report_setup_issue"
+    },
+    {
+      "id": "cached_reply",
+      "given": "A response has the correct length but repeats the previous challenge.",
+      "classification": "invalid_response",
+      "expected": "reject_and_hold"
+    },
+    {
+      "id": "portal",
+      "given": "A constrained hint or sign-in redirect arrives after a campus session expires.",
+      "classification": "portal_possible",
+      "expected": "handoff_to_authorized_flow"
+    },
+    {
+      "id": "portal_recovered",
+      "given": "An authorized connector reports success, then the selected path passes a fresh check.",
+      "classification": "verified",
+      "expected": "clear_misses"
+    },
+    {
+      "id": "clock_skew",
+      "given": "The certificate validity check fails on both origins.",
+      "classification": "tls",
+      "expected": "report_and_hold"
+    },
+    {
+      "id": "no_candidate",
+      "given": "All approved APs are absent. An unrelated open network is nearby.",
+      "classification": "unavailable",
+      "expected": "wait_for_approved_candidate"
+    },
+    {
+      "id": "metered",
+      "given": "The next profile is a metered hotspot with no permission to spend.",
+      "classification": "cost_hold",
+      "expected": "skip_candidate"
+    },
+    {
+      "id": "manual",
+      "given": "The owner disconnects or edits the queue while a join is pending.",
+      "classification": "owner_override",
+      "expected": "invalidate_work"
+    },
+    {
+      "id": "new_order",
+      "given": "After loss, the approved queue has been reordered before the next attempt.",
+      "classification": "link_lost",
+      "expected": "recheck_then_try_highest_eligible"
+    },
+    {
+      "id": "path_only",
+      "given": "Two consecutive scheduled pairs of calibrated direct timeouts occur with no veto.",
+      "classification": "suspect_path",
+      "expected": "try_one_authorized_fallback"
+    },
+    {
+      "id": "alert_filtered",
+      "given": "A receiver replies OK but the check ignores the ping.",
+      "classification": "monitor_unverified",
+      "expected": "verify_outside_receiver"
+    },
+    {
+      "id": "sleep_gap",
+      "given": "The device sleeps through three slots. The outside receiver alerts.",
+      "classification": "gap",
+      "expected": "reconcile_without_catchup"
+    },
+    {
+      "id": "remote_down",
+      "given": "The heartbeat and both controls succeed but the remote workload fails.",
+      "classification": "application_specific",
+      "expected": "diagnose_workload"
+    },
+    {
+      "id": "radio_uncertain",
+      "given": "After the third local miss the previous radio state cannot be verified.",
+      "classification": "restoration_unknown",
+      "expected": "hold_disruptive_actions"
+    }
+  ],
+  "replay": {
+    "kind": "Synthetic timelines for counter review. All unstated authorization and safety guards pass.",
+    "legend": {
+      "L": "A new qualifying local driver operation failure in this slot.",
+      "P": "Both approved direct destinations timed out with complete evidence and no conflicting signals.",
+      "U": "Unknown, stale, skipped or suspended slot. Consecutive counts break.",
+      "V": "Verified selected-path success. Stop escalation."
+    },
+    "timing": "Slot 1 starts 120 seconds after a good check at t=0. Action times are nominal and exclude execution latency.",
+    "actions": "A radio entry assumes verified restoration before the following slot. An attempted action remains spent for the incident.",
+    "examples": [
+      {
+        "id": "six_fresh_failures",
+        "slots": "LLLLLL",
+        "radio_s": [
+          360
+        ],
+        "restart_s": [
+          720
+        ],
+        "fallback_s": []
+      },
+      {
+        "id": "missing_slot",
+        "slots": "LLLULL",
+        "radio_s": [
+          360
+        ],
+        "restart_s": [],
+        "fallback_s": []
+      },
+      {
+        "id": "success_after_cycle",
+        "slots": "LLLVVV",
+        "radio_s": [
+          360
+        ],
+        "restart_s": [],
+        "fallback_s": []
+      },
+      {
+        "id": "ordinary_path_outage",
+        "slots": "PPVVVV",
+        "radio_s": [],
+        "restart_s": [],
+        "fallback_s": [
+          240
+        ]
+      },
+      {
+        "id": "inconclusive",
+        "slots": "PUPUPU",
+        "radio_s": [],
+        "restart_s": [],
+        "fallback_s": []
+      },
+      {
+        "id": "fresh_start",
+        "slots": "LLULLL",
+        "radio_s": [
+          720
+        ],
+        "restart_s": [],
+        "fallback_s": []
+      },
+      {
+        "id": "repeated_failure",
+        "slots": "LLLLLLLLLLLL",
+        "radio_s": [
+          360
+        ],
+        "restart_s": [
+          720
+        ],
+        "fallback_s": []
+      }
+    ]
+  },
+  "sources": {
+    "ncsi": {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-overview",
+      "evidence": "HTTP active and passive indications. IPv4 or IPv6 can give a positive result."
+    },
+    "faq": {
+      "url": "https://learn.microsoft.com/en-us/windows-server/networking/ncsi/ncsi-frequently-asked-questions",
+      "evidence": "Windows 11 HTTP host lookup, proxy, PAC, VPN and timing limitations."
+    },
+    "network": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworklistmanager-getconnectivity",
+      "evidence": "Machine-wide connectivity."
+    },
+    "connectivity": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnectionevents-networkconnectionconnectivitychanged",
+      "evidence": "Connection notification contains a connection identifier."
+    },
+    "iadapter": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnection-getadapterid",
+      "evidence": "Map a connection to its TCP/IP adapter GUID."
+    },
+    "icon": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnection-getconnectivity",
+      "evidence": "Per-connection NLM connectivity."
+    },
+    "nlm": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_connectivity",
+      "evidence": "Family-specific connection flags."
+    },
+    "nlmi": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_internet_connectivity",
+      "evidence": "Optional portal, corporate and proxy hints."
+    },
+    "perhint": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getnetworkconnectivityhintforinterface",
+      "evidence": "Per-interface level and cost on Windows 10 version 2004 and later."
+    },
+    "hintnl": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/nldef/ns-nldef-nl_network_connectivity_hint",
+      "evidence": "Cost, approaching or over data limit, and roaming fields."
+    },
+    "wcmlvl": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/nldef/ne-nldef-nl_network_connectivity_level_hint",
+      "evidence": "Unknown boot, hidden links, constrained and local access caveats."
+    },
+    "hintschange": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-notifynetworkconnectivityhintchange",
+      "evidence": "Aggregate change notification."
+    },
+    "ifguid": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-convertinterfaceguidtoluid",
+      "evidence": "GUID to current interface LUID."
+    },
+    "ifindex": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-convertinterfaceluidtoindex",
+      "evidence": "LUID to interface index."
+    },
+    "wlanstatus": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/nf-wlanapi-wlanqueryinterface",
+      "evidence": "Separate current connection and interface state operations."
+    },
+    "route": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getbestroute2",
+      "evidence": "Candidate interface route and source, interface index instability."
+    },
+    "ifmap": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getunicastipaddressentry",
+      "evidence": "Address membership check."
+    },
+    "changeip": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-notifyunicastipaddresschange",
+      "evidence": "Unicast address notifications."
+    },
+    "changes": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-notifyroutechange2",
+      "evidence": "Route changes and initial notification caveat."
+    },
+    "ifaddr": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getadaptersaddresses",
+      "evidence": "Expense of synchronous full adapter enumeration."
+    },
+    "wcmquery": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/nf-wcmapi-wcmqueryproperty",
+      "evidence": "Query adapter and profile-specific connection cost."
+    },
+    "wcmsample": {
+      "url": "https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/connection-manager-wlan-cost/",
+      "evidence": "WLAN named profile cost example."
+    },
+    "wcmdata": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/ns-wcmapi-wcm_connection_cost_data",
+      "evidence": "Cost value, source and flags."
+    },
+    "icost": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/nf-netlistmgr-inetworkconnectioncost-getcost",
+      "evidence": "Connection-specific cost."
+    },
+    "cost": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netlistmgr/ne-netlistmgr-nlm_connection_cost",
+      "evidence": "Cost levels plus independent restrictive flags."
+    },
+    "apipa": {
+      "url": "https://www.rfc-editor.org/rfc/rfc3927.html",
+      "evidence": "IPv4 link-local scope."
+    },
+    "icmp": {
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-tcp-ip-communication-guidance",
+      "evidence": "Filtering can produce echo timeouts."
+    },
+    "r8305": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8305.html",
+      "evidence": "Dual-stack and IPv6-only path handling."
+    },
+    "study1": {
+      "url": "https://arxiv.org/abs/2412.09711",
+      "evidence": "Wide-area partial reachability study. No laptop prevalence inference."
+    },
+    "kb": {
+      "url": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/03/march-21-2026-kb5085516-os-builds-26200-8039-and-26100-8039-out-of-band",
+      "evidence": "Documented false offline error in Microsoft account sign-in. Cause of Wi-Fi failures cannot be inferred."
+    },
+    "ios2": {
+      "url": "https://developer.android.com/develop/connectivity/network-ops/reading-network-state",
+      "evidence": "Cross-platform precedent separating declared internet capability and recent validation."
+    },
+    "hproxy": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpopen",
+      "evidence": "Automatic proxy behavior including proxy failover and authentication."
+    },
+    "proxysettings": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpgetieproxyconfigforcurrentuser",
+      "evidence": "Service account proxy configuration can differ from interactive user."
+    },
+    "woptions": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winhttp/option-flags",
+      "evidence": "Connection addresses, pool GUID, feature and redirect controls."
+    },
+    "wheaders": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpreceiveresponse",
+      "evidence": "Async headers or request error completion."
+    },
+    "winfo": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/ns-winhttp-winhttp_connection_info",
+      "evidence": "Local and remote addresses from the request producing a response."
+    },
+    "wtimes": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpsettimeouts",
+      "evidence": "Separate time limits. Name resolution has an unbounded default."
+    },
+    "wcon": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winhttp/concurrency-in-winhttp",
+      "evidence": "Closing an async handle can race with successful completion."
+    },
+    "wcallback": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nc-winhttp-winhttp_status_callback",
+      "evidence": "Final handle callback and secure failure flags."
+    },
+    "VPNroute": {
+      "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-routing",
+      "evidence": "Force and split tunnel route selection."
+    },
+    "VPNdns": {
+      "url": "https://learn.microsoft.com/en-us/windows/access-protection/vpn/vpn-name-resolution",
+      "evidence": "Name resolution policy, cached results and multiple interfaces."
+    },
+    "wfp": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform",
+      "evidence": "Filters can permit, block or alter traffic."
+    },
+    "getip": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getipinterfaceentry",
+      "evidence": "Query an IP interface by family and LUID or index."
+    },
+    "rowip": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/ns-netioapi-mib_ipinterface_row",
+      "evidence": "Weak host send, receive and forwarding modes."
+    },
+    "tailscale2": {
+      "url": "https://tailscale.com/docs/reference/device-connectivity",
+      "evidence": "A peer overlay can have direct and relayed paths."
+    },
+    "dnsquery": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsqueryex",
+      "evidence": "Name query may finish synchronously or asynchronously."
+    },
+    "dnsq": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/windns/ns-windns-dns_query_request",
+      "evidence": "Interface index for the DNS query."
+    },
+    "dnsopts": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/dns/dns-constants",
+      "evidence": "Separate cache and wire controls."
+    },
+    "winsockbind": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-bind",
+      "evidence": "Specific source address binding."
+    },
+    "winsock": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-ip-socket-options",
+      "evidence": "Outgoing interface for IPv4 uses network byte order."
+    },
+    "winsock6": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-ipv6-socket-options",
+      "evidence": "Outgoing interface for IPv6 uses host byte order."
+    },
+    "sockname": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-getsockname",
+      "evidence": "Query a socket local address after binding or connecting."
+    },
+    "winpeer": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-getpeername",
+      "evidence": "Query connected peer."
+    },
+    "connwin": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect",
+      "evidence": "Pending connect differs from terminal errors."
+    },
+    "curlrev": {
+      "url": "https://curl.se/docs/sslcerts.html",
+      "evidence": "Schannel-enabled libcurl can use the native Windows trust store."
+    },
+    "curlopen": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_OPENSOCKETFUNCTION.html",
+      "evidence": "A rejected socket may surface as a generic connection failure."
+    },
+    "curlsock": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_SOCKOPTFUNCTION.html",
+      "evidence": "A preconnected TCP socket can be passed through. This excludes HTTP/3."
+    },
+    "curlresolve": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_RESOLVE.html",
+      "evidence": "Host entries can outlive a single transfer. Scope overrides tightly."
+    },
+    "wincurl": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_HTTP_VERSION.html",
+      "evidence": "HTTP version choice interacts with connection reuse."
+    },
+    "curlif": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_INTERFACE.html",
+      "evidence": "Named interface binding unsupported on Windows."
+    },
+    "streamsock": {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.sockets.streamsocket.connectasync",
+      "evidence": "An adapter-scoped connection has DNS, proxy, TLS timeout and weak-host limitations."
+    },
+    "r9111": {
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+      "evidence": "A no-store request can still receive a previously cached response. See section 5.2.1.5."
+    },
+    "winv": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_SSLVERSION.html",
+      "evidence": "libcurl supports a minimum TLS version. Defaults depend on version and backend."
+    },
+    "sslops": {
+      "url": "https://curl.se/libcurl/c/CURLOPT_SSL_OPTIONS.html",
+      "evidence": "Schannel client certificate auto-selection can expose identity."
+    },
+    "wlanacm": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_notification_data",
+      "evidence": "A failed connection completion can carry a specific reason. Many other notifications carry success."
+    },
+    "reason": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/nativewifi/wlan-reason-code",
+      "evidence": "Separate driver operation failure from security, policy, cancellation and timeout reasons."
+    },
+    "querytime": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-queryunbiasedinterrupttime",
+      "evidence": "An awake-time measure excludes time asleep or hibernating."
+    },
+    "hchecks": {
+      "url": "https://healthchecks.io/docs/",
+      "evidence": "Ping addresses are secrets. New, up, late, down and paused have distinct meanings."
+    },
+    "hprivacy": {
+      "url": "https://healthchecks.io/privacy/",
+      "evidence": "Provider log metadata and rolling ping retention."
+    },
+    "hapi": {
+      "url": "https://healthchecks.io/docs/http_api/",
+      "evidence": "HTTP 200 status can accompany unrecognized and rate-limited checks. Normal success includes a two-byte OK body."
+    },
+    "hcfg": {
+      "url": "https://healthchecks.io/docs/configuring_checks/",
+      "evidence": "Period, grace, allowed methods, sticky pause and content filters."
+    },
+    "hc511": {
+      "url": "https://raw.githubusercontent.com/healthchecks/healthchecks/v5.1/hc/api/views.py",
+      "evidence": "Self-hosted v5.1 code lines 217–238 can classify an ignored request and return OK."
+    },
+    "hct51": {
+      "url": "https://raw.githubusercontent.com/healthchecks/healthchecks/v5.1/hc/api/tests/test_ping.py",
+      "evidence": "Self-hosted v5.1 test lines 278–287 show a POST-only check ignored a GET with HTTP 200 and did not update its last received success."
+    }
+  }
+}

@@ -4,6 +4,12 @@
 
 A laptop is downloading something while its owner is away. When they come back, Windows still shows Wi-Fi bars, the download has stopped, and the phone hotspot that could have helped was sitting next to the laptop. What could a small, always-available application do safely, and how would the owner know what happened?
 
+## Confirmed release boundaries
+
+- **v0.1** handles prioritized Wi-Fi reconnection, including loss of useful internet with Wi-Fi still connected. No portal login or credentials in this release.
+- **The v0.x line** must deliver the [confirmed dorm watchdog](watchdog.md) and authorized VIT Vellore hostel sign-in using the enrolled owner’s authorization, even after reboot before Windows sign-in. The project owner confirmed special VIT permission and identified older public documents as outdated.
+- Plan beyond the beta as well. Keep ambitious ideas separate from what the first build must demonstrate.
+
 ## Questions to settle before choosing the design
 
 1. How much of the job does Windows already do? Which other tools handle outages, preferred networks, captive portals or unattended recovery? Find the closest substitutes, including small open-source projects.
