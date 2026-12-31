@@ -230,7 +230,7 @@ impl Client {
             Ok(client)
         }
     }
-    fn devices(&self) -> Result<Vec<(Device, u32, i32)>, u32> {
+    fn devices(&self, facts: &mut Facts, previous: &Facts) -> Result<Option<(u32, i32)>, u32> {
         let mut buf = Buffer::<WLAN_INTERFACE_INFO_LIST>(null_mut());
         unsafe {
             ok(WlanEnumInterfaces(self.handle, null(), &mut buf.0))?;
@@ -242,8 +242,12 @@ impl Client {
                 ptr::addr_of!((*buf.0).InterfaceInfo).cast::<WLAN_INTERFACE_INFO>(),
                 n as usize,
             );
-            let mut devices = Vec::with_capacity(list.len());
-            for i in list {
+            // Recheck every interface and index. Only the display list
+            // can be reused, and only when order, IDs and names all match.
+            let mut physical = [0u8; 128];
+            let mut count = 0;
+            let mut selected = None;
+            for (pos, i) in list.iter().enumerate() {
                 let mut row = MIB_IF_ROW2::default();
                 if ConvertInterfaceGuidToLuid(&i.InterfaceGuid, &mut row.InterfaceLuid) != 0
                     || GetIfEntry2(&mut row) != 0
@@ -257,16 +261,28 @@ impl Client {
                 {
                     continue;
                 }
-                devices.push((
-                    Device {
+                physical[count] = pos as u8;
+                count += 1;
+                if selected.is_none() && facts.adapter == Some(bytes(i.InterfaceGuid)) {
+                    selected = Some((row.InterfaceIndex, i.isState));
+                }
+            }
+            let devices = physical[..count].iter().map(|&pos| &list[pos as usize]);
+            facts.devices = if count == previous.devices.len()
+                && devices.clone().zip(&*previous.devices).all(|(raw, old)| {
+                    bytes(raw.InterfaceGuid) == old.id
+                        && display_chars(units(&raw.strInterfaceDescription)).eq(old.name.chars())
+                }) {
+                Arc::clone(&previous.devices)
+            } else {
+                devices
+                    .map(|i| Device {
                         id: bytes(i.InterfaceGuid),
                         name: clean_wide(units(&i.strInterfaceDescription)),
-                    },
-                    row.InterfaceIndex,
-                    i.isState,
-                ));
-            }
-            Ok(devices)
+                    })
+                    .collect()
+            };
+            Ok(selected)
         }
     }
 
@@ -398,16 +414,11 @@ impl Client {
         scanned: Option<u64>,
         previous: &Facts,
     ) -> Result<Facts, u32> {
-        let devices = self.devices()?;
-        let selected = devices
-            .iter()
-            .find(|d| Some(d.0.id) == p.adapter)
-            .map(|d| (d.1, d.2));
         let mut f = Facts {
-            devices: devices.into_iter().map(|d| d.0).collect(),
             adapter: p.adapter,
             ..Facts::default()
         };
+        let selected = self.devices(&mut f, previous)?;
         let Some(active) = p.adapter else {
             return Ok(f);
         };
@@ -521,14 +532,9 @@ impl Client {
         }
         // A cache read cannot create fresh evidence. Query Windows when
         // there is a valid scan stamp, including on connection preflight.
-        // Stale rows serve only as the baseline for retry backoff.
-        f.nearby = if scanned.is_some() {
-            self.visible(&id)?.into()
-        } else if previous.adapter == f.adapter {
-            previous.nearby.clone()
-        } else {
-            Nearby::default()
-        };
+        if scanned.is_some() {
+            f.nearby = self.visible(&id)?.into();
+        }
         f.scanned = scanned;
         Ok(f)
     }

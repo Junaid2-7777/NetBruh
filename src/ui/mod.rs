@@ -901,14 +901,17 @@ impl<D: Driver> App<D> {
                 } else {
                     // Show even a long unbroken hostname in full. The edit
                     // action keeps the original validated ASCII value.
-                    let wrap = |host: &str| {
-                        host.as_bytes()
-                            .chunks(44)
-                            .map(|line| std::str::from_utf8(line).unwrap())
-                            .collect::<Vec<_>>()
-                            .join("\n")
-                    };
-                    let body=format!("{}\n{}\n\nI’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.",wrap(&pair[0]),wrap(&pair[1]));
+                    let detail = "I’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.";
+                    let mut body =
+                        String::with_capacity(pair[0].len() + pair[1].len() + detail.len() + 7);
+                    for host in &pair {
+                        for chunk in host.as_bytes().chunks(44) {
+                            body.push_str(std::str::from_utf8(chunk).unwrap());
+                            body.push('\n');
+                        }
+                    }
+                    body.push('\n');
+                    body.push_str(detail);
                     self.state.dialog = Some(Dialog {
                         title: "Allow internet checks?".into(),
                         body: body.into(),

@@ -275,6 +275,31 @@ pub struct Visible {
     pub signal: u32,
 }
 
+// An incident is normally empty. Only allocate after an attempt, and
+// share the list with the UI until a real or simulated attempt changes it.
+#[derive(Default, Clone, PartialEq, Eq)]
+pub struct Tried(Option<Arc<Vec<Choice>>>);
+
+impl std::ops::Deref for Tried {
+    type Target = [Choice];
+    fn deref(&self) -> &[Choice] {
+        self.0.as_deref().map_or(&[], Vec::as_slice)
+    }
+}
+
+impl Tried {
+    pub fn push(&mut self, choice: Choice) {
+        Arc::make_mut(self.0.get_or_insert_with(Arc::default)).push(choice);
+    }
+    pub fn truncate(&mut self, len: usize) {
+        if len == 0 {
+            self.0 = None;
+        } else if let Some(choices) = self.0.as_mut().filter(|v| v.len() > len) {
+            Arc::make_mut(choices).truncate(len);
+        }
+    }
+}
+
 // Sort radio observations once. The independent policy order is never sorted.
 // All security variants of one SSID stay together for exact identity checks.
 #[derive(Clone, Default, PartialEq, Eq)]

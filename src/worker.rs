@@ -280,7 +280,7 @@ impl Owner {
             scan_after: self.engine.scan_after,
             test_after: self.engine.test_after,
             offer: self.engine.offer,
-            tried: self.engine.tried().to_vec(),
+            tried: self.engine.tried().clone(),
             startup: self.startup,
             demo: false,
             note: self.note.take(),
@@ -426,6 +426,15 @@ impl Owner {
                 self.engine.arm_offline();
             }
         }
+        // Stale scan rows cannot authorize a join. Only an outstanding
+        // backoff needs the previous list to recognize a returning choice.
+        if f.scanned.is_none() {
+            if !self.engine.backing_off(t.awake) {
+                f.nearby = Nearby::default();
+            } else if stamp.is_none() && f.adapter == self.facts.adapter {
+                f.nearby = std::mem::take(&mut self.facts.nearby);
+            }
+        }
         self.facts = f;
         same
     }
@@ -526,7 +535,6 @@ impl Owner {
         let mut result = None;
         let mut stamp = self.facts.scanned;
         let old_stamp = stamp;
-        let previous = self.facts.nearby.clone();
         let overflow = DIRTY.swap(false, SeqCst);
         let mut stop = STOP.swap(false, SeqCst) || overflow;
         if stop {
@@ -614,9 +622,11 @@ impl Owner {
             self.persist(t, false);
             return;
         }
+        let previous = (stamp != old_stamp && stamp.is_some() && self.engine.backing_off(t.awake))
+            .then(|| self.facts.nearby.clone());
         self.refresh(t, stamp);
         self.reconcile(t);
-        if stamp != old_stamp && stamp.is_some() {
+        if let Some(previous) = previous {
             let q = Queue {
                 policy: &self.book.policy,
                 facts: &self.facts,

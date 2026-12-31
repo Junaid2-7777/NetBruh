@@ -148,7 +148,7 @@ struct Incident {
     since: Option<u64>,
     stable: Option<u64>,
     attention: bool,
-    tried: Vec<Choice>,
+    tried: Tried,
     backoff: usize,
     retry_at: u64,
     failed_at: Option<u64>,
@@ -239,7 +239,7 @@ impl Engine {
         }
     }
 
-    pub fn tried(&self) -> &[Choice] {
+    pub fn tried(&self) -> &Tried {
         &self.incident.tried
     }
 
@@ -551,10 +551,16 @@ impl Engine {
     pub fn arm_offline(&mut self) {
         self.explicit_start = true;
     }
-    pub fn fresh_list(&mut self, previous: &[Visible], q: &Queue<'_>) {
-        self.scanning = None;
+    pub fn backing_off(&self, now: u64) -> bool {
+        self.incident.retry_at > now
+    }
+    pub fn fresh_list(&mut self, previous: &Nearby, q: &Queue<'_>) {
         if let Some(row) = q.next() {
-            if !previous.iter().any(|v| v.choice == row.key.choice) {
+            if !previous
+                .for_ssid(&row.key.choice.ssid)
+                .iter()
+                .any(|v| v.choice == row.key.choice)
+            {
                 self.incident.retry_at = 0;
             }
         }
@@ -846,7 +852,7 @@ impl Engine {
             [30, 60, 120, 300][self.incident.backoff]
         };
         self.incident.backoff = (self.incident.backoff + 1).min(3);
-        self.incident.tried.clear();
+        self.incident.tried.truncate(0);
         self.incident.retry_at = now + wait;
         self.wait(
             if self.incident.attention {
