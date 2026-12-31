@@ -9,8 +9,24 @@ const DATA: &[u8] = include_bytes!("../../assets/portrait.rle");
 // Run length in the high two bits, palette index in the low six. Blend
 // translucent edges against the real background, including halftone dots.
 fn composite(mut pixels: &mut [[u8; 3]]) -> Option<()> {
-    let (palette, runs) = DATA.split_at_checked(64 * 4)?;
-    let mut runs = runs.iter().copied();
+    let (palette, packed) = DATA.split_at_checked(64 * 4)?;
+    let (size, packed) = packed.split_first_chunk::<4>()?;
+    let count = u32::from_le_bytes(*size) as usize;
+    let (dictionary, packed) = packed.split_at_checked(32 * 15)?;
+    let (codes, extras) = packed.split_at_checked(count.div_ceil(2))?;
+    let mut extras = extras.iter();
+    let mut previous = 0u8;
+    // Read one byte of the original run stream at a time. No intermediate
+    // image, scratch dictionary or compressed-data allocation is needed.
+    let mut runs = (0..count).map_while(|i| {
+        let rank = (codes[i / 2] >> (4 * (i & 1))) & 15;
+        previous = if rank == 15 {
+            *extras.next()?
+        } else {
+            dictionary[usize::from(previous & 31) * 15 + usize::from(rank)]
+        };
+        Some(previous)
+    });
     while let Some(tag) = runs.next() {
         let i = usize::from(tag & 63) * 4;
         let source: [u8; 4] = palette[i..i + 4].try_into().ok()?;

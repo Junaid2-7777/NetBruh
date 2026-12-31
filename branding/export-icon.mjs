@@ -44,6 +44,32 @@ async function iconDib(png, size) {
   return dib;
 }
 
+// The next run byte usually repeats one of a few values after each
+// palette index. Give the top 15 a four-bit code. Code 15 consumes a
+// literal byte from the tail. The decoder can stream directly into GDI.
+function packRuns(runs) {
+  const frequency = Array.from({ length: 32 }, () => new Uint32Array(256));
+  let previous = 0;
+  for (const byte of runs) {
+    frequency[previous & 31][byte]++;
+    previous = byte;
+  }
+  const dictionary = frequency.map(count => Array.from(count.keys())
+    .sort((a, b) => count[b] - count[a] || a - b).slice(0, 15));
+  const header = Buffer.alloc(4);
+  header.writeUInt32LE(runs.length);
+  const codes = Buffer.alloc(Math.ceil(runs.length / 2));
+  const extra = [];
+  previous = 0;
+  for (const [i, byte] of runs.entries()) {
+    const rank = dictionary[previous & 31].indexOf(byte);
+    codes[i >> 1] |= (rank < 0 ? 15 : rank) << ((i & 1) * 4);
+    if (rank < 0) extra.push(byte);
+    previous = byte;
+  }
+  return Buffer.concat([header, Buffer.from(dictionary.flat()), codes, Buffer.from(extra)]);
+}
+
 // One fixed-size, 64-entry BGRA palette and compact runs for the in-app
 // portrait. Each byte stores a palette index in six bits and length minus
 // one in two. Runs of 4..259 pixels use one more byte for length minus four.
@@ -67,7 +93,7 @@ async function portraitRuns(png) {
     if (length >= 4) runs.push(length - 4);
     i = end;
   }
-  return Buffer.concat([palette, Buffer.from(runs)]);
+  return Buffer.concat([palette, packRuns(runs)]);
 }
 
 const sizes = [16, 20, 24, 28, 32, 40, 48, 64, 96, 128, 256];
