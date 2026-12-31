@@ -135,3 +135,8 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - A protected peer can corroborate the internet-only case. Added a separate off-by-default choice to accept bounded local actions after complete negative evidence on one dedicated PC. Never elect that mode when a peer disappears. Known shared outages still veto action.
 - The single-PC branch may interrupt Wi-Fi unnecessarily during an indistinguishable ISP outage. Count the harm and never present such an action as a rescue. Fourteen new named cases bring the finite check count to 1,206,241 with zero mismatches, verified from the checked-in source text.
 - Clarified that two distinct supervised visits are a proposed per-owner threshold. The first result never enables automation. Removing personal portal details does not revoke a separate pre-sign-in grant.
+
+### 01:06 · Open the design as an offline rehearsal
+
+- Built the standalone fictional walkthrough in docs/product with recovery, a 17-minute watchdog timeline and field mapping. No remote resource, account entry or system action is needed.
+- Inspected desktop and mobile layouts and ran 2,673 browser checks each in Chrome and Edge. Checked all 24 queue orders, seven watchdog scenarios, explicit Enter targets, the stop after a spent attempt, one through 50 sample controls at the endpoints, and light and dark layouts at nine widths. The scripts are preserved as Markdown. No unexpected document requests or page errors were observed.

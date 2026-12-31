@@ -65,7 +65,8 @@
         "calibrated": true,
         "confirmed": true,
         "cost": "unrestricted",
-        "rank": 4
+        "rank": 4,
+        "open_consent": false
       },
       {
         "id": "square",
@@ -119,7 +120,8 @@
         "cost": "unknown",
         "rank": null
       }
-    ]
+    ],
+    "snapshot_phase": "Before the selected incident. confirmed means the owner added this saved choice to the order. Open consent is separate."
   },
   "states": [
     {

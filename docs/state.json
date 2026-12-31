@@ -95,14 +95,18 @@
     {
       "commit": "04a4d3b",
       "work": "Rehearse ordered handoffs and dormant-PC recovery against finite policy examples"
+    },
+    {
+      "commit": "4652ac4",
+      "work": "Distinguish the solo dorm risk choice from corroborated repair and owner-only sign-in"
     }
   ],
   "progress": [
     "Evidence, operating contracts, lab plans and release estimates recorded. Finite policy model checked."
   ],
   "open_work": [
-    "Finish the local user rehearsal and documentation guide.",
-    "Cross-check final work and confirm main and remote match."
+    "Close Windows readiness review, refresh the source register and prepare the main guide.",
+    "Check records, links and outputs. Confirm remote main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -176,5 +180,16 @@
     "mismatches": 0,
     "rerun_from_markdown": true
   },
-  "solo_watchdog": "Commission only with explicit risk acceptance. No peer needed for qualifying solo trials. No hardware operations in v0.1."
+  "solo_watchdog": "Commission only with explicit risk acceptance. No peer needed for qualifying solo trials. No hardware operations in v0.1.",
+  "rehearsal": {
+    "file": "docs/product/rehearsal.html",
+    "guide": "docs/product/rehearsal.md",
+    "checks": "docs/product/rehearsal.json",
+    "comparisons_per_channel": 2673,
+    "channels": [
+      "Chrome",
+      "Edge"
+    ],
+    "fixture_only": true
+  }
 }

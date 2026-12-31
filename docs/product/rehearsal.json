@@ -1,0 +1,158 @@
+{
+  "scope": "Synthetic local rehearsal only. No Windows operation or real sign-in.",
+  "playwright": "1.63.0",
+  "runs": {
+    "chrome": {
+      "checks": 2673,
+      "groups": {
+        "initial": 3,
+        "success": 1,
+        "pause": 1,
+        "phone": 1,
+        "keyboard": 3,
+        "expiry": 1,
+        "open": 3,
+        "fault": 8,
+        "named_offer": 2,
+        "nearby_unknown": 1,
+        "row_orders": 2304,
+        "grid_size": 1,
+        "watchdog": 126,
+        "receipt": 126,
+        "stable_watchdog": 1,
+        "restoration": 1,
+        "attention": 1,
+        "builder": 3,
+        "duplicate": 1,
+        "two_buttons": 1,
+        "entry": 1,
+        "held_after_attempt": 1,
+        "result": 6,
+        "stop": 6,
+        "uncertain_enter": 1,
+        "enter_identity": 2,
+        "enter_removed": 1,
+        "no_select_enter": 1,
+        "challenge": 1,
+        "storage": 2,
+        "enter": 1,
+        "forget": 2,
+        "fresh": 1,
+        "one_field": 1,
+        "maximum_demo": 2,
+        "layout_light": 27,
+        "layout_dark": 27,
+        "page_errors_and_extra_requests": 1
+      },
+      "browser": "159.0.8154.113"
+    },
+    "msedge": {
+      "checks": 2673,
+      "groups": {
+        "initial": 3,
+        "success": 1,
+        "pause": 1,
+        "phone": 1,
+        "keyboard": 3,
+        "expiry": 1,
+        "open": 3,
+        "fault": 8,
+        "named_offer": 2,
+        "nearby_unknown": 1,
+        "row_orders": 2304,
+        "grid_size": 1,
+        "watchdog": 126,
+        "receipt": 126,
+        "stable_watchdog": 1,
+        "restoration": 1,
+        "attention": 1,
+        "builder": 3,
+        "duplicate": 1,
+        "two_buttons": 1,
+        "entry": 1,
+        "held_after_attempt": 1,
+        "result": 6,
+        "stop": 6,
+        "uncertain_enter": 1,
+        "enter_identity": 2,
+        "enter_removed": 1,
+        "no_select_enter": 1,
+        "challenge": 1,
+        "storage": 2,
+        "enter": 1,
+        "forget": 2,
+        "fresh": 1,
+        "one_field": 1,
+        "maximum_demo": 2,
+        "layout_light": 27,
+        "layout_dark": 27,
+        "page_errors_and_extra_requests": 1
+      },
+      "browser": "159.0.4402.78"
+    }
+  },
+  "scenarios": {
+    "recovery": [
+      "Cedar disappears",
+      "Upstream fails with Wi-Fi still present",
+      "One failed check",
+      "DNS uncertainty",
+      "Portal indication",
+      "Deliberate disconnect",
+      "Windows recovery",
+      "Outside order",
+      "Nearby permission denied"
+    ],
+    "watchdog": [
+      "independent peer",
+      "solo risk accepted",
+      "solo default",
+      "common loss",
+      "sign-in",
+      "uncertain restoration",
+      "verified recovery"
+    ],
+    "portal": {
+      "demo_field_count": [
+        1,
+        50
+      ],
+      "credential_entry": false,
+      "completion_types": [
+        "single Done",
+        "ambiguous pair",
+        "submission on entry",
+        "confirmed Enter on text"
+      ],
+      "outcomes": [
+        "new page",
+        "same-page result",
+        "accepted and unchecked",
+        "access only",
+        "unknown",
+        "rejection",
+        "interactive challenge"
+      ]
+    }
+  },
+  "files": {
+    "source": "rehearsal.html",
+    "test": "rehearsal.md",
+    "fixture": "states.json",
+    "proposal": "../plan/portal-builder.json"
+  },
+  "widths_css_px": [
+    320,
+    360,
+    375,
+    412,
+    530,
+    736,
+    812,
+    980,
+    1280
+  ],
+  "external_requests_observed": 0,
+  "windows_api_tests": 0,
+  "measured_utc": "2026-12-31"
+}

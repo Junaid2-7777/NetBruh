@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>NetBruh · Offline rehearsal</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--sheet:#fff;--line:#dfe5e9;--ink:#15243a;--muted:#536579;--tone:#f0f4f6;--good:#006d5b;--mark:#cbf8e7;--brand:#00755f;--night:#13273c;--mist:#b5c9d9;--signal:#78ecc2;--warn:#fad585;--ring:#0875c4}
+*{box-sizing:border-box}
+body{font:15px/1.5 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0}
+h1,h2,h3,strong,b{font-weight:650}
+h1{font-size:clamp(28px,3.6vw,39px);line-height:1.17;letter-spacing:-.043em}
+h2{font-size:20px;letter-spacing:-.025em}
+h3{font-size:16px;letter-spacing:-.015em}
+button,select,input{font:inherit}
+button,select,label:has(input),input[type=range]{cursor:pointer}
+button,select{color:inherit;line-height:1.32;background:var(--sheet);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-weight:600}
+button:not(:disabled):hover{background:color-mix(in srgb,var(--good) 9%,var(--sheet))}
+button:disabled{cursor:default;opacity:.38}
+select{width:100%;font-weight:500;padding-right:4px;min-height:43px}
+select:disabled{opacity:.7;cursor:default}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+input{accent-color:var(--brand)}
+input[type=checkbox]{width:18px;height:18px;flex:none;margin:2px 0 0}
+label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:9px}
+label:has(input:disabled){opacity:.68;cursor:default}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none;vertical-align:middle}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+.frame{max-width:1140px;width:calc(100% - 80px);margin-inline:auto}
+.muted,small,.hint{color:var(--muted)}
+small,.hint{font-size:13px;line-height:1.45}
+header{background:var(--sheet);border-bottom:1px solid var(--line)}
+.head,.brand,.off,.split,.inline,.row-actions,.title,.footer{display:flex;align-items:center}
+.head{gap:clamp(20px,5vw,72px);min-height:70px}
+.brand{gap:10px;font-weight:720;font-size:21px;letter-spacing:-.05em}
+.brand svg{color:var(--good);width:32px;height:32px;stroke-width:2.25}
+.off{font-size:13px;font-weight:550;gap:7px;margin-left:auto;color:var(--muted);white-space:nowrap}
+.off svg{width:16px;height:16px}
+nav{display:flex;align-self:stretch;gap:24px}
+nav button{padding:0 3px;background:none;border:0;border-radius:0;color:var(--muted);position:relative}
+nav button[aria-pressed=true]{color:var(--good)}
+nav button[aria-pressed=true]:after{content:"";position:absolute;background:var(--good);height:3px;bottom:-1px;left:0;right:0}
+nav button:not(:disabled):hover{background:none;color:var(--good)}
+.title,.split,.footer{justify-content:space-between;gap:14px}
+.title{margin:33px 0 23px;align-items:flex-end}
+.title p{margin-top:7px;color:var(--muted)}
+.version{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--good);margin-bottom:8px}
+.inline,.row-actions{gap:8px}
+.inline,.footer{flex-wrap:wrap}
+.columns{display:grid;grid-template-columns:1.23fr 1fr;gap:22px;align-items:start}
+.columns>*{min-width:0}
+.card,.stage{border-radius:19px}
+.card{background:var(--sheet);border:1px solid var(--line);padding:23px 25px}
+.stage{background:var(--night);color:#f7fbfe;padding:26px 27px;--ring:#95cffe;--good:#9bf2ce}
+.stage .muted,.stage .hint,.stage small{color:var(--mist)}
+.stage h2{font-size:clamp(23px,2.5vw,30px);line-height:1.2;letter-spacing:-.035em;margin-bottom:8px;overflow-wrap:anywhere}
+.stage p{font-size:14px}
+.stage select{color-scheme:dark;color:#f6fbff;background:#20394f;border-color:#48637a}
+.input-label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.stage .input-label{color:#d0deea}
+.stage .action{color:#0a3529;background:var(--signal);border-color:transparent;min-height:44px;width:100%;font-size:15px}
+.stage .action:not(:disabled):hover{background:#a4f6d6}
+.action svg{margin-left:6px}
+.blurb{min-height:45px}
+.rule{height:1px;background:#375064;margin:22px 0}
+.phase{font:600 12px/1.5 Consolas,ui-monospace,monospace;color:var(--signal);text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.phase::before{content:"";height:8px;width:8px;border-radius:50%;background:currentColor}
+.phase[data-signal=hold]{color:var(--warn)}
+.log{list-style:none;padding:0;margin:21px 0 23px}
+.log li{display:grid;grid-template-columns:18px 1fr;gap:11px;position:relative;align-items:start}
+.log li+li{padding-top:16px}
+.log li:not(:last-child):after{content:"";position:absolute;bottom:-20px;top:20px;left:8px;width:1px;background:#496579}
+.log li:first-child:not(:last-child):after{top:14px}
+.log .point{width:17px;height:17px;border:1px solid #69889d;background:var(--night);border-radius:50%;margin-top:3px;display:grid;place-items:center;z-index:1}
+.point b{width:7px;height:7px;border-radius:50%;background:#89a2b5}
+.log li:last-child b{background:var(--signal)}
+#watchSteps li.future .point{border-color:#69889d}#watchSteps li.future b{background:transparent}#watchSteps li.future strong{color:var(--mist)}
+.log li:last-child .point{border-color:var(--signal)}
+.log strong{font-size:14px;font-weight:600;color:#f8fafc}
+.log small{display:block;margin-top:2px}
+.note{margin-top:13px}
+.footer{padding:21px 0 26px;font-size:13px;color:var(--muted)}
+.footer strong{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.stats>div{display:flex;flex-direction:column-reverse;align-items:start}
+.stats dd{font-size:23px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+.stats dt{font-size:13px;color:var(--muted)}
+.order{list-style:none;padding:0}
+.order li{display:flex;gap:13px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rank{font:14px Consolas,monospace;color:var(--muted);width:16px}
+.network{flex:1;min-width:0}
+.network small{display:block;margin-top:1px}
+.symbol{color:var(--muted);width:37px;height:37px;border-radius:11px;background:var(--tone);display:grid;place-items:center;flex:none}
+.symbol svg{width:22px;height:22px}
+.selected .symbol{color:var(--good);background:var(--mark)}
+.selected .network strong{color:var(--good)}
+.square{width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:9px}
+.square svg{width:17px;height:17px}
+#pause{font-size:14px;align-self:center}
+#pause svg{width:16px;height:16px;margin-right:4px}
+.prefs{display:grid;gap:11px 15px;grid-template-columns:1fr 1fr;font-size:14px;margin-top:15px}
+.prefs h3{grid-column:1/-1;font-size:14px}
+.prefs .hint{grid-column:1/-1}
+.standby{font-weight:600;color:var(--good);font-size:13px}
+#calibration{font-size:14px;padding:5px 8px;min-height:34px;width:auto;max-width:100%}
+.control-line{margin-top:16px;gap:6px;flex-wrap:wrap}
+time,.clock{font:600 36px/1.25 Consolas,ui-monospace,monospace;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.clock{font-size:clamp(38px,5vw,62px);display:block;margin:12px 0 0}
+.scenario{margin-top:18px}
+input[type=range]{width:100%;margin:13px 0}
+.marks{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.jumps{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.jumps button{font-size:14px}
+.jumps [aria-pressed=true]{background:var(--mark);color:var(--good);border-color:var(--good)}
+.facts{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;border-top:1px solid var(--line);padding-top:16px;gap:18px}
+.facts dd{font-weight:600;font-size:17px}
+.facts dt{color:var(--muted);font-size:13px;margin-bottom:5px}
+.formtop{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin-top:15px}
+#fields{padding:0;list-style:none;margin-top:13px}
+#fields li{display:flex;gap:10px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+#fields .target{flex:1;min-width:0}
+#fields .target small{display:block;margin-top:3px}
+#fields select{font-size:14px;min-height:38px;padding:6px 3px}
+.add-field{font-size:14px}
+#rememberWrap{margin-top:16px;font-size:14px}
+details{margin-top:12px;font-size:14px}
+summary{font-weight:600;cursor:pointer;color:var(--good)}
+details p{margin-top:9px}
+code{font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.form-result{margin-top:20px}
+.trace{margin:18px 0}
+.stage .smallBtn{color:#f7fbfe;background:transparent;border:1px solid #577086;margin-top:12px;width:100%;font-size:14px}
+.stage .smallBtn:not(:disabled):hover{background:#264359}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#0f1923;--sheet:#192733;--ink:#f0f6fa;--line:#3a4e5d;--muted:#b8c9d6;--tone:#263a49;--good:#7debc3;--mark:#173f39;--brand:#78e3bd;--night:#123148;--ring:#87ccff}
+}
+@media(max-width:980px){.frame{width:calc(100% - 44px)}.columns{gap:16px;grid-template-columns:1.1fr 1fr}.card,.stage{padding:20px}.order li{gap:10px}.head{gap:26px}nav{gap:15px}}
+@media(max-width:810px){.columns{grid-template-columns:1fr}.frame{max-width:650px}.head{flex-wrap:wrap;gap:5px 18px;padding-top:14px}.off{font-size:12px}nav{order:3;width:100%;gap:18px}nav button{min-height:45px;padding:0}.title{margin:22px 0 18px}.title{flex-wrap:wrap}.version{margin-bottom:4px}.stage h2{font-size:25px}.blurb{min-height:0}.footer{gap:4px}}
+@media(max-width:530px){body{font-size:14px}.frame{width:calc(100% - 28px)}.card,.stage{padding:17px;border-radius:15px}.head{gap:5px 8px}.brand{font-size:20px;gap:5px}.brand svg{width:27px}.off svg{display:none}nav{justify-content:space-between;gap:6px}.stats{gap:5px}.stats dt{font-size:12px}.stats dd{font-size:20px}.order li{gap:8px}.symbol{width:30px;height:30px}.row-actions{gap:4px}.rank{width:10px}.square{width:31px}.prefs{grid-template-columns:1fr}h2{font-size:18px}.title p{margin-top:5px}.formtop{grid-template-columns:1fr}#fields li{gap:6px}#fields .square{width:30px}#fields .target select{font-size:14px}.split{flex-wrap:wrap}.log li+li{padding-top:12px}}
+@media(pointer:coarse){button,.square,#fields .square,#calibration,#fields select{min-height:44px}.square,#fields .square{width:44px}.prefs label{min-height:34px}.prefs{gap:6px 10px}}
+@media(max-width:410px){.order .symbol{display:none}#fields li{flex-wrap:wrap}#fields .target{flex-basis:80%}#fields .row-actions{margin-left:auto}.stats{grid-template-columns:repeat(2,1fr);gap:10px}.prefs{gap:12px}.facts{grid-template-columns:1fr}}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid SelectedItem}.symbol,.phase:before{border:1px solid}.stage{border:1px solid}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="display:none" aria-hidden="true"><defs>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.3" r=".9" fill="currentColor"/></symbol>
+<symbol id="mobile" viewBox="0 0 24 24"><rect x="6.4" y="2.5" width="11.2" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.2a4 4 0 1 1 8 0M12 14.5v2.4"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m7 4 12 8L7 20z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</defs></svg>
+<header>
+<div class="head frame">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11a19 19 0 0 1 26 0M7 16a13 13 0 0 1 18 0M10.8 21a7.4 7.4 0 0 1 10.4 0"/><path d="M17 25.4a1 1 0 1 1-2 0 1 1 0 0 1 2 0" fill="currentColor"/></svg>
+    NetBruh
+  </div>
+  <nav aria-label="Rehearsals">
+    <button data-panel="recovery" aria-pressed="true" aria-controls="recovery">Recovery</button>
+    <button data-panel="watchdog" aria-pressed="false" aria-controls="watchdog">Watchdog</button>
+    <button data-panel="portal" aria-pressed="false" aria-controls="portal">Portal setup</button>
+  </nav>
+  <div class="off"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8.5 10.5l2.5 2.3 4.5-4.7"/></svg>Offline rehearsal</div>
+</div>
+</header>
+<main class="frame">
+<noscript>This offline demonstration requires JavaScript. The full design is also available in experience.md.</noscript>
+<section id="recovery" aria-labelledby="recTitle">
+  <div class="title">
+    <div><div class="version">v0.1 &nbsp; / &nbsp; Priority recovery</div>
+      <h1 id="recTitle">What if Cedar goes offline?</h1>
+      <p>Move a backup up the list to see when NetBruh would try it.</p>
+    </div>
+    <button id="pause" aria-pressed="false"><svg aria-hidden="true"><use href="#pauseIcon"/></svg>Pause recovery</button>
+  </div>
+  <div class="columns">
+    <div class="card">
+      <div class="split"><h2>Wi-Fi order</h2><span class="standby" id="backups"></span></div>
+      <dl class="stats" aria-label="Before the outage">
+        <div><dt>Nearby</dt><dd id="nearby">7</dd></div>
+        <div><dt>Saved here</dt><dd id="saved">3</dd></div>
+        <div><dt>Open</dt><dd id="open">2</dd></div>
+        <div><dt>Can try</dt><dd id="tryCount">3</dd></div>
+      </dl>
+      <ol id="order" class="order" aria-label="Priority from first to last"></ol>
+      <div class="split control-line">
+        <label for="calibration">Annex availability</label>
+        <select id="calibration">
+          <option value="ready">Ready</option>
+          <option value="away">Out of range</option>
+          <option value="expired">Test expired</option>
+        </select>
+      </div>
+      <div class="prefs">
+        <h3>Backup permissions</h3>
+        <label><input type="checkbox" id="inRange">Phone is in range</label>
+        <label><input type="checkbox" id="metered">Allow phone data</label>
+        <label><input type="checkbox" id="allowOpen">Allow open Wi-Fi</label>
+        <label><input type="checkbox" id="approveGuest">Approve Guest</label>
+        <p class="hint">The counts overlap. Guest is both saved and open. Every row has been joined before.</p>
+      </div>
+    </div>
+    <aside class="stage" aria-label="Simulated decision">
+      <label class="input-label" for="fault">What happens to Cedar?</label>
+      <select id="fault">
+        <option value="drop">Wi-Fi disappears</option>
+        <option value="path">Wi-Fi stays up, internet fails</option>
+        <option value="one">Only one check fails</option>
+        <option value="dns">DNS stops answering</option>
+        <option value="sign">A sign-in page is likely</option>
+        <option value="manual">You disconnect on purpose</option>
+        <option value="windows">Windows recovers first</option>
+        <option value="outside">Windows joins an unlisted network</option>
+        <option value="unknown">Nearby access is denied</option>
+      </select>
+      <div class="rule"></div>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="phase" id="decisionType"></div>
+        <h2 id="decision"></h2>
+        <p class="muted blurb" id="why"></p>
+      </div>
+      <ol class="log" id="steps"></ol>
+      <button id="attempt" class="action"></button>
+      <p class="hint note" id="attemptHint"></p>
+    </aside>
+  </div>
+</section>
+<section id="watchdog" aria-labelledby="watchTitle" hidden>
+  <div class="title"><div>
+    <div class="version">Later v0.x &nbsp; / &nbsp; Unattended PC</div>
+    <h1 id="watchTitle">The PC is alone in the dorm.</h1>
+    <p>Step through an incident from the last successful check. Each scheduled check is two minutes apart.</p>
+  </div></div>
+  <div class="columns">
+    <div class="card">
+      <h2>Failure timeline</h2>
+      <div class="scenario">
+        <label for="type" class="input-label">Evidence at the PC</label>
+        <select id="type">
+          <option value="local">Only this PC fails, peer confirms</option>
+          <option value="solo">One PC, accept unknown-cause repairs</option>
+          <option value="safe">One PC, no risk permission</option>
+          <option value="shared">The entire uplink is down</option>
+          <option value="auth">Sign-in is required</option>
+          <option value="uncertain">Radio restoration is uncertain</option>
+          <option value="recovered">Internet returns at minute 7</option>
+        </select>
+      </div>
+      <div class="clock" id="clock"></div>
+      <label for="minute" class="muted">Minutes since last success</label>
+      <input id="minute" type="range" min="0" max="17" value="6" step="1">
+      <div class="marks" aria-hidden="true"><span>00 min</span><span>17 min</span></div>
+      <div class="jumps" aria-label="Jump to a milestone">
+        <button data-minute="0">Start</button><button data-minute="5">5 min</button>
+        <button data-minute="6">6 min</button><button data-minute="12">12 min</button><button data-minute="17">17 min</button>
+      </div>
+      <dl class="facts">
+        <div><dt>Scheduled rounds</dt><dd id="rounds"></dd></div>
+        <div><dt>Qualifying failures</dt><dd id="streak"></dd></div>
+        <div><dt>Radio cycles</dt><dd id="cycles"></dd></div>
+        <div><dt>Device restarts</dt><dd id="restarts"></dd></div>
+      </dl>
+      <details><summary>What this case assumes</summary><p>No backup is left. The dedicated machine is awake and separately authorized. Normally a verified peer on the same uplink is required for this kind of failure. With separate permission, a solo PC can accept potentially unnecessary resets after complete path failures. Known shared outages still block them. All other guards are clear unless the case says otherwise.</p>
+      <p>Times are idealized. The last outside check-in was at minute 0. The example allows three extra minutes after the expected two-minute check-in. Actual delivery can be later. An outside alert cannot authorize a local action.</p></details>
+    </div>
+    <aside class="stage" aria-label="Simulated watchdog response">
+      <div aria-live="polite" aria-atomic="true">
+        <div id="watchPhase" class="phase"></div>
+        <h2 id="watchDecision"></h2><p id="watchText" class="muted"></p>
+      </div>
+      <ol id="watchSteps" class="log"></ol>
+      <div class="rule"></div>
+      <h3>Outside observer</h3><p class="muted" id="observer"></p>
+      <p class="hint note">No router reset. A check-in says nothing about the progress of your job.</p>
+    </aside>
+  </div>
+</section>
+<section id="portal" aria-labelledby="formTitle" hidden>
+  <div class="title"><div>
+    <div class="version">After v0.1 &nbsp; / &nbsp; Owner present</div>
+    <h1 id="formTitle">Teach a sign-in page.</h1>
+    <p>Map a fictional form, review the finishing action and try a result. No passwords or typing needed.</p>
+  </div></div>
+  <div class="columns">
+    <div class="card">
+      <div class="split"><h2>Match the fields</h2><span class="standby" id="fieldCount"></span></div>
+      <div class="formtop">
+        <div><label class="input-label" for="network">Saved Wi-Fi</label>
+        <select id="network"><option>Annex</option><option>Cedar</option></select></div>
+        <div><label class="input-label" for="finish">Page behavior</label>
+        <select id="finish"><option value="done">One Done button</option><option value="two">Two possible buttons</option>
+        <option value="entry">Sends on final entry</option><option value="enter">Reviewed Enter key</option></select></div>
+      </div>
+      <div class="note" id="enterWrap" hidden><label class="input-label" for="enterTarget">Field trained for Enter</label><select id="enterTarget"></select></div>
+      <ol id="fields" aria-label="Fictional page controls"></ol>
+      <button id="add" class="add-field">+ Add another field</button>
+      <label id="rememberWrap"><input id="remember" type="checkbox">Preview “Remember on this PC”</label>
+      <details id="storage">
+        <summary>Where would my details go?</summary>
+        <p>The proposed owner file is encrypted with your Windows account.</p>
+        <p><code>%LOCALAPPDATA%\NetBruh\Portals\&lt;opaque-id&gt;.nbv</code></p>
+        <p>Use <strong>Show file</strong> or <strong>Forget this portal</strong> in Portal details. Forgetting stops use and removes the owner's file. Website sessions, backups and separate boot enrollment may remain.</p>
+        <p>The site can read details as soon as they are entered. A program running as you could also read them. NetBruh would not sync them to a cloud account. This rehearsal stores no values.</p>
+      </details>
+    </div>
+    <aside class="stage" aria-label="Simulated sign-in review">
+      <div class="phase" id="portalPhase"></div>
+      <h2 id="portalDecision"></h2>
+      <p class="muted" id="portalSite"></p>
+      <div class="rule"></div>
+      <label for="outcome" class="input-label">Result to rehearse</label>
+      <select id="outcome">
+        <option value="success">New signed-in page, access works</option>
+        <option value="dynamic">Same page updates, access works</option>
+        <option value="limited">Accepted, access unverified</option>
+        <option value="access">Internet works, site result unclear</option>
+        <option value="timeout">No clear result after entry</option>
+        <option value="denied">Site rejects the details</option>
+        <option value="challenge">New approval required</option>
+      </select>
+      <div aria-live="polite" aria-atomic="true"><ol id="portalSteps" class="log"></ol></div>
+      <button id="test" class="action">Review one attempt</button>
+      <button id="forget" class="smallBtn">Forget this example</button>
+      <p class="hint note">No website is loaded. A real test would need approval before the first field is filled.</p>
+    </aside>
+  </div>
+</section>
+<div class="sr" id="announce" aria-live="polite"></div>
+</main>
+<footer class="frame footer"><strong>NetBruh design study</strong><span>Fictional data only. No network actions or saved changes.</span></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const put = (id,value) => { $(id).textContent = value };
+const checked = id => $(id).checked;
+const all = s => Array.from(document.querySelectorAll(s));
+const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const say = text => put('announce',text);
+function phase(id,text,hold=false){
+  put(id,text);
+  $(id).dataset.signal = hold ? 'hold' : 'active';
+}
+function trace(id,items){
+  $(id).replaceChildren(...items.map(([title,body])=>{
+    const li=document.createElement('li'),cell=document.createElement('div');
+    const step=document.createElement('strong'),note=document.createElement('small');
+    li.innerHTML='<span aria-hidden="true" class="point"><b></b></span>';
+    step.textContent=title;
+    note.textContent=body;
+    cell.append(step,note);
+    li.append(cell);
+    return li;
+  }));
+}
+for(const btn of all('[data-panel]')) btn.addEventListener('click',()=>{
+  for(const other of all('[data-panel]')){
+    other.setAttribute('aria-pressed',String(btn===other));
+    $(other.dataset.panel).hidden=btn!==other;
+  }
+  say($(btn.dataset.panel).querySelector('h1').textContent);
+});
+const initial = [["cedar","Cedar",true,false,true,true],["annex","Annex",true,false,true,true],["phone","My phone",true,false,true,false],["guest","Guest",true,true,true,true],["square","Square",false,true,false,true],["ridge","Ridge",false,false,false,true],["reed","Reed",false,false,false,true],["birch","Birch",false,false,false,true]];
+const nets = Object.fromEntries(initial.map(([id,label,saved,open,can,visible])=>[id,{id,label,saved,open,can,visible}]));
+let order=['cedar','annex','phone','guest'], paused=false, demoTarget=null;
+function arrows(index,size,name,remove=false){
+  return '<div class="row-actions">'+[['up',0],['down',size-1]].map(([a,n])=>
+    '<button class="square" data-act="'+a+'" aria-label="Move '+name+' '+a+'" '+(index===n?'disabled':'')+'>'+icon(a)+'</button>').join('')+
+    (remove?'<button class="square" data-act="close" aria-label="Remove '+name+'" '+(size===1?'disabled':'')+'>'+icon('close')+'</button>':'')+'</div>';
+}
+function moveFocus(item,act){
+  const buttons=[...item.querySelectorAll('[data-act]')];
+  const btn=buttons.find(b=>b.dataset.act===act && !b.disabled)||buttons.find(b=>!b.disabled)||item.querySelector('select');
+  if(btn) btn.focus({preventScroll:true});
+}
+function reason(id){
+  if(!nets[id].visible) return 'Out of range';
+  if(id==='annex' && $('calibration').value==='expired')return 'Test expired';
+  if(id==='phone' && !checked('metered'))return 'Metered · permission off';
+  if(id==='guest' && !checked('allowOpen'))return 'Open Wi-Fi off';
+  if(id==='guest' && !checked('approveGuest'))return 'Open · approval needed';
+  return '';
+}
+function refreshQueue(){
+  demoTarget=null;
+  const fault=$('fault').value, unknown=fault==='unknown';
+  nets.phone.visible=checked('inRange');
+  nets.annex.visible=$('calibration').value!=='away';
+  $('approveGuest').disabled=!checked('allowOpen');
+  if($('approveGuest').disabled)$('approveGuest').checked=false;
+  const near=Object.values(nets).filter(x=>x.visible);
+  const count=(id,n)=>put(id,unknown?'—':n);
+  count('nearby',near.length);
+  count('saved',near.filter(x=>x.saved).length);
+  count('open',near.filter(x=>x.open).length);
+  count('tryCount',near.filter(x=>x.can&&(x.saved||x.open)).length);
+  const alternatives=order.filter(id=>id!=='cedar'&&!reason(id));
+  const target=unknown?null:alternatives[0], label=target&&nets[target].label;
+  const countLabel=alternatives.length+' backup'+(alternatives.length===1?'':'s')+' ready';
+  put('backups',unknown?'Nearby unknown':countLabel);
+  $('order').innerHTML=order.map((id,i)=>{
+    const name=nets[id].label,desc=unknown?'Visibility unknown':id==='cedar'?'Current · verified before outage':reason(id)||(id==='phone'?'Metered · allowed':id==='guest'?'Open · approved':'Saved · tested');
+    const symbol=id==='phone'?'mobile':id==='guest'?'unlock':'wifi';
+    return '<li data-net="'+id+'" class="'+(id===target?'selected':'')+'"><span class="rank">'+(i+1)+'</span><span class="symbol">'+icon(symbol)+'</span><div class="network"><strong>'+name+'</strong><small>'+desc+'</small></div>'+arrows(i,order.length,name)+'</li>';
+  }).join('');
+  const result=(kind,title,body,steps,action=null,hint='')=>{
+    phase('decisionType',kind,!action);
+    put('decision',title);put('why',body);trace('steps',steps);
+    $('attempt').hidden=!action;
+    $('attempt').innerHTML=action?action+icon('arrow'):'';
+    put('attemptHint',hint||'This preview never changes Wi-Fi settings.');
+  };
+  const hold=(title,body,cause,next)=>result('Hold',title,body,[['Keep the owner in control',cause],['Next step',next]]);
+  if(paused) return hold('Recovery paused','No checks or connections until you resume.','A real pause would survive a restart.','Resume only when ready.');
+  if(unknown) return hold('Nearby unknown','Windows did not provide a usable list.','A missing list does not mean no Wi-Fi is present.','Review Windows location access.');
+  if(fault==='manual')return hold('Stay disconnected','A deliberate disconnect takes priority over your saved order.','A real pause stops joins and retries.','Resume recovery explicitly.');
+  if(fault==='outside')return hold('Observe only','Windows chose a network outside your order.','NetBruh does not evict that connection.','Return to an approved entry to re-arm.');
+  if(fault==='windows')return result('Windows recovered','Stay on Cedar','No NetBruh join is needed.',[['Allow Windows to reconnect','Cedar returned within the eight-second grace period.'],['Check the current path','The expected reply came through Cedar.']]);
+  if(fault==='one')return result('One failed round','Stay on Cedar','A single failure is insufficient for a switch.',[['Keep the association','No hardware action is allowed.'],['Wait for the next round','A fresh success clears the streak.']]);
+  const manual=fault==='sign'||fault==='dns', link=fault==='drop';
+  const first=link?['Wait up to 8 seconds','Windows stays disconnected. A fresh scan confirms Cedar disappeared.']:
+    fault==='path'?['Confirm two missed rounds','Both calibrated controls time out on Cedar in two consecutive rounds, about 2–4 minutes.']:
+    fault==='dns'?['No usable DNS result','A failed lookup alone does not prove the network is down.']:
+    ['A sign-in page is likely','v0.1 never opens the website or enters a password.'];
+  if(!target)return result('Hold','No approved backup','The order stays intact. A new eligible choice can reopen recovery.',[first,['Why nothing qualifies',order.filter(id=>id!=='cedar').map(id=>nets[id].label+' · '+reason(id)).join(' / ')],['Next step','Review permissions or retest an expired backup while connected.']]);
+  demoTarget=target;
+  const pos=order.indexOf(target)+1;
+  const skip=order.slice(0,pos-1).filter(id=>id!=='cedar').map(id=>nets[id].label+' · '+reason(id));
+  const why=manual?'Only you can approve one attempt on '+label+'.':'It is the first eligible backup in your order.';
+  const spend=target==='phone'?'Other apps could use paid phone data.':target==='guest'?'This saved open network is unencrypted.':'A join request alone cannot prove internet access.';
+  result(manual?'Owner decision':'Automatic fallback',manual?'Hold on Cedar':'Try '+label,why,
+    [first,['Review choice '+pos+' of '+order.length,skip.length?skip.join(' / '):'Skip Cedar. '+label+' matches its saved profile and permissions.'],
+     [manual?'Ask before switching':'Request one join',spend]],
+    manual?'Simulate “Try '+label+' now”':'Simulate a successful join',
+    'Uses a fictional success on '+label+'. The list shows the starting snapshot.');
+}
+$('order').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  const id=b.closest('li').dataset.net,idx=order.indexOf(id);
+  const i=idx+(b.dataset.act==='up'?-1:1);
+  [order[idx],order[i]]=[order[i],order[idx]];
+  refreshQueue();moveFocus($('order').children[i],b.dataset.act);
+  say(nets[id].label+', position '+(i+1)+' of '+order.length);
+});
+for(const id of ['fault','calibration','allowOpen','approveGuest','metered','inRange']){
+  $(id).addEventListener('change',refreshQueue);
+}
+$('pause').addEventListener('click',()=>{
+  paused=!paused;
+  $('pause').setAttribute('aria-pressed',String(paused));
+  $('pause').innerHTML=icon(paused?'play':'pauseIcon')+(paused?' Resume recovery':' Pause recovery');
+  refreshQueue();
+});
+$('attempt').addEventListener('click',()=>{
+  if(!demoTarget){refreshQueue();return}
+  const name=nets[demoTarget].label;
+  phase('decisionType','Simulated success');
+  put('decision',name+' verified');
+  put('why','Stay on the working backup, even if Cedar returns.');
+  trace('steps',[['Windows confirmed the join','The exact approved choice became current.'],['Internet responded','A fresh reply used '+name+'.'],['Keep the connection','Existing transfers might still need to resume.']]);
+  put('attempt','Back to the starting outage');
+  put('attemptHint','The starting snapshot and your order are unchanged.');
+  demoTarget=null;
+});
+function refreshWatch(){
+  const m=Number($('minute').value),type=$('type').value;
+  const shared=type==='shared',portal=type==='auth',safe=type==='safe',solo=type==='solo',local=!shared&&!portal&&!safe;
+  const restored=type==='recovered'&&m>=7;
+  const uncertain=type==='uncertain'&&m>=6;
+  const radio=local&&m>=6;
+  const restart=radio&&!uncertain&&!restored&&m>=12;
+  const rounds=Math.floor(m/2),late=m>=17&&!restored;
+  const streak=local&&!restored&&!uncertain?rounds:0;
+  put('clock',String(m).padStart(2,'0')+':00');
+  $('minute').setAttribute('aria-valuetext',m+' minutes since last success');
+  for(const btn of all('button[data-minute]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.minute)===m));
+  put('rounds',rounds);
+  put('streak',uncertain?'Stopped':streak);
+  put('cycles',Number(radio));
+  put('restarts',Number(restart));
+  let title='Watch the next check',body='Last verified access at 00:00. The first scheduled round starts at 02:00.';
+  if(rounds>0){
+    title='Observe without a reset';
+    body='A fresh failure counts only with matching evidence on this enrolled PC.';
+  }
+  if(safe && rounds){title='Hold without a peer';body='One PC has incomplete evidence of the cause. No extra risk was approved.'}
+  if(shared && rounds){title='Leave the radio alone';body='The peer loses access too. A common outage never qualifies for a local reset.'}
+  if(portal && rounds){title='Wait for sign-in';body='A portal needs a separate authorization. No hardware vote is earned.'}
+  if(radio){title=m===6?'Cycle Wi-Fi once':'Keep checking';body='The third qualifying failure triggered one radio cycle. The radio is back on. Internet access still needs a check.'}
+  if(restart){title=m===12?'Restart the Wi-Fi device':'No more hardware repairs';body='The sixth qualifying failure permits one restart of the selected Wi-Fi device. Neither repair will repeat during this incident.'}
+  if(restored){title='Internet verified';body='A fresh result at minute 7 clears the streak. No device restart is due.'}
+  if(late){title='Explain the outage';body='Fifteen minutes have passed since the first failure at 02:00. Show the reason and space out join retries.'}
+  if(uncertain){title='Restoration uncertain';body='The radio may still be off. Stop further changes and withhold success check-ins.'}
+  if(solo){body+=' This owner accepts that a shared outage could look identical and trigger an unnecessary local repair.'}
+  phase('watchPhase',m+' min elapsed',uncertain||late||solo||(rounds>0&&!local));
+  put('watchDecision',title);put('watchText',body);
+  const lines=[['02:00 · First scheduled result',!rounds?'Waiting for evidence.':solo?'Both controls failed. Cause unknown. Solo risk accepted.':safe?'The cause is unknown. No repair authority.':local?'The peer can reach the same exit. The cause is still unknown.':shared?'The whole uplink is unavailable.':'Access requires sign-in.'],
+    ['06:00 · Third round',m<6?'Pending. No early repair.':!local?'No qualifying local failure.':uncertain?'Radio action spent, restoration unknown.':'Radio turned off and back on.'],
+    ['12:00 · Sixth round',m<12?'Pending. Recheck every guard first.':restart?'One device restart, no second cycle.':'No restart authorized.']];
+  if(restored)lines.splice(2,0,['07:00 · Verified response','The access check used the enrolled Wi-Fi.']);
+  if(late)lines.push(['17:00 · Attention needed',uncertain?'Keep the restoration hold.':'Timer-driven join retries are at least five minutes apart.']);
+  trace('watchSteps',lines);
+  [...$('watchSteps').children].forEach((li,i)=>li.classList.toggle('future',Number(lines[i][0].slice(0,2))>m));
+  put('observer',restored&&m>=8?'A new check-in at minute 8 ended the silence. Job progress is separate.':m>=5?'An alert became eligible at minute 5. Delivery still depends on the receiver.':'Last check-in at minute 0. Alert eligible at minute 5 if silence continues.');
+}
+$('type').addEventListener('change',refreshWatch);
+$('minute').addEventListener('input',refreshWatch);
+for(const btn of all('button[data-minute]'))btn.addEventListener('click',()=>{$('minute').value=btn.dataset.minute;refreshWatch()});
+const predefined=['Account ID','Password','Residence','Room number','Organization','Email'];
+const labelOf = n => predefined[n]||'Custom text '+(n+1);
+const kindOf = n => ['Identifier','Masked secret','Selected option','Text','Text','Email'][n]||'Text';
+const fieldNames = Array.from({length:50},(_,n)=>labelOf(n));
+let fields=[0,1,2],submitted=false,forgotten=false,enterTarget=1;
+function lockReview(value){
+  for(const node of all('#portal select, #portal input, #fields button, #add'))node.disabled=value;
+}
+function renderFields(){
+  put('fieldCount',fields.length+' field'+(fields.length===1?'':'s'));
+  $('fields').innerHTML=fields.map((v,i)=>'<li data-pos="'+i+'"><span class="rank">'+(i+1)+'</span>'+
+    '<div class="target"><select aria-label="Page control for field '+(i+1)+'">'+
+    fieldNames.map((label,n)=>'<option value="'+n+'" '+(n===v?'selected':'')+'>'+label+'</option>').join('')+
+    '</select><small>'+kindOf(v)+' · fictional value</small></div>'+arrows(i,fields.length,'field '+(i+1),true)+'</li>').join('');
+  $('add').disabled=fields.length>=fieldNames.length;
+  put('add',fields.length===fieldNames.length?'50 sample fields shown':'+ Add another field');
+}
+function review(){
+  if(submitted)return;
+  const n=$('network').value,finish=$('finish').value,outcome=$('outcome').value;
+  const dup=new Set(fields).size!==fields.length,two=finish==='two',challenge=outcome==='challenge';
+  const enter=finish==='enter', hasEnter=fields.includes(enterTarget)&&enterTarget!==2;
+  $('enterWrap').hidden=!enter||forgotten;
+  $('enterTarget').innerHTML='<option value="">Choose a text field</option>'+[...new Set(fields)].filter(v=>v!==2).map(v=>'<option value="'+v+'">'+labelOf(v)+'</option>').join('');
+  $('enterTarget').value=hasEnter?String(enterTarget):'';
+  const blocked=dup||two||challenge||(enter&&!hasEnter);
+  put('portalSite',n+' · '+(n==='Cedar'?'cedar.example.invalid':'access.example.invalid'));
+  $('test').hidden=false;
+  $('test').disabled=false;
+  $('forget').disabled=false;
+  if(forgotten){
+    phase('portalPhase','Removed');
+    put('portalDecision','Example forgotten');
+    trace('portalSteps',[['Automatic use is off','No mapping or simulated values remain.'],['Separate boot grant','The owner’s action does not remove a machine enrollment.']]);
+    put('test','Start a fresh example');$('forget').disabled=true;
+    return;
+  }
+  phase('portalPhase',blocked?'Review required':'Visible test · first use',blocked);
+  put('portalDecision',dup?'Match each field once':two?'Which button?':challenge?'Continue yourself':enter&&!hasEnter?'Review the Enter field':'Review one attempt');
+  const desc=finish==='done'?'Click “Done” once':finish==='two'?'Two possible buttons':finish==='entry'?'Watch for automatic completion':hasEnter?'Press Enter in '+labelOf(enterTarget):'No trained text field';
+  const explain=dup?'Two rows point to the same page control.':two?'Return to a visible review. Do not pick one by position.':challenge?'A new challenge needs a person.':enter&&!hasEnter?'Choose the reviewed text field. A menu cannot inherit this action.':finish==='entry'?'Do not click after the page acts.':'Stop if the page acts during entry.';
+  trace('portalSteps',[[fields.length+' mapped field'+(fields.length===1?'':'s'),checked('remember')?'Previewing an encrypted local record. No data is written.':'Use once. No remembered values.'],[desc,explain],['Check the outcome','Read a fresh site result and test internet on '+n+' separately.']]);
+  $('test').disabled=blocked;
+  put('test',blocked?'No automatic submission':'Simulate one reviewed attempt');
+}
+function newSetup(){
+  forgotten=false;submitted=false;enterTarget=1;lockReview(false);fields=[0,1,2];$('remember').checked=false;$('storage').open=false;
+  $('finish').value='done';$('outcome').value='success';
+  for(const id of ['network','finish','outcome','remember']) $(id).disabled=false;
+  renderFields();review();
+}
+$('fields').addEventListener('change',e=>{
+  if(e.target.tagName!=='SELECT')return;
+  const i=Number(e.target.closest('li').dataset.pos);if(fields[i]===enterTarget&&fields[i]!==Number(e.target.value))enterTarget=null;fields[i]=Number(e.target.value);renderFields();review();
+  $('fields').children[i].querySelector('select').focus({preventScroll:true});
+});
+$('fields').addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn||btn.disabled)return;
+  const i=Number(btn.closest('li').dataset.pos),act=btn.dataset.act;
+  let j=i;
+  if(act==='close'){if(fields[i]===enterTarget)enterTarget=null;fields.splice(i,1);j=Math.min(i,fields.length-1)}
+  else{j=i+(act==='up'?-1:1);[fields[i],fields[j]]=[fields[j],fields[i]]}
+  renderFields();review();moveFocus($('fields').children[j],act);
+  say(labelOf(fields[j])+', field '+(j+1)+' of '+fields.length);
+});
+$('enterTarget').addEventListener('change',()=>{enterTarget=$('enterTarget').value===''?null:Number($('enterTarget').value);review()});
+$('add').addEventListener('click',()=>{
+  const next=fieldNames.findIndex((_,i)=>!fields.includes(i));
+  if(next<0)return;
+  fields.push(next);renderFields();review();$('fields').lastElementChild.querySelector('select').focus();
+});
+for(const id of ['network','finish','remember','outcome'])$(id).addEventListener('change',()=>{
+  if(id==='remember')$('storage').open=checked('remember');
+  if(id==='network'){newSetup();say('New example for '+$('network').value);return}
+  review();
+});
+$('test').addEventListener('click',()=>{
+  if(forgotten){newSetup();return}
+  if(submitted){submitted=false;lockReview(false);renderFields();review();say('A new fictional incident has begun.');return}
+  const finish=$('finish').value,outcome=$('outcome').value,net=$('network').value;
+  if(new Set(fields).size!==fields.length||finish==='two'||outcome==='challenge')return;
+  submitted=true;lockReview(true);
+  const accepted=['success','dynamic','limited'].includes(outcome),verified=['success','dynamic'].includes(outcome);
+  phase('portalPhase','Example · 1 attempt spent',!verified);
+  put('portalDecision',verified?'Internet verified':outcome==='access'?'Sign-in outcome unknown':accepted?'Access unverified':outcome==='denied'?'Sign-in rejected':'Outcome unknown');
+  trace('portalSteps',[[finish==='entry'?'Sent on final entry':finish==='enter'?'Pressed Enter once':'Clicked Done once',finish==='entry'?'No extra click or Enter.':'A single masked example was used.'],
+    [accepted?'Site accepted':outcome==='denied'?'Site refused the details':'A reply may have been lost',outcome==='dynamic'?'The signed-in panel appeared without a reload.':accepted?'A fresh signed-in page appeared.':'Keep this attempt spent. Do not resubmit.'],
+    [verified||outcome==='access'?'Internet verified on '+net:'No access claim',verified?'1 of 2 verified visits. Keep automatic use off.':outcome==='access'?'The site result is unclear. Do not claim a successful sign-in.':accepted?'Check access again without refilling.':'Review the result with the owner.']]);
+  put('test','Start a new fictional incident');
+});
+$('forget').addEventListener('click',()=>{
+  submitted=false;fields=[];forgotten=true;enterTarget=null;$('remember').checked=false;$('storage').open=false;
+  renderFields();$('add').disabled=true;put('add','No sample fields');
+  for(const id of ['network','finish','outcome','remember'])$(id).disabled=true;
+  review();$('test').focus();
+});
+refreshQueue();refreshWatch();renderFields();review();
+</script>
+</body>
+</html>
