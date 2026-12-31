@@ -50,6 +50,16 @@ pub fn rgb(hex: Color) -> u32 {
 }
 pub type Bounds = [i32; 4];
 
+// Bounded labels, control text and search input share stack scratch space.
+pub(super) fn units<'a>(s: &str, buf: &'a mut [u16]) -> &'a [u16] {
+    let mut n = 0;
+    for (slot, unit) in buf.iter_mut().zip(s.encode_utf16()) {
+        *slot = unit;
+        n += 1;
+    }
+    &buf[..n]
+}
+
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
 pub enum Font {
     Normal,
@@ -96,12 +106,14 @@ pub enum Mark {
     Samples,
     Fullscreen(bool),
 }
+pub type Caption = std::borrow::Cow<'static, str>;
+
 #[derive(Clone, PartialEq, Eq)]
 pub enum Art {
     Box(Bounds, Color),
-    Text(Bounds, Font, i32, Color, String, u32),
+    Text(Bounds, Font, i32, Color, Caption, u32),
     // One accessible phrase for the next N fragments of a visual readout.
-    Readout(Bounds, String, usize),
+    Readout(Bounds, Caption, usize),
     Icon(i32, i32, i32, Mark, Color),
     Switch(i32, i32, bool),
     Hero(Bounds),
@@ -444,12 +456,7 @@ impl Canvas {
                     let mut storage = [0u16; 256];
                     let long;
                     let w: &[u16] = if s.len() <= storage.len() {
-                        let mut len = 0;
-                        for unit in s.encode_utf16() {
-                            storage[len] = unit;
-                            len += 1;
-                        }
-                        &storage[..len]
+                        units(s, &mut storage)
                     } else {
                         long = wide(s);
                         &long[..long.len() - 1]
@@ -499,7 +506,15 @@ impl Canvas {
             self.outline(dc, [0, 0, self.width, self.height], LINE);
         }
     }
-    pub unsafe fn control(&self, dc: HDC, item: &Item, hover: bool, pressed: bool, focus: bool) {
+    pub unsafe fn control(
+        &self,
+        dc: HDC,
+        item: &Item,
+        body: &[Art],
+        hover: bool,
+        pressed: bool,
+        focus: bool,
+    ) {
         let [_, _, w, h] = item.rect;
         use Style::*;
         let bg = match item.style {
@@ -567,7 +582,7 @@ impl Canvas {
             Primary => self.points(dc, &[(w - 8, h), (w, h - 8), (w, h)], BG, 0),
             _ => (),
         }
-        self.art(dc, &item.body.art);
+        self.art(dc, body);
         if item
             .drag
             .is_some_and(|row| self.lift.get().is_some_and(|lift| lift.slot == row))

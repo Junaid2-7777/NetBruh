@@ -486,7 +486,7 @@ impl Owner {
         let mut results = Vec::new();
         let mut stamp = self.facts.scanned;
         let old_stamp = stamp;
-        let previous = Arc::clone(&self.facts.nearby);
+        let previous = self.facts.nearby.clone();
         let overflow = DIRTY.swap(false, SeqCst);
         let mut stop = STOP.swap(false, SeqCst) || overflow;
         if stop {

@@ -296,6 +296,7 @@ impl Canvas {
             self.control(
                 dc,
                 item,
+                &s.controls.art[s.content(i)],
                 floating || hovered == Some(i),
                 pressed == Some(i) && hovered == Some(i),
                 focus == Some(i),

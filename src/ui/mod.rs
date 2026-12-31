@@ -520,11 +520,12 @@ impl<D: Driver> App<D> {
             && self.focus.is_none()
             && !animate
             && next.base.art == self.scene.base.art
+            && next.controls.art == self.scene.controls.art
             && next
                 .items
                 .iter()
                 .zip(&self.scene.items)
-                .all(|(a, b)| a.name == b.name && a.body.art == b.body.art && a.drag == b.drag)
+                .all(|(a, b)| a.name == b.name && a.start == b.start && a.drag == b.drag)
         {
             if self.motion.is_none() {
                 DISPLAY.with(|d| d.replace(Some((self.canvas.clone(), next.clone()))));
@@ -816,7 +817,7 @@ impl<D: Driver> App<D> {
                 if let Some(page) = go {
                     self.state.go(page);
                 }
-                self.send(a);
+                self.send(*a);
             }
             AskArm => {
                 if self.state.view.book.policy.rows.is_empty() {
@@ -838,12 +839,18 @@ impl<D: Driver> App<D> {
             }
             Jump(i) => self.state.offset = i,
             Reset => {
-                self.state.failed.clear();
+                if let Some(v) = self.state.frozen.as_mut() {
+                    v.tried.truncate(self.state.tried_before);
+                }
                 self.state.offset = 0;
             }
-            Fail(k) => {
-                self.state.failed.push(k);
-                self.state.offset = 0;
+            Fail(id) => {
+                if let Some(v) = self.state.frozen.as_mut() {
+                    if let Some(row) = v.book.policy.row(id) {
+                        v.tried.push(row.key.choice.clone());
+                        self.state.offset = 0;
+                    }
+                }
             }
             WifiSettings => self.open_settings(true),
             LocationSettings => self.open_settings(false),
@@ -881,7 +888,7 @@ impl<D: Driver> App<D> {
                     let body=format!("{}\n{}\n\nI’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.",wrap(&pair[0]),wrap(&pair[1]));
                     self.state.dialog = Some(Dialog {
                         title: "Allow internet checks?".into(),
-                        body,
+                        body: body.into(),
                         label: "Use these hosts".into(),
                         danger: false,
                         action: self.state.edit(Change::Hosts(Some(pair)), Some(Page::Dash)),

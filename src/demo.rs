@@ -197,7 +197,8 @@ pub fn change(v: &mut View, a: Action) {
                         .iter()
                         .filter(|n| n.choice.ssid != b"Cedar")
                         .cloned()
-                        .collect();
+                        .collect::<Vec<_>>()
+                        .into();
                     v.checked = None;
                     v.status = Status::Waiting;
                     v.until = Some(v.time.awake + 8);
@@ -218,7 +219,7 @@ pub fn change(v: &mut View, a: Action) {
                     v.facts.current = None;
                     v.facts.link = Link::Unavailable;
                     v.facts.scanned = None;
-                    v.facts.nearby = Arc::default();
+                    v.facts.nearby = Nearby::default();
                     v.facts.profiles = Arc::default();
                     v.facts.issue = Some(
                         "Windows blocked nearby access. Review Location permissions, then retry.",

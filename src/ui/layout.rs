@@ -21,9 +21,10 @@ impl BlockArt {
     // separate child window for each number, word or typographic treatment.
     fn readout(&mut self, start: usize, bounds: Bounds, label: String) {
         let count = self.art.len() - start;
-        self.art.insert(start, Art::Readout(bounds, label, count));
+        self.art
+            .insert(start, Art::Readout(bounds, label.into(), count));
     }
-    fn text(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
+    fn text(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<Caption>) {
         self.art.push(Art::Text(
             b,
             font,
@@ -33,7 +34,7 @@ impl BlockArt {
             DT_SINGLELINE | DT_VCENTER,
         ));
     }
-    fn right(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
+    fn right(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<Caption>) {
         self.art.push(Art::Text(
             b,
             font,
@@ -43,7 +44,7 @@ impl BlockArt {
             DT_SINGLELINE | DT_VCENTER | DT_RIGHT,
         ));
     }
-    fn mid(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
+    fn mid(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<Caption>) {
         self.art.push(Art::Text(
             b,
             font,
@@ -53,7 +54,7 @@ impl BlockArt {
             DT_SINGLELINE | DT_VCENTER | DT_CENTER,
         ));
     }
-    fn para(&mut self, b: Bounds, size: i32, c: Color, s: impl Into<String>) {
+    fn para(&mut self, b: Bounds, size: i32, c: Color, s: impl Into<Caption>) {
         self.art
             .push(Art::Text(b, Normal, size, c, s.into(), DT_WORDBREAK));
     }
@@ -87,9 +88,9 @@ pub enum Page {
 
 #[derive(Clone)]
 pub struct Dialog {
-    pub title: String,
-    pub body: String,
-    pub label: String,
+    pub title: Caption,
+    pub body: Caption,
+    pub label: Caption,
     pub danger: bool,
     pub action: Click,
 }
@@ -111,12 +112,12 @@ pub enum Click {
     Quit,
     Reject,
     Confirm(Box<Dialog>),
-    Apply(Action, Option<Page>),
+    Apply(Box<Action>, Option<Page>),
     AskArm,
     Save,
     Move(usize, i32),
     Jump(usize),
-    Fail(Choice),
+    Fail(Id),
     Sample(usize),
     Reset,
     ConfigHosts,
@@ -127,10 +128,14 @@ pub enum Click {
     FlipWelcome,
 }
 
+pub(super) fn apply(action: Action, page: Option<Page>) -> Click {
+    Apply(Box::new(action), page)
+}
+
 fn confirm(
-    title: impl Into<String>,
-    body: impl Into<String>,
-    label: &str,
+    title: impl Into<Caption>,
+    body: impl Into<Caption>,
+    label: &'static str,
     danger: bool,
     action: Click,
 ) -> Click {
@@ -170,16 +175,19 @@ impl Style {
 
 pub struct Item {
     pub rect: Bounds,
-    pub name: String,
+    pub name: Caption,
     pub style: Style,
     pub click: Click,
-    pub body: BlockArt,
+    pub start: usize,
     pub drag: Option<usize>,
 }
 #[derive(Default)]
 pub struct Scene {
     pub base: BlockArt,
     pub items: Vec<Item>,
+    // All control artwork is contiguous, in item order. This also covers
+    // controls with no drawn content (native text fields).
+    pub controls: BlockArt,
     pub pages: Option<(usize, usize, usize)>,
     // Indices at which the scrolling content begins in the two draw lists.
     pub body_start: (usize, usize),
@@ -196,7 +204,8 @@ pub struct State {
     pub dragging: Option<Vec<Id>>,
     pub revision: u64,
     pub frozen: Option<View>,
-    pub failed: Vec<Choice>,
+    // Only attempts appended past this boundary belong to the rehearsal.
+    pub tried_before: usize,
     pub startup_on: bool,
     pub note: Option<String>,
     trail: Vec<Page>,
@@ -217,7 +226,7 @@ impl State {
             dragging: None,
             revision: 0,
             frozen: None,
-            failed: Vec::new(),
+            tried_before: 0,
             startup_on: true,
             note: None,
             trail: Vec::new(),
@@ -227,7 +236,7 @@ impl State {
         }
     }
     pub fn edit(&self, c: Change, go: Option<Page>) -> Click {
-        Apply(Action::Edit(self.view.book.policy.revision, c), go)
+        apply(Action::Edit(self.view.book.policy.revision, c), go)
     }
     pub fn update(&mut self, mut v: View) {
         if !self.onboarded && (v.book.policy.adapter.is_some() || v.status == Status::Store) {
@@ -303,7 +312,7 @@ impl State {
         }
         if matches!(page, Rehearse | Export) {
             self.frozen = Some(self.view.clone());
-            self.failed.clear();
+            self.tried_before = self.view.tried.len();
         } else {
             self.frozen = None;
         }
@@ -341,12 +350,29 @@ impl State {
         }
     }
     pub fn display<D: super::Driver>(&self, canvas: &Canvas, rail: i32) -> Scene {
-        let mut frame = Scene::default();
+        // Reserve for the common layouts. Larger pages grow on demand.
+        let (base, items, controls) = match self.page {
+            Dash => (44, 24, 60),
+            Order => (22, 34, 70),
+            History | Export => (50, 20, 36),
+            About | Rehearse => (44, 18, 32),
+            _ => (30, 24, 48),
+        };
+        let mut scene = Scene {
+            base: BlockArt {
+                art: Vec::with_capacity(base),
+            },
+            items: Vec::with_capacity(items),
+            controls: BlockArt {
+                art: Vec::with_capacity(controls),
+            },
+            ..Scene::default()
+        };
         let width = (canvas.width - rail).min(1184);
         let left = rail + (canvas.width - rail - width) / 2;
         let top = (canvas.height - H) / 2;
-        frame.frame(self, canvas, rail);
-        let mut scene = Scene::default();
+        scene.frame(self, canvas, rail);
+        scene.body_start = (scene.base.art.len(), scene.items.len());
         let mut form = true;
         if let Some(d) = &self.dialog {
             form = false;
@@ -381,9 +407,8 @@ impl State {
         if form {
             scene.fit_form(width);
         }
-        frame.body_start = (frame.base.art.len(), frame.items.len());
-        frame.place(scene, left, top);
-        frame
+        scene.place(left, top);
+        scene
     }
 }
 
@@ -415,7 +440,7 @@ fn expiry(row: &crate::model::Row, utc: u64) -> String {
     }
 }
 fn review_request() -> Click {
-    confirm("Has Windows settled?","First connect in Windows and confirm no previous request is still running. This clears the hold and keeps recovery paused.","Acknowledge",false,Apply(Action::Acknowledge,Some(Dash)))
+    confirm("Has Windows settled?","First connect in Windows and confirm no previous request is still running. This clears the hold and keeps recovery paused.","Acknowledge",false,apply(Action::Acknowledge,Some(Dash)))
 }
 
 fn wifi_label(v: &View) -> &'static str {
@@ -487,10 +512,17 @@ pub fn redacted(view: &View) -> String {
 }
 
 impl Scene {
+    pub fn content(&self, i: usize) -> std::ops::Range<usize> {
+        let end = self
+            .items
+            .get(i + 1)
+            .map_or(self.controls.art.len(), |item| item.start);
+        self.items[i].start..end
+    }
     fn item(
         &mut self,
         rect: Bounds,
-        name: impl Into<String>,
+        name: impl Into<Caption>,
         style: Style,
         click: Click,
     ) -> &mut BlockArt {
@@ -499,18 +531,19 @@ impl Scene {
             name: name.into(),
             style,
             click,
-            body: BlockArt::default(),
+            start: self.controls.art.len(),
             drag: None,
         });
-        &mut self.items.last_mut().unwrap().body
+        &mut self.controls
     }
-    fn button(&mut self, rect: Bounds, label: &str, style: Style, click: Click) {
+    fn button(&mut self, rect: Bounds, label: impl Into<Caption>, style: Style, click: Click) {
+        let label = label.into();
         let color = match style {
             Primary | Danger => INK,
             Flat => YELLOW,
             _ => TEXT,
         };
-        self.item(rect, label, style, click).mid(
+        self.item(rect, label.clone(), style, click).mid(
             [5, 0, rect[2] - 10, rect[3]],
             Bold,
             15,
@@ -518,7 +551,14 @@ impl Scene {
             label,
         );
     }
-    fn icon(&mut self, rect: Bounds, name: &str, icon: Mark, style: Style, click: Click) {
+    fn icon(
+        &mut self,
+        rect: Bounds,
+        name: impl Into<Caption>,
+        icon: Mark,
+        style: Style,
+        click: Click,
+    ) {
         let c = if style == Flat { DIM } else { TEXT };
         self.item(rect, name, style, click).icon(
             (rect[2] - 18) / 2,
@@ -528,17 +568,25 @@ impl Scene {
             c,
         );
     }
-    fn labeled(&mut self, b: Bounds, icon: Mark, label: &str, style: Style, click: Click) {
+    fn labeled(
+        &mut self,
+        b: Bounds,
+        icon: Mark,
+        label: impl Into<Caption>,
+        style: Style,
+        click: Click,
+    ) {
         let c = match style {
             Primary | Danger => INK,
             Flat => YELLOW,
             _ => TEXT,
         };
-        let body = self.item(b, label, style, click);
+        let label = label.into();
+        let body = self.item(b, label.clone(), style, click);
         body.icon(13, (b[3] - 17) / 2, 17, icon, c);
         body.text([40, 0, b[2] - 46, b[3]], Bold, 15, c, label);
     }
-    fn heading(&mut self, title: &str, subtitle: impl Into<String>) {
+    fn heading(&mut self, title: impl Into<Caption>, subtitle: impl Into<Caption>) {
         self.icon([23, 76, 35, 35], "Back", Mark::Back, Outline, Return);
         self.base.text([72, 68, 460, 48], Heavy, 28, TEXT, title);
         self.base
@@ -606,19 +654,33 @@ impl Scene {
         self.base
             .art
             .push(Art::Hashes([x + w - 92, y + 35, 62, 9], LINE));
+        self.base.text(
+            [x + 30, y + 61, w - 60, 45],
+            Heavy,
+            27,
+            TEXT,
+            d.title.clone(),
+        );
         self.base
-            .text([x + 30, y + 61, w - 60, 45], Heavy, 27, TEXT, &d.title);
-        self.base
-            .para([x + 32, y + 124, w - 64, h - 220], 16, TEXT, &d.body);
+            .para([x + 32, y + 124, w - 64, h - 220], 16, TEXT, d.body.clone());
         self.button([x + 32, y + h - 76, 143, 44], "Cancel", Outline, Reject);
         self.button(
             [x + w - 254, y + h - 76, 222, 44],
-            &d.label,
+            d.label.clone(),
             if d.danger { Danger } else { Primary },
             d.action.clone(),
         );
     }
-    fn hero(&mut self, bounds: Bounds, kicker: &str, title: &str, subtitle: &str, mark: Mark) {
+    fn hero(
+        &mut self,
+        bounds: Bounds,
+        kicker: impl Into<Caption>,
+        title: impl Into<Caption>,
+        subtitle: impl Into<Caption>,
+        mark: Mark,
+    ) {
+        let (kicker, title, subtitle) = (kicker.into(), title.into(), subtitle.into());
+        let readout = format!("{title}. {kicker}. {subtitle}");
         let [x, y, w, h] = bounds;
         let start = self.base.art.len();
         self.base.art.push(Art::Hero(bounds));
@@ -639,8 +701,7 @@ impl Scene {
         );
         self.base
             .text([x + 28, y + h - 58, w - 333, 36], Bold, 16, INK, subtitle);
-        self.base
-            .readout(start, bounds, format!("{title}. {kicker}. {subtitle}"));
+        self.base.readout(start, bounds, readout);
     }
     fn dashboard(&mut self, s: &State, width: i32) {
         let v = &s.view;
@@ -682,7 +743,7 @@ impl Scene {
                 let cost = f.current.as_ref().map(|k| f.cost(k)).unwrap_or_default();
                 match cost {
                     Cost::Free => format!("CONNECTED   /   {}% SIGNAL", f.signal),
-                    _ => format!("CONNECTED   /   {}", cost.label().to_uppercase()),
+                    _ => format!("CONNECTED   /   {}", cost.label().to_ascii_uppercase()),
                 }
             }
             Link::Changing => "WI-FI   /   JOINING".into(),
@@ -710,9 +771,9 @@ impl Scene {
         }
         self.hero(
             [24, 78, width - 48, 204],
-            &kick,
-            &label(f),
-            &status,
+            kick,
+            label(f),
+            status,
             if active { Mark::Wifi } else { Mark::Alert },
         );
         let right = width - 24;
@@ -849,6 +910,7 @@ impl Scene {
             let name = row.name();
             let signal = if f.fresh(v.time.awake) {
                 f.nearby
+                    .for_ssid(&row.key.choice.ssid)
                     .iter()
                     .find(|n| n.choice == row.key.choice)
                     .map_or(0, |n| n.signal)
@@ -877,7 +939,7 @@ impl Scene {
                 ink,
             );
             let extra = if list >= 565 { 124 } else { 0 };
-            body.text([86, 0, list - 292 - extra, 56], Bold, 16, TEXT, &name);
+            body.text([86, 0, list - 292 - extra, 56], Bold, 16, TEXT, name);
             if extra != 0 {
                 body.text(
                     [list - 318, 0, 116, 56],
@@ -952,20 +1014,14 @@ impl Scene {
             } else {
                 "Refresh nearby".into()
             };
-            self.labeled(
-                r,
-                Mark::Refresh,
-                &title,
-                Muted,
-                Apply(Action::Refresh, None),
-            );
+            self.labeled(r, Mark::Refresh, title, Muted, apply(Action::Refresh, None));
         }
     }
     fn recovery(&mut self, s: &State, x: i32, width: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let q = v.queue();
-        let count = q.counts().1;
+        let (_, count, backup) = q.summary();
         let ready = if !v.facts.fresh(v.time.awake) {
             "Backup count unknown".into()
         } else if p.hosts.is_some()
@@ -1016,9 +1072,10 @@ impl Scene {
                     || v.status.text().into(),
                     |id| format!("Choice {} of {}", p.rank(id), p.rows.len()),
                 ),
-                Status::Waiting => q.next().map_or("Waiting for Windows".into(), |r| {
-                    format!("Next up   →   {}", r.name())
-                }),
+                Status::Waiting => backup.map_or_else(
+                    || "Waiting for Windows".into(),
+                    |r| format!("Next up   →   {}", r.name()),
+                ),
                 Status::Portal => "Waiting for you".into(),
                 Status::Unavailable => "Recovery on hold".into(),
                 Status::NeedConsent => "Needs your approval".into(),
@@ -1037,7 +1094,7 @@ impl Scene {
         } else if v.status == Status::Outside || (outside && !armed) {
             "Observing only".into()
         } else if !armed {
-            q.next().map_or_else(
+            backup.map_or_else(
                 || "Review your order".into(),
                 |r| format!("Would try   →   {}", r.name()),
             )
@@ -1054,7 +1111,7 @@ impl Scene {
             )
         }) {
             format!("Recheck in {}s", due.saturating_sub(v.time.awake))
-        } else if let Some(r) = q.next() {
+        } else if let Some(r) = backup {
             format!(
                 "{}   →   {}",
                 if v.status == Status::Portal {
@@ -1092,13 +1149,7 @@ impl Scene {
         } else {
             self.labeled(primary, Mark::Play, "Turn on recovery", Primary, AskArm);
         }
-        if let Some(offer) = v
-            .offer
-            .filter(|o| q.next().is_some_and(|r| r.id == o.target))
-        {
-            let Some(target) = p.row(offer.target) else {
-                return;
-            };
+        if let Some((offer, target)) = v.offer.zip(backup).filter(|(o, r)| o.target == r.id) {
             let name = target.name();
             let note = if v.demo {
                 "This changes the sample connection only. Your Windows connection stays untouched."
@@ -1107,7 +1158,7 @@ impl Scene {
             };
             self.button(
                 other,
-                &format!("Try {name} now"),
+                format!("Try {name} now"),
                 Outline,
                 confirm(
                     format!("Try {name} once?"),
@@ -1119,7 +1170,7 @@ impl Scene {
                     ),
                     "Try once",
                     false,
-                    Apply(Action::Try(offer), Some(Dash)),
+                    apply(Action::Try(offer), Some(Dash)),
                 ),
             );
         } else if v.status == Status::Ambiguous {
@@ -1179,7 +1230,7 @@ impl Scene {
                 [24, 162 + 75 * i as i32, 708, 70],
                 format!("{name}. {note}. Use this sample."),
                 class,
-                Apply(Action::SampleJoin(i), Some(Dash)),
+                apply(Action::SampleJoin(i), Some(Dash)),
             );
             body.icon(16, 25, 20, Mark::Wifi, if current { YELLOW } else { TEXT });
             body.text([54, 0, 356, 69], Bold, 17, TEXT, name);
@@ -1235,7 +1286,7 @@ impl Scene {
         .iter()
         .enumerate()
         {
-            self.jump(154 + 68 * i as i32, title, note, Sample(i));
+            self.jump(154 + 68 * i as i32, title, *note, Sample(i));
         }
     }
     fn welcome(&mut self, s: &State) {
@@ -1309,12 +1360,12 @@ impl Scene {
             };
             let body = self.item(
                 [24, 223 + (i - start) as i32 * 58, 708, 55],
-                &d.name,
+                d.name.clone(),
                 if selected { Accent } else { Tile },
                 click,
             );
             body.icon(20, 17, 21, Mark::Wifi, YELLOW);
-            body.text([59, 0, 545, 54], Bold, 16, TEXT, &d.name);
+            body.text([59, 0, 545, 54], Bold, 16, TEXT, d.name.clone());
             body.right(
                 [597, 0, 91, 54],
                 Code,
@@ -1347,7 +1398,7 @@ impl Scene {
             Mark::Refresh,
             "Refresh",
             Primary,
-            Apply(Action::Discover, None),
+            apply(Action::Discover, None),
         );
     }
     fn add(&mut self, s: &State, width: i32) {
@@ -1435,7 +1486,12 @@ impl Scene {
             Muted,
             FindProfiles,
         );
-        self.item([x + 40, 314, 254, 23], &s.saved.text, Search, FindProfiles);
+        self.item(
+            [x + 40, 314, 254, 23],
+            s.saved.text.clone(),
+            Search,
+            FindProfiles,
+        );
         if !s.saved.text.is_empty() {
             self.icon(
                 [right - 39, 304, 39, 42],
@@ -1462,7 +1518,7 @@ impl Scene {
         // the labels and the first eligible backup instead of cloning keys.
         let order = s.dragging.as_ref().unwrap_or(&s.draft);
         let mut rows = order.iter().filter_map(|id| policy.row(*id));
-        let total = rows.clone().count();
+        let total = order.len();
         self.heading(
             "Recovery order",
             if total == 0 {
@@ -1513,31 +1569,22 @@ impl Scene {
         for (i, r) in rows.clone().enumerate().skip(start).take(ORDER_PAGE) {
             let y = 160 + 59 * (i - start) as i32;
             let reason = row_state(&q, r);
-            let label = format!("{}, position {} of {}, {}", r.name(), i + 1, total, reason);
+            let name = r.name();
+            let label = format!("{name}, position {} of {total}, {reason}", i + 1);
+            let up = (i > 0).then(|| format!("Move {name} up"));
+            let down = (i + 1 < total).then(|| format!("Move {name} down"));
             let body = self.item([24, y, 592, 54], label, Tile, Go(Details(r.id)));
             body.icon(13, 19, 16, Mark::Grip, DIM);
             body.text([48, 0, 38, 53], Code, 16, YELLOW, format!("{:02}", i + 1));
-            body.text([92, 0, 272, 53], Bold, 17, TEXT, r.name());
+            body.text([92, 0, 272, 53], Bold, 17, TEXT, name);
             body.right([373, 0, 190, 53], Normal, 15, DIM, reason);
             body.icon(568, 20, 14, Mark::Forward, DIM);
             self.items.last_mut().unwrap().drag = Some(i);
-            if i > 0 {
-                self.icon(
-                    [623, y, 51, 54],
-                    &format!("Move {} up", r.name()),
-                    Mark::Up,
-                    Outline,
-                    Move(i, -1),
-                );
+            if let Some(label) = up {
+                self.icon([623, y, 51, 54], label, Mark::Up, Outline, Move(i, -1));
             }
-            if i + 1 < total {
-                self.icon(
-                    [681, y, 51, 54],
-                    &format!("Move {} down", r.name()),
-                    Mark::Down,
-                    Outline,
-                    Move(i, 1),
-                );
+            if let Some(label) = down {
+                self.icon([681, y, 51, 54], label, Mark::Down, Outline, Move(i, 1));
             }
         }
         self.base.text(
@@ -1545,10 +1592,10 @@ impl Scene {
             Bold,
             15,
             YELLOW,
-            rows.find(|row| q.backup(row).is_ok())
-                .map_or("No eligible backup in this snapshot".into(), |r| {
-                    format!("Next eligible backup   →   {}", r.name())
-                }),
+            rows.find(|row| q.backup(row).is_ok()).map_or_else(
+                || "No eligible backup in this snapshot".into(),
+                |r| format!("Next eligible backup   →   {}", r.name()),
+            ),
         );
         self.button([24, 510, 121, 44], "Cancel", Outline, Go(Dash));
         self.labeled(
@@ -1560,7 +1607,15 @@ impl Scene {
         );
         self.button([529, 510, 203, 44], "Save order", Primary, Save);
     }
-    fn toggle(&mut self, y: i32, title: &str, note: &str, on: bool, click: Click) {
+    fn toggle(
+        &mut self,
+        y: i32,
+        title: &'static str,
+        note: impl Into<Caption>,
+        on: bool,
+        click: Click,
+    ) {
+        let note = note.into();
         let body = self.item(
             [24, y, 708, 68],
             format!("{title}, {}. {note}", if on { "on" } else { "off" }),
@@ -1571,7 +1626,8 @@ impl Scene {
         body.text([3, 31, 623, 27], Normal, 14, DIM, note);
         body.art.push(Art::Switch(665, 23, on));
     }
-    fn jump(&mut self, y: i32, title: &str, note: &str, click: Click) {
+    fn jump(&mut self, y: i32, title: &'static str, note: impl Into<Caption>, click: Click) {
+        let note = note.into();
         let body = self.item(
             [24, y, 708, 68],
             format!("{title}. {note}"),
@@ -1597,7 +1653,7 @@ impl Scene {
             format!("    /    {reason}")
         };
         self.heading(
-            &r.name(),
+            r.name(),
             format!(
                 "{}    /    {}    /    Approved {}{suffix}",
                 r.key.choice.security(),
@@ -1666,12 +1722,8 @@ impl Scene {
     }
     fn preview(&mut self, s: &State) {
         let v = s.frozen.as_ref().unwrap_or(&s.view);
-        let mut tried = v.tried.clone();
-        tried.extend_from_slice(&s.failed);
-        let q = Queue {
-            tried: &tried,
-            ..v.queue()
-        };
+        let failed = v.tried.get(s.tried_before..).unwrap_or_default();
+        let q = v.queue();
         self.heading("Preview an outage",format!("Offline simulation   /   Snapshot at {} UTC   /   Your connection stays untouched.",clock(v.time.utc)));
         self.base.fill([24, 158, 708, 85], YELLOW);
         self.base.icon(602, 175, 52, Mark::Pulse, INK);
@@ -1684,7 +1736,7 @@ impl Scene {
             Code,
             13,
             INK,
-            if s.failed.is_empty() {
+            if failed.is_empty() {
                 "IF THE CURRENT CONNECTION FAILS"
             } else {
                 "IF THAT BACKUP ALSO FAILS"
@@ -1704,7 +1756,7 @@ impl Scene {
         let start = self.pager(s.offset, q.policy.rows.len(), 5, 584, 78);
         for (i, r) in q.policy.rows.iter().enumerate().skip(start).take(5) {
             let y = 253 + 46 * (i - start) as i32;
-            let (meaning, col) = if s.failed.contains(&r.key.choice) {
+            let (meaning, col) = if failed.contains(&r.key.choice) {
                 ("Simulated failure", RED)
             } else if Some(r.id) == next.map(|n| n.id) {
                 ("Try next", YELLOW)
@@ -1722,15 +1774,15 @@ impl Scene {
             self.base.fill([24, y + 45, 708, 1], LINE);
         }
         self.button([24, 508, 134, 44], "Close", Outline, Return);
-        if !s.failed.is_empty() {
+        if !failed.is_empty() {
             self.button([175, 508, 164, 44], "Start over", Outline, Reset);
         }
         if let Some(r) = next {
             self.button(
                 [419, 508, 313, 44],
-                &format!("What if {} fails?", r.name()),
+                format!("What if {} fails?", r.name()),
                 Primary,
-                Fail(r.key.choice.clone()),
+                Fail(r.id),
             );
         }
     }
@@ -1862,7 +1914,7 @@ impl Scene {
                         "Launch quietly in the system tray. This does not arm recovery."
                     },
                     on,
-                    Apply(Action::Startup(!on), None),
+                    apply(Action::Startup(!on), None),
                 );
             } else {
                 self.base.text(
@@ -1935,7 +1987,7 @@ impl Scene {
             self.base.fill([190, y, 539, 44], PANEL2);
             self.item(
                 [203, y + 10, 512, 25],
-                p.hosts.as_ref().map_or("", |h| h[i].as_str()),
+                p.hosts.as_ref().map(|h| h[i].clone()).unwrap_or_default(),
                 Field,
                 Reject,
             );
@@ -2017,7 +2069,7 @@ impl Scene {
                     format!("{}\n{}\n\n{detail}", hosts[0], hosts[1]),
                     "Check both hosts",
                     false,
-                    Apply(Action::Check(id, v.book.policy.revision), None),
+                    apply(Action::Check(id, v.book.policy.revision), None),
                 ),
             );
         }
@@ -2027,7 +2079,7 @@ impl Scene {
         let v = &s.view;
         let p = &v.book.policy;
         let q = v.queue();
-        let (here, ready) = q.counts();
+        let (here, ready, _) = q.summary();
         self.heading(
             "Turn on recovery",
             if v.demo {

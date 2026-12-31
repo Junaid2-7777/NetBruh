@@ -72,7 +72,13 @@ impl Scene {
             self.base.para([pad,478,rail-2*pad,110],15,DIM,"You can finish setup later. Recovery stays off until you approve a network and turn it on.");
         }
     }
-    fn nav(&mut self, s: &State, rail: i32, y: i32, (page, icon, label): (Page, Mark, &str)) {
+    fn nav(
+        &mut self,
+        s: &State,
+        rail: i32,
+        y: i32,
+        (page, icon, label): (Page, Mark, &'static str),
+    ) {
         let current = match s.page {
             Export => History,
             Details(_) | Add => Order,
@@ -289,7 +295,7 @@ impl Scene {
             Normal,
             13,
             color,
-            foot,
+            foot.to_owned(),
         );
         let verified = v.book.policy.hosts.is_some();
         let mode = if verified {
@@ -353,8 +359,8 @@ fn widen([x, _, w, _]: &mut Bounds, delta: i32) {
 }
 
 impl BlockArt {
-    fn offset(&mut self, dx: i32, dy: i32) {
-        for a in &mut self.art {
+    fn offset(art: &mut [Art], dx: i32, dy: i32) {
+        for a in art {
             let (x, y) = match a {
                 Art::Text([x, y, ..], ..)
                 | Art::Readout([x, y, ..], ..)
@@ -371,8 +377,8 @@ impl BlockArt {
             *y += dy;
         }
     }
-    fn widen(&mut self, extra: i32) {
-        for a in &mut self.art {
+    fn widen(art: &mut [Art], extra: i32) {
+        for a in art {
             match a {
                 Art::Box(r, _)
                 | Art::Text(r, ..)
@@ -391,8 +397,9 @@ impl Scene {
         // Map the form grid's top and bottom edges onto the workspace.
         let y = |v: i32| 78 + ((v - 66) * 558 + 248) / 496;
         let extra = width - 756;
-        self.base.widen(extra);
-        for a in &mut self.base.art {
+        let body = &mut self.base.art[self.body_start.0..];
+        BlockArt::widen(body, extra);
+        for a in body {
             match a {
                 Art::Text(r, ..) | Art::Readout(r, ..) | Art::Box(r, _) | Art::Hero(r) => {
                     let bottom = y(r[1] + r[3]);
@@ -405,11 +412,13 @@ impl Scene {
                 _ => (),
             }
         }
-        for item in &mut self.items {
-            let rect = &mut item.rect;
+        for i in self.body_start.1..self.items.len() {
+            let range = self.content(i);
+            let body = &mut self.controls.art[range];
+            let rect = &mut self.items[i].rect;
             let old = *rect;
             widen(rect, extra);
-            item.body.widen(rect[2] - old[2]);
+            BlockArt::widen(body, rect[2] - old[2]);
             let h = old[3];
             let new_h = match h {
                 50.. => y(old[1] + h) - y(old[1]),
@@ -422,17 +431,14 @@ impl Scene {
                 y(old[1] + h / 2) - new_h / 2
             };
             rect[3] = new_h;
-            item.body.offset(0, (new_h - h) / 2);
+            BlockArt::offset(body, 0, (new_h - h) / 2);
         }
     }
-    pub(super) fn place(&mut self, mut section: Scene, dx: i32, dy: i32) {
-        section.base.offset(dx, dy);
-        self.base.art.append(&mut section.base.art);
-        for item in &mut section.items {
+    pub(super) fn place(&mut self, dx: i32, dy: i32) {
+        BlockArt::offset(&mut self.base.art[self.body_start.0..], dx, dy);
+        for item in &mut self.items[self.body_start.1..] {
             item.rect[0] += dx;
             item.rect[1] += dy;
         }
-        self.items.append(&mut section.items);
-        self.pages = section.pages;
     }
 }

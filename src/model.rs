@@ -1,7 +1,7 @@
 //! Private configuration, observed Windows facts and the shared queue evaluator.
 //! No OS calls. Names are display data, never a network identity.
 use serde::{Deserialize, Serialize};
-use std::{collections::HashSet, sync::Arc};
+use std::sync::Arc;
 
 pub type Id = u64;
 pub type Guid = [u8; 16];
@@ -16,7 +16,7 @@ pub struct Time {
     pub utc: u64,
 }
 
-#[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Choice {
     pub ssid: Vec<u8>,
     pub auth: i32,
@@ -46,13 +46,45 @@ impl Choice {
     pub fn label(&self) -> String {
         match std::str::from_utf8(&self.ssid) {
             Ok(s) if !s.trim().is_empty() => clean(s),
-            _ => self.ssid.iter().map(|b| format!("{b:02X}")).collect(),
+            _ => hex(&self.ssid, b"0123456789ABCDEF"),
         }
     }
 }
 
+pub fn hex(bytes: &[u8], digits: &[u8; 16]) -> String {
+    let mut text = String::with_capacity(2 * bytes.len());
+    for &b in bytes {
+        text.push(digits[usize::from(b >> 4)] as char);
+        text.push(digits[usize::from(b & 15)] as char);
+    }
+    text
+}
+
+fn display_char(c: char) -> char {
+    if c.is_control()
+        || matches!(c, '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
+    {
+        char::REPLACEMENT_CHARACTER
+    } else {
+        c
+    }
+}
+
 pub fn clean(s: &str) -> String {
-    s.chars().map(|c| if c.is_control() || matches!(c, '\u{061c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}') { '�' } else { c }).collect()
+    let mut out = String::with_capacity(s.len());
+    out.extend(s.chars().map(display_char));
+    out
+}
+
+pub fn display_chars(s: &[u16]) -> impl Iterator<Item = char> + '_ {
+    char::decode_utf16(s.iter().copied())
+        .map(|c| display_char(c.unwrap_or(char::REPLACEMENT_CHARACTER)))
+}
+
+pub fn clean_wide(s: &[u16]) -> String {
+    let mut out = String::with_capacity(s.len());
+    out.extend(display_chars(s));
+    out
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -73,7 +105,7 @@ impl Binding {
             && matches!(self.scope, 0 | 2)
     }
     pub fn name(&self) -> String {
-        clean(&String::from_utf16_lossy(&self.profile))
+        clean_wide(&self.profile)
     }
 }
 
@@ -196,14 +228,13 @@ pub fn valid_hosts(pair: &[String; 2]) -> bool {
 
 impl Policy {
     pub fn valid(&self) -> bool {
-        let mut ids = HashSet::new();
         self.rows.len() <= MAX_ROWS
             && (!self.armed || !self.rows.is_empty())
-            && self.rows.iter().all(|r| {
+            && self.rows.iter().enumerate().all(|(i, r)| {
                 r.key.valid()
                     && Some(r.key.adapter) == self.adapter
                     && r.id != 0
-                    && ids.insert(r.id)
+                    && !self.rows[..i].iter().any(|prev| prev.id == r.id)
             })
             && self.hosts.as_ref().is_none_or(valid_hosts)
     }
@@ -223,7 +254,7 @@ impl Policy {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Device {
     pub id: Guid,
     pub name: String,
@@ -236,12 +267,39 @@ pub struct Profile {
     pub cost: Cost,
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Visible {
     pub choice: Choice,
     pub profile: Vec<u16>,
     pub possible: bool,
     pub signal: u32,
+}
+
+// Sort radio observations once. The independent policy order is never sorted.
+// All security variants of one SSID stay together for exact identity checks.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Nearby(Arc<[Visible]>);
+
+impl From<Vec<Visible>> for Nearby {
+    fn from(mut rows: Vec<Visible>) -> Self {
+        rows.sort_unstable_by(|a, b| a.choice.cmp(&b.choice).then(b.signal.cmp(&a.signal)));
+        Self(rows.into())
+    }
+}
+
+impl std::ops::Deref for Nearby {
+    type Target = [Visible];
+    fn deref(&self) -> &[Visible] {
+        &self.0
+    }
+}
+
+impl Nearby {
+    pub fn for_ssid(&self, ssid: &[u8]) -> &[Visible] {
+        let first = self.partition_point(|v| v.choice.ssid.as_slice() < ssid);
+        let tail = &self[first..];
+        &tail[..tail.partition_point(|v| v.choice.ssid == ssid)]
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -263,7 +321,7 @@ pub struct Facts {
     pub link: Link,
     pub current: Option<Binding>,
     pub profiles: Arc<[Profile]>,
-    pub nearby: Arc<[Visible]>,
+    pub nearby: Nearby,
     pub scanned: Option<u64>,
     pub issue: Option<&'static str>,
     pub portal: bool,
@@ -299,25 +357,23 @@ impl Facts {
         if !self.fresh(now) {
             return None;
         }
-        let mut all = HashSet::new();
-        let mut saved = HashSet::new();
-        let mut open = HashSet::new();
-        let mut possible = HashSet::new();
-        for v in self.nearby.iter() {
-            let c = &v.choice;
-            all.insert(c);
-            let known = self.profiles.iter().any(|p| p.name == v.profile);
-            if known {
-                saved.insert(c);
+        let mut totals = [0; 4];
+        for group in self.nearby.chunk_by(|a, b| a.choice == b.choice) {
+            let c = &group[0].choice;
+            let mut saved = false;
+            let mut possible = false;
+            for v in group {
+                let known =
+                    !v.profile.is_empty() && self.profiles.iter().any(|p| p.name == v.profile);
+                saved |= known;
+                possible |= v.possible && (known || c.needs_open());
             }
-            if c.security() == "Open" {
-                open.insert(c);
-            }
-            if v.possible && c.supported() && (known || c.needs_open()) {
-                possible.insert(c);
-            }
+            totals[0] += 1;
+            totals[1] += usize::from(saved);
+            totals[2] += usize::from(c.security() == "Open");
+            totals[3] += usize::from(possible && c.supported());
         }
-        Some([all.len(), saved.len(), open.len(), possible.len()])
+        Some(totals)
     }
 }
 
@@ -379,9 +435,7 @@ impl Queue<'_> {
         if !row.enabled {
             return Err(Block::Disabled);
         }
-        if self.facts.profile(k).is_none() {
-            return Err(Block::Missing);
-        }
+        let cost = self.facts.profile(k).ok_or(Block::Missing)?.cost;
         if require_test && self.policy.hosts.is_some() && !row.calibrated(self.time.utc) {
             return Err(Block::Untested);
         }
@@ -393,7 +447,6 @@ impl Queue<'_> {
                 return Err(Block::OpenRow);
             }
         }
-        let cost = self.facts.cost(k);
         if !row.allows(cost) {
             return Err(match cost {
                 Cost::Metered => Block::Metered,
@@ -409,37 +462,33 @@ impl Queue<'_> {
         if !self.facts.fresh(self.time.awake) {
             return Err(Block::Unknown);
         }
-        let mut seen = false;
-        let mut exact = false;
-        let mut allowed = false;
-        for v in self.facts.nearby.iter() {
-            if v.choice.ssid != k.choice.ssid {
-                continue;
-            }
-            seen = true;
-            if v.choice == k.choice && v.profile == k.profile {
-                exact = true;
-                allowed |= v.possible;
-            }
-        }
-        if !seen {
+        let seen = self.facts.nearby.for_ssid(&k.choice.ssid);
+        if seen.is_empty() {
             return Err(Block::Away);
         }
-        if !exact {
-            return Err(Block::Security);
+        let mut exact = false;
+        for v in seen {
+            if v.choice == k.choice && v.profile == k.profile {
+                if v.possible {
+                    return Ok(());
+                }
+                exact = true;
+            }
         }
-        if !allowed {
-            return Err(Block::Windows);
-        }
-        Ok(())
+        Err(if exact {
+            Block::Windows
+        } else {
+            Block::Security
+        })
     }
-    pub fn backup(&self, row: &Row) -> Result<(), Block> {
-        if self
-            .facts
+    fn current(&self, choice: &Choice) -> bool {
+        self.facts
             .current
             .as_ref()
-            .is_some_and(|k| k.choice == row.key.choice)
-        {
+            .is_some_and(|k| &k.choice == choice)
+    }
+    pub fn backup(&self, row: &Row) -> Result<(), Block> {
+        if self.current(&row.key.choice) {
             return Err(Block::Current);
         }
         self.standing(row)?;
@@ -451,17 +500,24 @@ impl Queue<'_> {
     pub fn next(&self) -> Option<&Row> {
         self.policy.rows.iter().find(|r| self.backup(r).is_ok())
     }
-    pub fn counts(&self) -> (usize, usize) {
-        let mut eligible = HashSet::new();
-        let mut backups = HashSet::new();
-        for r in &self.policy.rows {
-            if self.standing(r).is_ok() {
-                eligible.insert(&r.key.choice);
+    pub fn summary(&self) -> (usize, usize, Option<&Row>) {
+        let mut eligible = [None; MAX_ROWS];
+        let (mut here, mut ready, mut next) = (0, 0, None);
+        if !self.facts.fresh(self.time.awake) {
+            return (0, 0, None);
+        }
+        for r in self.policy.rows.iter().take(MAX_ROWS) {
+            let choice = &r.key.choice;
+            if eligible[..here].contains(&Some(choice)) || self.standing(r).is_err() {
+                continue;
             }
-            if self.backup(r).is_ok() {
-                backups.insert(&r.key.choice);
+            eligible[here] = Some(choice);
+            here += 1;
+            if !self.current(choice) && !self.tried.contains(choice) {
+                ready += 1;
+                next.get_or_insert(r);
             }
         }
-        (eligible.len(), backups.len())
+        (here, ready, next)
     }
 }

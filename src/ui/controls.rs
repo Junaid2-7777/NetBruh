@@ -55,7 +55,7 @@ impl<D: Driver> App<D> {
                 continue;
             }
             let usage;
-            let (bounds, text) = match art {
+            let (bounds, text): (&_, &str) = match art {
                 Art::Text(bounds, _, _, _, text, _) => (bounds, text),
                 Art::Readout(bounds, text, count) => {
                     resume = i + 1 + count;
@@ -106,7 +106,7 @@ impl<D: Driver> App<D> {
         for (i, item) in next.items.iter().enumerate() {
             let old = self.scene.items.get(i);
             let edit = item.style.is_edit();
-            let mut value = &item.name;
+            let mut value: &str = &item.name;
             if item.style == Style::Field {
                 if let Some(data) = &self.fields {
                     value = &data[field];

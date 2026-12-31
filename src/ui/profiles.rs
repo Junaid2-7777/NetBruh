@@ -1,9 +1,10 @@
 //! Saved profiles on the Add page. The search is local and only matches
 //! display names. Approval always uses the current Windows binding.
 use super::*;
-use crate::model::{clean, Profile};
+use crate::model::{display_chars, Profile};
 use paint::{Font, DIM, LINE, PANEL, TEXT, YELLOW};
-use std::sync::Arc;
+use std::{fmt::Write, sync::Arc};
+use windows_sys::Win32::Globalization::{FindStringOrdinal, FIND_FROMSTART};
 
 pub(super) const HEIGHT: i32 = 208;
 const ROW: i32 = 52;
@@ -78,43 +79,79 @@ pub(super) struct Search {
 #[derive(Default, PartialEq, Eq)]
 pub(super) struct Rows {
     profiles: Arc<[Profile]>,
-    matches: Vec<usize>,
+    // One bit per original index keeps Windows order. Even the largest
+    // allowed snapshot (4096 profiles) needs only 512 bytes of result data.
+    matches: Vec<u64>,
+    count: usize,
     top: Cell<i32>,
     filtered: bool,
     demo: bool,
 }
 
+// Profile names and the edit control are both bounded by 256 UTF-16 units.
+// Keep display sanitization identical in search, the list and its spoken text.
+fn display_name<'a>(s: &'a [u16], buf: &'a mut [u16; 256]) -> &'a [u16] {
+    if s.iter().all(|u| (32..=126).contains(u)) {
+        return s;
+    }
+    let mut used = 0;
+    for c in display_chars(s) {
+        if used + c.len_utf16() > buf.len() {
+            break;
+        }
+        used += c.encode_utf16(&mut buf[used..]).len();
+    }
+    &buf[..used]
+}
+
+fn contains(name: &[u16], needle: &[u16], buf: &mut [u16; 256]) -> bool {
+    if needle.is_empty() {
+        return true;
+    }
+    if needle.len() > name.len() {
+        return false;
+    }
+    let name = display_name(name, buf);
+    // Both slices remain alive for the call, with explicit lengths in units.
+    unsafe {
+        FindStringOrdinal(
+            FIND_FROMSTART,
+            name.as_ptr(),
+            name.len() as i32,
+            needle.as_ptr(),
+            needle.len() as i32,
+            1,
+        ) >= 0
+    }
+}
+
 impl Search {
     pub fn refresh(&mut self, view: &View, reset: bool) {
         let f = &view.facts;
-        let needle = self.text.trim().to_lowercase();
-        let matches = f
-            .profiles
-            .iter()
-            .enumerate()
-            .filter_map(|(i, p)| {
-                if f.current.as_ref().is_some_and(|k| k.profile == p.name)
-                    || view
-                        .book
-                        .policy
-                        .rows
-                        .iter()
-                        .any(|row| row.key.profile == p.name)
-                {
-                    return None;
-                }
-                if !needle.is_empty() {
-                    let name = clean(&String::from_utf16_lossy(&p.name));
-                    if !name.to_lowercase().contains(&needle) {
-                        return None;
-                    }
-                }
-                Some(i)
-            })
-            .collect();
+        let mut buf = [0; 256];
+        let needle = super::paint::units(self.text.trim(), &mut buf);
+        let mut matches = vec![0; f.profiles.len().div_ceil(64)];
+        let mut count = 0;
+        let mut display = [0; 256];
+        for (i, p) in f.profiles.iter().enumerate() {
+            if !contains(&p.name, needle, &mut display)
+                || f.current.as_ref().is_some_and(|k| k.profile == p.name)
+                || view
+                    .book
+                    .policy
+                    .rows
+                    .iter()
+                    .any(|row| row.key.profile == p.name)
+            {
+                continue;
+            }
+            matches[i / 64] |= 1u64 << (i % 64);
+            count += 1;
+        }
         let rows = Rows {
             profiles: Arc::clone(&f.profiles),
             matches,
+            count,
             top: Cell::new(0),
             filtered: !needle.is_empty(),
             demo: view.demo,
@@ -128,7 +165,34 @@ impl Search {
 
 impl Rows {
     pub fn len(&self) -> usize {
-        self.matches.len()
+        self.count
+    }
+    fn indices(&self, mut skip: usize) -> impl Iterator<Item = usize> + '_ {
+        self.matches
+            .iter()
+            .enumerate()
+            .flat_map(move |(block, &word)| {
+                let count = word.count_ones() as usize;
+                let mut bits = if skip >= count {
+                    skip -= count;
+                    0
+                } else {
+                    let mut bits = word;
+                    for _ in 0..skip {
+                        bits &= bits - 1;
+                    }
+                    skip = 0;
+                    bits
+                };
+                std::iter::from_fn(move || {
+                    if bits == 0 {
+                        return None;
+                    }
+                    let index = bits.trailing_zeros() as usize;
+                    bits &= bits - 1;
+                    Some(block * 64 + index)
+                })
+            })
     }
     fn max_top(&self) -> i32 {
         (self.len() as i32 * ROW - HEIGHT).max(0)
@@ -139,15 +203,13 @@ impl Rows {
         let max = self.max_top().max(1);
         (6 + (self.top.get() * (TRACK - h) + max / 2) / max, h)
     }
-    fn visible(&self) -> impl Iterator<Item = (i32, String, &'static str)> + '_ {
+    fn visible(&self) -> impl Iterator<Item = (i32, &[u16], &'static str)> + '_ {
         let first = self.top.get() / ROW;
         let clipped = self.top.get() % ROW;
-        self.matches
-            .iter()
-            .skip(first as usize)
+        self.indices(first as usize)
             .take(((HEIGHT + clipped + ROW - 1) / ROW) as usize)
             .enumerate()
-            .map(move |(i, &index)| {
+            .map(move |(i, index)| {
                 let profile = &self.profiles[index];
                 let hint = if profile.scope & 1 != 0 {
                     "Managed profile"
@@ -158,20 +220,22 @@ impl Rows {
                 } else {
                     "Join once in Windows"
                 };
-                (
-                    i as i32 * ROW - clipped,
-                    clean(&String::from_utf16_lossy(&profile.name)),
-                    hint,
-                )
+                (i as i32 * ROW - clipped, profile.name.as_slice(), hint)
             })
     }
     pub fn accessible(&self) -> String {
-        let mut text = format!(
+        let mut text = String::with_capacity(224);
+        let _ = write!(
+            text,
             "Other saved profiles, {} results. Scroll with the arrow keys.",
             self.len()
         );
         for (_, name, hint) in self.visible() {
-            text.push_str(&format!(" {name}, {hint}."));
+            text.push(' ');
+            text.extend(display_chars(name));
+            text.push_str(", ");
+            text.push_str(hint);
+            text.push('.');
         }
         text
     }
@@ -179,18 +243,19 @@ impl Rows {
 
 impl Canvas {
     pub(super) unsafe fn profile_rows(&self, dc: HDC, width: i32, rows: &Rows) {
-        let text = |value: &str, rect, font, size, color, align| {
+        let text = |value: &[u16], rect, font, size, color, align| {
             let previous = SelectObject(dc, self.font(font, size));
             SetTextColor(dc, self.color(color));
             DrawTextW(
                 dc,
-                wide(value).as_ptr(),
-                -1,
+                value.as_ptr(),
+                value.len() as i32,
                 &mut self.rect(rect),
                 DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS | align,
             );
             SelectObject(dc, previous);
         };
+        let mut buf = [0; 256];
         if rows.len() == 0 {
             let (title, hint) = if rows.filtered {
                 (
@@ -204,7 +269,7 @@ impl Canvas {
                 )
             };
             text(
-                title,
+                paint::units(title, &mut buf),
                 [20, 64, width - 40, 34],
                 Font::Bold,
                 17,
@@ -212,7 +277,7 @@ impl Canvas {
                 DT_CENTER,
             );
             text(
-                hint,
+                paint::units(hint, &mut buf),
                 [20, 101, width - 40, 32],
                 Font::Normal,
                 15,
@@ -224,7 +289,7 @@ impl Canvas {
         // Only the four rows in view plus a clipped fifth need conversion.
         for (y, name, hint) in rows.visible() {
             text(
-                &name,
+                display_name(name, &mut buf),
                 [18, y, width - 254, ROW],
                 Font::Bold,
                 16,
@@ -232,7 +297,7 @@ impl Canvas {
                 DT_LEFT,
             );
             text(
-                hint,
+                paint::units(hint, &mut buf),
                 [width - 234, y, 196, ROW],
                 Font::Normal,
                 14,

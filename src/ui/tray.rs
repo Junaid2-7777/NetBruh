@@ -152,7 +152,7 @@ impl Tray {
         PostMessageW(h, WM_NULL, 0, 0);
         match pick {
             1 => Some(Click::Show),
-            2 if armed => Some(Click::Apply(Action::Edit(0, Change::Pause), None)),
+            2 if armed => Some(layout::apply(Action::Edit(0, Change::Pause), None)),
             2 => Some(Click::AskArm),
             3 => Some(Click::Navigate(Page::Order)),
             4 => Some(Click::Navigate(Page::History)),
