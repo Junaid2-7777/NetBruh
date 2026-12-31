@@ -78,7 +78,7 @@ const images = [header];
 let offset = header.length;
 for (const [index, size] of sizes.entries()) {
   const png = await frame("NetBruh-compact.png", size);
-  const frameData = size <= 64 ? await iconDib(png, size) : png;
+  const frameData = size <= 48 ? await iconDib(png, size) : png;
   const position = 6 + index * 16;
   header[position] = header[position + 1] = size % 256;
   header.writeUInt16LE(1, position + 4);
