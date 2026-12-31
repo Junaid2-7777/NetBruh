@@ -75,7 +75,7 @@ unsafe fn shade(dc: HDC, canvas: &Canvas, rail: i32, opacity: u8) {
     };
     SetPixelV(ink.dc, 0, 0, canvas.color(paint::BG));
     let x = canvas.px(rail);
-    let y = canvas.px(61);
+    let y = canvas.px(paint::TITLE + 1);
     let (w, h) = canvas.pixels;
     GdiAlphaBlend(
         dc,

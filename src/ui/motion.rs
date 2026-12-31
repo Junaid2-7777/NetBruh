@@ -94,9 +94,8 @@ impl<D: Driver> App<D> {
 
     pub(super) unsafe fn present(&self, scene: Rc<Scene>, entry: Option<Entrance>) {
         let previous = self.canvas.entrance.replace(entry);
-        self.canvas
-            .animating
-            .set(self.motion.is_some() || self.intro.is_some());
+        let moving = self.motion.is_some() || self.intro.is_some() || self.sizing.is_some();
+        self.canvas.animating.set(moving);
         if self.editing {
             for (i, item) in scene
                 .items
@@ -126,7 +125,7 @@ impl<D: Driver> App<D> {
         });
         let region = previous.filter(|_| same).map(|prev| RECT {
             left: self.canvas.px(prev.rail),
-            top: self.canvas.px(61),
+            top: self.canvas.px(paint::TITLE + 1),
             right: self.canvas.pixels.0 - 1,
             bottom: self.canvas.pixels.1 - self.canvas.px(44),
         });
@@ -141,7 +140,7 @@ impl<D: Driver> App<D> {
             null_mut(),
             RDW_INVALIDATE | flags | RDW_UPDATENOW,
         );
-        if self.motion.is_none() && self.intro.is_none() {
+        if !moving {
             self.canvas.discard_illustration();
         }
     }

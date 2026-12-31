@@ -1,3 +1,4 @@
+pub mod calendar;
 pub mod probe;
 pub mod storage;
 pub mod wlan;

@@ -103,6 +103,36 @@ impl Store {
             Ok(Self(folder))
         }
     }
+    pub(crate) fn root(&self) -> &std::path::Path {
+        &self.0
+    }
+
+    pub(crate) fn logs(&self) -> PathBuf {
+        self.0.join("Logs")
+    }
+
+    pub(crate) fn write_atomic(&self, name: &str, bytes: &[u8]) -> Result<(), ()> {
+        fs::create_dir_all(&self.0).map_err(|_| ())?;
+        let stage = self.0.join(format!("{name}.tmp"));
+        let dest = self.0.join(name);
+        let mut file = fs::File::create(&stage).map_err(|_| ())?;
+        file.write_all(bytes)
+            .and_then(|_| file.sync_all())
+            .map_err(|_| ())?;
+        drop(file);
+        unsafe {
+            if MoveFileExW(
+                utf16(stage.as_os_str()).as_ptr(),
+                utf16(dest.as_os_str()).as_ptr(),
+                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+            ) == 0
+            {
+                return Err(());
+            }
+        }
+        Ok(())
+    }
+
     pub fn load(&self) -> Result<Book, ()> {
         let file = match fs::File::open(self.0.join("owner.nbd")) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -166,24 +196,7 @@ impl Store {
         if bytes.len() as u64 > LIMIT {
             return Err(());
         }
-        fs::create_dir_all(&self.0).map_err(|_| ())?;
-        let stage = self.0.join("owner.nbd.tmp");
-        let dest = self.0.join("owner.nbd");
-        let mut file = fs::File::create(&stage).map_err(|_| ())?;
-        file.write_all(bytes)
-            .and_then(|_| file.sync_all())
-            .map_err(|_| ())?;
-        drop(file);
-        unsafe {
-            if MoveFileExW(
-                utf16(stage.as_os_str()).as_ptr(),
-                utf16(dest.as_os_str()).as_ptr(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-            ) == 0
-            {
-                return Err(());
-            }
-        }
+        self.write_atomic("owner.nbd", bytes)?;
         if explicit_arm && b.policy.armed {
             match fs::remove_file(self.0.join("paused")) {
                 Ok(_) => (),

@@ -4,6 +4,7 @@
 use crate::{
     book::*,
     engine::*,
+    logs,
     model::*,
     view::*,
     win::{
@@ -168,6 +169,7 @@ impl Drop for Live {
 
 struct Owner {
     store: Option<Store>,
+    logs: logs::Writer,
     // Separate inline ledgers keep rollback independent. Book shares its
     // variable-size data until a particular part is actually edited.
     book: Book,
@@ -201,10 +203,26 @@ impl Owner {
         let loaded = store.as_ref().ok_or(()).and_then(Store::load);
         let t = win::now();
         let mut bad = loaded.is_err();
-        let b = loaded.unwrap_or_default();
+        let mut b = loaded.unwrap_or_default();
         bad |= b.ledger.last_write > t.utc + 5;
+        let mut note = None;
+        let mut logs = logs::Writer::default();
+        // Import the previous build's bounded history once, on upgrade.
+        if !bad && !b.history.is_empty() {
+            if let Some(store) = &store {
+                let dir = store.logs();
+                if !dir.exists() {
+                    b.prune(t.utc);
+                    b.pending_logs = b.history.len();
+                    if logs.append(&dir, &b.history, &mut b.pending_logs).is_err() {
+                        note = Some(logs::WRITE_FAILED);
+                    }
+                }
+            }
+        }
         Self {
             store,
+            logs,
             engine: Engine::new(&b, t),
             saved: b.clone(),
             bad,
@@ -215,7 +233,7 @@ impl Owner {
             sleeping: false,
             locked: false,
             owner: win::console_owner(),
-            note: None,
+            note,
             reopen: 0,
             quiet: t.awake + 5,
             submitted: None,
@@ -311,8 +329,30 @@ impl Owner {
             self.note = Some("Couldn’t save settings. Recovery stopped.");
             return false;
         }
+        // The JSON archive is informational. Failure must not roll back a
+        // durable stop, approval or reservation. Retry on the next save.
+        self.flush_logs();
         self.saved = self.book.clone();
         true
+    }
+
+    fn flush_logs(&mut self) {
+        if self.book.pending_logs == 0 {
+            return;
+        }
+        if let Some(store) = &self.store {
+            if self
+                .logs
+                .append(
+                    &store.logs(),
+                    &self.book.history,
+                    &mut self.book.pending_logs,
+                )
+                .is_err()
+            {
+                self.note = Some(logs::WRITE_FAILED);
+            }
+        }
     }
 
     fn pause(&mut self, t: Time) {
@@ -712,7 +752,20 @@ impl Owner {
                 }
                 let arm = matches!(c, Change::Arm(_));
                 let use_adapter = matches!(c, Change::Use(_));
-                let changed = !matches!(c, Change::Clear);
+                let clear = match c {
+                    Change::ClearToday(day) => Some(day),
+                    _ => None,
+                };
+                if clear.is_some() {
+                    // An earlier failure may have left unarchived events.
+                    // Retry once on this explicit action before any deletion.
+                    if self.saved == self.book {
+                        self.flush_logs();
+                    }
+                    if !self.persist(t, false) || self.book.pending_logs != 0 {
+                        return None;
+                    }
+                }
                 let mut book = self.book.clone();
                 let id = if matches!(c, Change::Add(_)) {
                     u64::from_le_bytes(win::random().unwrap_or_default())
@@ -723,6 +776,17 @@ impl Owner {
                     self.note = Some(reason);
                     return None;
                 }
+                if let Some(date) = clear {
+                    if self
+                        .store
+                        .as_ref()
+                        .is_none_or(|store| logs::clear_today(&store.logs(), date).is_err())
+                    {
+                        self.note =
+                            Some("Couldn’t clear today’s logs. Check access to the logs folder.");
+                        return None;
+                    }
+                }
                 if self.book.policy.armed && !book.policy.armed {
                     if let Some(store) = &self.store {
                         let _ = store.stop();
@@ -732,7 +796,7 @@ impl Owner {
                 if !self.persist(t, arm) {
                     return None;
                 }
-                if changed {
+                if clear.is_none() {
                     if arm || !self.book.policy.armed {
                         self.engine
                             .reset(t.awake, arm && self.facts.link == Link::Down);

@@ -1,4 +1,4 @@
-//! Entirely in memory. The preview has no live worker or adapter handle.
+//! In-memory scenarios. Only the explicit sample log export touches disk.
 use crate::{book::*, engine::*, model::*, view::*};
 use std::sync::Arc;
 

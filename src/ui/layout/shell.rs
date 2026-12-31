@@ -90,9 +90,16 @@ impl Scene {
         let color = if selected { YELLOW } else { DIM };
         let pad = 12;
         let rect = [pad, y, rail - pad * 2, 44];
-        let x = 14;
+        // Lucide symbols use different amounts of the em square. Match
+        // their visible bounds and keep the center fixed on the rail.
+        let size = match icon {
+            Mark::Info | Mark::Gear | Mark::Checks | Mark::Wifi => 19,
+            Mark::Queue => 21,
+            _ => 20,
+        };
+        let (x, dy) = (24 - size / 2, 22 - size / 2);
         if s.dialog.is_some() {
-            self.base.icon(pad + x, y + 12, 20, icon, OFF);
+            self.base.icon(pad + x, y + dy, size, icon, OFF);
             if !s.collapsed {
                 self.base
                     .text([pad + 46, y, rail - 70, 44], Bold, 15, OFF, label);
@@ -100,7 +107,7 @@ impl Scene {
             return;
         }
         let b = self.item(rect, label, Nav(selected), Navigate(page));
-        b.icon(x, 12, 20, icon, color);
+        b.icon(x, dy, size, icon, color);
         if rail > 190 {
             let opacity = ((rail - 190) * 255 / (SIDEBAR - 190)) as u8;
             let text = mix(if selected { ACTIVE } else { NAV }, color, opacity);
@@ -115,7 +122,7 @@ impl Scene {
         let modal = s.dialog.is_some();
         self.base.fill([0, 0, rail, h], NAV);
         self.base.fill([rail - 1, 0, 1, h], LINE);
-        self.base.fill([rail, 60, w - rail, 1], LINE);
+        self.base.fill([rail, TITLE, w - rail, 1], LINE);
         self.base.fill([rail, footer, w - rail, 1], LINE);
         let (brand, dx, dy) = if modal {
             (&mut self.base, 8, 2)
@@ -141,14 +148,14 @@ impl Scene {
         if rail > 160 {
             let opacity = ((rail - 160) * 255 / (SIDEBAR - 160)) as u8;
             brand.text(
-                [60 + dx, 4 + dy, 140, 35],
+                [60 + dx, 2 + dy, 140, 39],
                 Slant,
                 27,
                 mix(NAV, YELLOW, opacity),
                 "NetBruh",
             );
             brand.text(
-                [62 + dx, 37 + dy, 110, 19],
+                [62 + dx, 39 + dy, 110, 19],
                 Mono,
                 13,
                 mix(NAV, DIM, opacity),
@@ -176,35 +183,13 @@ impl Scene {
             self.nav(s, rail, h - 151, (About, Mark::Info, "About NetBruh"));
         }
         self.base.fill([1, h - 94, rail - 1, 1], LINE);
-        self.base.art.push(Art::Meters([1, h - 86, rail - 2, 46]));
         let wide_rail = rail >= 156;
-        let (link_x, link_w) = if wide_rail {
-            ((rail - 117) / 2, 120)
-        } else {
-            ((rail - 46) / 2, 46)
-        };
-        let (credit, left, top) = if modal {
-            (&mut self.base, link_x, h - 39)
-        } else {
-            (
-                self.item(
-                    [link_x, h - 39, link_w, 32],
-                    "Made By Junaid · junaidahamed.cv",
-                    Byline,
-                    Credit,
-                ),
-                0,
-                0,
-            )
-        };
-        if wide_rail {
-            credit.text([left, top, 52, 32], Normal, 13, DIM, "Made By");
-            credit.text([left + 55, top, 45, 32], Bold, 13, YELLOW, "Junaid");
-            credit.icon(left + 99, top + 9, 14, Mark::External, YELLOW);
-        } else {
-            credit.text([left + 10, top, 12, 32], Bold, 14, YELLOW, "J");
-            credit.icon(left + 20, top + 9, 14, Mark::External, YELLOW);
-        }
+        self.base.art.push(Art::Meters([
+            1,
+            h - if wide_rail { 86 } else { 70 },
+            rail - 2,
+            46,
+        ]));
 
         let section = match s.page {
             Dash => "Overview",
@@ -217,11 +202,11 @@ impl Scene {
             Samples => "Samples",
         };
         self.base
-            .text([rail + 26, 0, 320, 60], Bold, 17, TEXT, section);
+            .text([rail + 26, 0, 320, TITLE], Bold, 15, TEXT, section);
         if v.demo {
             if !modal {
                 let b = self.item(
-                    [w - 334, 13, 169, 34],
+                    [w - 342, 4, 188, TITLE - 8],
                     "Offline preview · choose a sample",
                     Tile,
                     if s.page == Samples {
@@ -230,11 +215,11 @@ impl Scene {
                         Navigate(Samples)
                     },
                 );
-                b.icon(11, 9, 16, Mark::Samples, YELLOW);
-                b.text([35, 0, 110, 34], Bold, 14, YELLOW, "Offline preview");
+                b.icon(11, 6, 16, Mark::Samples, YELLOW);
+                b.text([35, 0, 125, TITLE - 8], Bold, 14, YELLOW, "Offline preview");
                 b.icon(
-                    142,
-                    10,
+                    161,
+                    7,
                     14,
                     if s.page == Samples {
                         Mark::Up
@@ -244,42 +229,93 @@ impl Scene {
                     DIM,
                 );
             } else {
-                self.base
-                    .right([w - 340, 0, 170, 60], Bold, 14, YELLOW, "Offline preview");
+                self.base.right(
+                    [w - 330, 0, 170, TITLE],
+                    Bold,
+                    14,
+                    YELLOW,
+                    "Offline preview",
+                );
             }
         } else if v.book.policy.armed && s.page != Dash && !modal {
             self.labeled(
-                [w - 341, 10, 176, 40],
+                [w - 330, 0, 176, TITLE],
                 Mark::Pause,
                 "Pause recovery",
                 Flat,
                 s.edit(Change::Pause, None),
             );
         }
-        self.base.fill([w - 149, 20, 1, 20], LINE);
-        self.icon([w - 139, 10, 42, 40], "Minimize", Mark::Min, Flat, Minimize);
-        self.icon(
-            [w - 96, 10, 42, 40],
-            if c.full {
-                "Exit fullscreen  (F11)"
+        // Windows caption glyphs share the same em square. Keep the visible
+        // artwork small, while the native button owns every pixel to the edge.
+        for (n, title, glyph, style, click) in [
+            (3, "Minimize", "\u{E921}", Flat, Minimize),
+            (
+                2,
+                if c.full {
+                    "Restore  (F11)"
+                } else {
+                    "Maximize  (F11)"
+                },
+                if c.full { "\u{E923}" } else { "\u{E922}" },
+                Flat,
+                Fullscreen,
+            ),
+            (
+                1,
+                if v.demo {
+                    "Close preview"
+                } else if s.prefs.exit_on_close {
+                    "Exit NetBruh"
+                } else {
+                    "Close to tray"
+                },
+                "\u{E8BB}",
+                Close,
+                Hide,
+            ),
+        ] {
+            let b = self.item(
+                [w - n * CAPTION_WIDTH, 0, CAPTION_WIDTH, TITLE],
+                title,
+                style,
+                click,
+            );
+            b.mid(
+                [0, i32::from(n == 3), CAPTION_WIDTH, TITLE],
+                Chrome,
+                12,
+                TEXT,
+                glyph,
+            );
+        }
+
+        if wide_rail {
+            let x = (rail - 140) / 2;
+            let (credit, left, top) = if modal {
+                (&mut self.base, x, h - 39)
             } else {
-                "Fullscreen  (F11)"
-            },
-            Mark::Fullscreen(c.full),
-            Flat,
-            Fullscreen,
-        );
-        self.icon(
-            [w - 53, 10, 42, 40],
-            if v.demo {
-                "Close preview"
-            } else {
-                "Close to tray"
-            },
-            Mark::Close,
-            Close,
-            Hide,
-        );
+                (
+                    self.item(
+                        [x, h - 39, 140, 32],
+                        "Made by Junaid · junaidahamed.cv",
+                        Byline,
+                        Credit,
+                    ),
+                    0,
+                    0,
+                )
+            };
+            credit.right([left, top, 64, 32], Normal, 13, DIM, "Made by");
+            credit.text([left + 68, top, 55, 32], Bold, 13, YELLOW, "Junaid");
+            credit.icon(
+                left + 70 + (44. * s.prefs.size.scale()).round() as i32,
+                top + 9,
+                14,
+                Mark::External,
+                YELLOW,
+            );
+        }
 
         let has_note = s.note.is_some();
         let foot = s
@@ -317,39 +353,119 @@ impl Scene {
         );
     }
 
-    pub(super) fn about(&mut self, width: i32) {
-        self.hero(
-            [24, 78, width - 48, 218],
-            concat!("WINDOWS   /   ", env!("CARGO_PKG_VERSION")),
-            "NetBruh",
-            "Your Wi-Fi backups, in your order.",
-            Mark::Bolt,
-        );
+    pub(super) fn about(&mut self, s: &State, width: i32, height: i32) {
+        use Section::*;
+        let w = width - 48;
+        let extra = ((height - H) / 3).min(96);
+        let banner = [24, 78, w, 148 + extra];
+        let measure = (w - 36).min((794. * s.prefs.size.scale()).round() as i32);
+        let start = self.base.art.len();
+        self.base.art.push(Art::Hero(banner));
         self.base
-            .text([25, 322, 380, 40], Bold, 22, TEXT, "Keyboard shortcuts");
-        for (i, (name, key)) in [
-            ("Toggle fullscreen", "F11   /   Alt + Enter"),
-            ("Toggle the sidebar", "Ctrl + B"),
-            ("Move a selected network", "Ctrl + ↑  /  ↓"),
-            ("Find a saved profile in Recovery order", "Ctrl + F"),
-            ("Leave fullscreen or go back", "Esc"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let y = 369 + i as i32 * 42;
-            self.base.text([26, y, 390, 41], Normal, 16, TEXT, name);
-            self.base
-                .right([width - 315, y, 287, 41], Code, 15, YELLOW, key);
-            self.base.fill([24, y + 41, width - 48, 1], LINE);
-        }
+            .text([48, 96 + extra / 2, w - 330, 66], Heavy, 48, INK, "NetBruh");
         self.base.text(
-            [25, 592, 426, 44],
-            Normal,
+            [52, 164 + extra / 2, w - 330, 32],
+            Code,
             15,
-            DIM,
-            "Development build  /  Made by Junaid Ahamed",
+            INK,
+            concat!("WINDOWS   /   v", env!("CARGO_PKG_VERSION")),
         );
+        self.base.readout(
+            start,
+            banner,
+            concat!("NetBruh for Windows, version ", env!("CARGO_PKG_VERSION")).into(),
+        );
+        let mut top = 242 + extra;
+        for (section, title) in [
+            (Intro, "What is NetBruh?"),
+            (Shortcuts, "Keyboard shortcuts"),
+            (Privacy, "Privacy policy"),
+            (Terms, "Terms of use"),
+        ] {
+            let open = s.about == Some(section);
+            let label = if open { "expanded" } else { "collapsed" };
+            let body = self.item(
+                [24, top, w, 52],
+                format!("{title}, {label}"),
+                if open { Accent } else { Style::Row },
+                Expand(section),
+            );
+            body.text(
+                [18, 0, w - 78, 52],
+                Bold,
+                18,
+                if open { YELLOW } else { TEXT },
+                title,
+            );
+            body.icon(
+                w - 38,
+                16,
+                20,
+                if open { Mark::Up } else { Mark::Down },
+                if open { YELLOW } else { DIM },
+            );
+            top += 52;
+            if !open {
+                continue;
+            }
+            match section {
+                Intro => {
+                    let step = (54. * s.prefs.size.scale()).round() as i32;
+                    self.base.para([42, top + 12, measure, step], 16, TEXT,
+                        "You know when you leave a download running, come back a few hours later and it’s still at 3% because your Wi-Fi dropped? Yeah, that’s why I made NetBruh.");
+                    self.base.para([42, top + 12 + step, measure, step], 16, TEXT,
+                        "Pick the saved Wi-Fi networks you trust, put them in order and turn on recovery. If your connection drops while your PC’s awake, NetBruh can try the next one for you.");
+                    let prefix = (132. * s.prefs.size.scale()).round() as i32;
+                    let byline = top + 13 + 2 * step;
+                    self.base.text(
+                        [42, byline, prefix, 34],
+                        Normal,
+                        16,
+                        DIM,
+                        "This was made by",
+                    );
+                    let link = self.item(
+                        [42 + prefix, byline, 80, 34],
+                        "Junaid · junaidahamed.cv",
+                        Flat,
+                        Credit,
+                    );
+                    link.text([3, 0, 58, 34], Bold, 16, YELLOW, "Junaid.");
+                    link.icon(
+                        (64. * s.prefs.size.scale()).round() as i32,
+                        10,
+                        14,
+                        Mark::External,
+                        YELLOW,
+                    );
+                    top += 60 + 2 * step;
+                }
+                Shortcuts => {
+                    for (name, key) in [
+                        ("Toggle fullscreen", "F11  /  Alt + Enter"),
+                        ("Toggle the sidebar", "Ctrl + B"),
+                        ("Move a selected network", "Ctrl + ↑  /  ↓"),
+                        ("Find a saved profile in Recovery order", "Ctrl + F"),
+                        ("Leave fullscreen or go back", "Esc"),
+                        ("Close the window", "Alt + F4"),
+                    ] {
+                        self.base
+                            .text([42, top, w - 290, 31], Normal, 15, TEXT, name);
+                        self.base
+                            .right([width - 290, top, 248, 31], Code, 15, YELLOW, key);
+                        top += 31;
+                    }
+                }
+                Privacy | Terms => {
+                    self.base.para([42, top + 14, measure, 64], 16, DIM, if section == Privacy {
+                        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+                    } else {
+                        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+                    });
+                    top += 84;
+                }
+            }
+        }
     }
 }
 
@@ -398,9 +514,13 @@ impl BlockArt {
 }
 
 impl Scene {
-    pub(super) fn fit_form(&mut self, width: i32) {
+    pub(super) fn form_span(height: i32) -> i32 {
+        (height - 148).min(720)
+    }
+    pub(super) fn fit_form(&mut self, width: i32, height: i32) {
         // Map the form grid's top and bottom edges onto the workspace.
-        let y = |v: i32| 78 + ((v - 66) * 558 + 248) / 496;
+        let span = Self::form_span(height);
+        let y = |v: i32| 78 + ((v - 66) * span + 248) / 496;
         let extra = width - 756;
         let body = &mut self.base.art[self.body_start.0..];
         BlockArt::widen(body, extra);
@@ -430,8 +550,12 @@ impl Scene {
                 39..=49 => 44,
                 _ => h,
             };
-            rect[1] = if old[1] >= 504 && new_h == 44 {
-                592
+            rect[1] = if h >= 50 {
+                // Adjacent rows share one rounded boundary. Rounding each
+                // center independently can overlap their native hit areas.
+                y(old[1])
+            } else if old[1] >= 504 && new_h == 44 {
+                78 + span - 44
             } else {
                 y(old[1] + h / 2) - new_h / 2
             };

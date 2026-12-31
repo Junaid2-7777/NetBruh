@@ -1,7 +1,10 @@
 //! Declarative page descriptions shared by the desktop and offline preview.
 //! All actionable items become native keyboard-focusable controls.
 mod shell;
-use super::paint::*;
+use super::{
+    paint::*,
+    preferences::{Preferences, UiSize},
+};
 use crate::{book::*, engine::*, model::*, view::*};
 use std::fmt::{self, Write};
 use windows_sys::Win32::Graphics::Gdi::{
@@ -95,6 +98,13 @@ pub struct Dialog {
     pub danger: bool,
     pub action: Click,
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Section {
+    Intro,
+    Shortcuts,
+    Privacy,
+    Terms,
+}
 #[derive(Clone)]
 pub enum Click {
     Go(Page),
@@ -102,8 +112,13 @@ pub enum Click {
     Navigate(Page),
     Discard(Page),
     Fullscreen,
+    Size(UiSize),
+    ExitOnClose,
+    Expand(Section),
     Sidebar,
     Credit,
+    OpenLogs,
+    AskClear,
     FindProfiles,
     ClearSearch,
     ProfileList,
@@ -223,6 +238,8 @@ pub struct State {
     trail: Vec<Page>,
     pub onboarded: bool,
     pub collapsed: bool,
+    pub prefs: Preferences,
+    pub about: Option<Section>,
     pub saved: super::profiles::Search,
 }
 
@@ -235,7 +252,7 @@ pub(super) fn move_row(rows: &mut [Id], from: usize, to: usize) {
 }
 
 impl State {
-    pub fn new(view: View) -> Self {
+    pub fn new(view: View, prefs: Preferences) -> Self {
         let demo = view.demo;
         Self {
             view,
@@ -252,6 +269,8 @@ impl State {
             trail: Vec::new(),
             onboarded: demo,
             collapsed: false,
+            prefs,
+            about: Some(Section::Intro),
             saved: Default::default(),
         }
     }
@@ -402,9 +421,19 @@ impl State {
         scene.base.art.reserve_exact(base);
         scene.items.reserve_exact(items);
         scene.controls.art.reserve_exact(controls);
-        let width = (canvas.width - rail).min(1184);
-        let left = rail + (canvas.width - rail - width) / 2;
-        let top = (canvas.height - H) / 2;
+        let available = canvas.width - rail;
+        let width = if self.page == Dash {
+            available
+        } else {
+            available.min(1264)
+        };
+        let left = rail + (available - width) / 2;
+        // Align every section to the same top edge. Dialogs stay centered.
+        let top = if self.dialog.is_some() {
+            (canvas.height - H) / 2
+        } else {
+            0
+        } - 16;
         scene.frame(self, canvas, rail);
         scene.body_start = (scene.base.art.len(), scene.items.len());
         let mut form = true;
@@ -417,24 +446,24 @@ impl State {
                 SampleWifi if D::OFFLINE => scene.sample_wifi(self),
                 Samples | SampleWifi | Dash => {
                     form = false;
-                    scene.dashboard(self, width);
+                    scene.dashboard(self, width, canvas.height);
                 }
                 About => {
                     form = false;
-                    scene.about(width);
+                    scene.about(self, width, canvas.height);
                 }
                 Welcome => scene.welcome(self),
                 Adapters => scene.adapters(self),
                 Order => scene.order(self),
                 Details(id) => scene.details(self, id),
                 Rehearse => scene.preview(self),
-                History | Export => scene.history(self),
+                History | Export => scene.history(self, canvas.height),
                 Settings | Rules => scene.settings(self, canvas.full),
                 Checks => scene.checks(self),
                 Arm => scene.arm(self),
                 Add => {
                     form = false;
-                    scene.add(self, width);
+                    scene.add(self, width, canvas.height);
                 }
             }
         }
@@ -466,7 +495,7 @@ impl State {
             }
         }
         if form {
-            scene.fit_form(width);
+            scene.fit_form(width, canvas.height);
         }
         scene.place(left, top);
     }
@@ -680,13 +709,9 @@ impl Scene {
         click: Click,
     ) {
         let c = if style == Flat { DIM } else { TEXT };
-        self.item(rect, name, style, click).icon(
-            (rect[2] - 18) / 2,
-            (rect[3] - 18) / 2,
-            18,
-            icon,
-            c,
-        );
+        let d = if matches!(icon, Mark::Back) { 21 } else { 18 };
+        self.item(rect, name, style, click)
+            .icon((rect[2] - d) / 2, (rect[3] - d) / 2, d, icon, c);
     }
     fn labeled(
         &mut self,
@@ -703,7 +728,13 @@ impl Scene {
         };
         let label = label.into();
         let body = self.item(b, label.clone(), style, click);
-        body.icon(13, (b[3] - 17) / 2, 17, icon, c);
+        // Match the visible strokes, not just the glyph em squares.
+        let d = match icon {
+            Mark::Plus => 21,
+            Mark::Pause | Mark::Play => 19,
+            _ => 17,
+        };
+        body.icon((43 - d) / 2, (b[3] - d) / 2, d, icon, c);
         body.text([40, 0, b[2] - 46, b[3]], Bold, 15, c, label);
     }
     fn heading(&mut self, title: impl Into<Caption>, subtitle: impl Into<Caption>) {
@@ -713,6 +744,8 @@ impl Scene {
             .text([24, 116, 708, 30], Normal, 15, DIM, subtitle);
     }
     fn pager(&mut self, offset: usize, total: usize, per: usize, x: i32, y: i32) -> usize {
+        // Dragging to the edge of the order editor can advance a single
+        // row. Only resizable tables round down to their new page boundary.
         let first = offset.min(total.saturating_sub(1) / per * per);
         if total > per {
             self.pages = Some((first, total, per));
@@ -784,6 +817,16 @@ impl Scene {
         self.base
             .para([x + 32, y + 124, w - 64, h - 220], 16, TEXT, d.body.clone());
         self.button([x + 32, y + h - 76, 143, 44], "Cancel", Outline, Reject);
+        if matches!(&d.action, Apply(a, _) if matches!(**a, Action::Edit(_, Change::ClearToday(_))))
+        {
+            self.labeled(
+                [x + 187, y + h - 76, 179, 44],
+                Mark::External,
+                "Access all logs",
+                Outline,
+                OpenLogs,
+            );
+        }
         self.button(
             [x + w - 254, y + h - 76, 222, 44],
             d.label.clone(),
@@ -804,26 +847,39 @@ impl Scene {
         let [x, y, w, h] = bounds;
         let start = self.base.art.len();
         self.base.art.push(Art::Hero(bounds));
-        self.base.icon(x + 27, y + 29, 21, mark, INK);
-        self.base
-            .text([x + 58, y + 24, w - 367, 30], Code, 15, INK, kicker);
+        let art = h + 119;
+        let inset = (h - 204).max(0) / 3;
+        self.base.icon(x + 27, y + inset + 29, 21, mark, INK);
+        self.base.text(
+            [x + 58, y + inset + 24, w - art - 44, 30],
+            Code,
+            15,
+            INK,
+            kicker,
+        );
         let size = match title.chars().count() {
+            0..=11 if w >= 915 && h >= 260 => 66,
             0..=11 => 56,
             12..=17 => 40,
             _ => 30,
         };
         self.base.text(
-            [x + 24, y + h / 2 - 46, w - 323, 80],
+            [x + 24, y + h / 2 - 52, w - art, 92],
             Heavy,
             size,
             INK,
             title,
         );
-        self.base
-            .text([x + 28, y + h - 58, w - 333, 36], Bold, 16, INK, subtitle);
+        self.base.text(
+            [x + 28, y + h - inset - 58, w - art - 10, 36],
+            Bold,
+            16,
+            INK,
+            subtitle,
+        );
         self.base.readout(start, bounds, readout);
     }
-    fn dashboard(&mut self, s: &State, width: i32) {
+    fn dashboard(&mut self, s: &State, width: i32, height: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let f = &v.facts;
@@ -891,20 +947,36 @@ impl Scene {
             self.button([25, 556, 194, 44], "Exit NetBruh", Primary, Quit);
             return;
         }
+        // When both cards fit across the top, give the order the full width
+        // below them. Narrow windows keep recovery beside the shorter list.
+        let wide = width >= 1200 && !p.rows.is_empty();
+        let right = width - 24;
+        let bottom = height - 54;
+        let panel = if wide {
+            (width * 28 / 100).min(448)
+        } else {
+            (width / 3).clamp(270, 360)
+        };
+        let split = right - panel;
+        let list = if wide { width - 48 } else { split - 48 };
+        let hero_w = if wide { split - 48 } else { width - 48 };
+        let hero_h = if wide {
+            (height * 37 / 100 - 60).clamp(210, 356)
+        } else {
+            (204 + (height - H) / 4).min(292)
+        };
+        let stats = 78 + hero_h;
+        let lower = stats + 84;
         self.hero(
-            [24, 78, width - 48, 204],
+            [24, 78, hero_w, hero_h],
             kick,
             label(f),
             status,
             if active { Mark::Wifi } else { Mark::Alert },
         );
-        let right = width - 24;
-        let panel = (width / 3).clamp(270, 326);
-        let split = right - panel;
-        let list = split - 48;
-        self.base.fill([24, 282, width - 48, 60], PANEL);
+        self.base.fill([24, stats, hero_w, 60], PANEL);
         if let Some(counts) = f.counts(v.time.awake) {
-            let space = width - 48 - 226;
+            let space = hero_w - 226;
             let start = self.base.art.len();
             for (i, name) in ["Nearby", "Saved here", "Open", "Can try"]
                 .iter()
@@ -912,7 +984,7 @@ impl Scene {
             {
                 let x = 24 + space * [0, 25, 55, 75][i] / 100;
                 if i != 0 {
-                    self.base.fill([x, 301, 1, 22], LINE);
+                    self.base.fill([x, stats + 19, 1, 22], LINE);
                 }
                 let offset = if counts[i] > 99 {
                     49
@@ -922,18 +994,18 @@ impl Scene {
                     24
                 };
                 self.base.text(
-                    [x + 20, 282, 49, 60],
+                    [x + 20, stats, 49, 60],
                     Code,
                     22,
                     TEXT,
                     number(counts[i], false),
                 );
                 self.base
-                    .text([x + 20 + offset, 282, 88, 60], Normal, 14, DIM, *name);
+                    .text([x + 20 + offset, stats, 88, 60], Normal, 14, DIM, *name);
             }
             self.base.readout(
                 start,
-                [24, 282, space, 60],
+                [24, stats, space, 60],
                 format!(
                     "{} nearby, {} saved here, {} open, {} can try.",
                     counts[0], counts[1], counts[2], counts[3]
@@ -941,7 +1013,7 @@ impl Scene {
             );
         } else {
             self.base.text(
-                [44, 282, width - 302, 60],
+                [44, stats, hero_w - 254, 60],
                 Normal,
                 15,
                 DIM,
@@ -950,30 +1022,14 @@ impl Scene {
             );
         }
         if p.adapter.is_some() {
-            self.refresh_button(v, [right - 211, 293, 196, 38]);
-        }
-        if !p.rows.is_empty() {
-            self.base
-                .text([24, 360, 187, 44], Bold, 22, TEXT, "Recovery order");
-        }
-        let start = self.pager(s.offset, p.rows.len(), 4, split - 277, 369);
-        if (1..=4).contains(&p.rows.len()) {
-            self.labeled([split - 194, 365, 82, 36], Mark::Plus, "Add", Flat, Go(Add));
-        }
-        if !p.rows.is_empty() {
-            self.labeled(
-                [split - 105, 365, 81, 36],
-                Mark::Edit,
-                "Edit",
-                Flat,
-                Go(Order),
-            );
+            self.refresh_button(v, [24 + hero_w - 211, stats + 11, 196, 38]);
         }
         if p.rows.is_empty() {
             let setup = p.adapter.is_none();
-            self.base.fill([24, 366, width - 48, 270], PANEL);
+            self.base
+                .fill([24, lower, width - 48, bottom - lower], PANEL);
             self.base.text(
-                [50, 390, width - 100, 42],
+                [50, lower + 24, width - 100, 42],
                 Bold,
                 20,
                 TEXT,
@@ -989,18 +1045,24 @@ impl Scene {
                 (false,true)=>"Add this sample connection. Then choose another network in Sample Wi-Fi and approve it as a backup. Recovery stays off until you turn it on.",
                 (false,false)=>"Add the Wi-Fi you’re using. Join each backup in Windows once to approve it here. Recovery stays off until you turn it on.",
             };
-            self.base.para([50, 451, width - 105, 67], 16, DIM, note);
+            self.base
+                .para([50, lower + 85, (width - 105).min(812), 67], 16, DIM, note);
             if v.status == Status::Unresolved {
                 self.button(
-                    [50, 557, 223, 44],
+                    [50, lower + 191, 223, 44],
                     "Review request",
                     Primary,
                     review_request(),
                 );
-                self.button([290, 557, 175, 44], wifi_label(v), Outline, WifiSettings);
+                self.button(
+                    [290, lower + 191, 175, 44],
+                    wifi_label(v),
+                    Outline,
+                    WifiSettings,
+                );
             } else if setup {
                 self.labeled(
-                    [50, 557, 223, 44],
+                    [50, lower + 191, 223, 44],
                     Mark::Wifi,
                     "Choose an adapter",
                     Primary,
@@ -1008,16 +1070,21 @@ impl Scene {
                 );
             } else if f.can_witness().is_some() {
                 self.labeled(
-                    [50, 557, 223, 44],
+                    [50, lower + 191, 223, 44],
                     Mark::Plus,
                     "Add current Wi-Fi",
                     Primary,
                     Go(Add),
                 );
-                self.button([290, 557, 175, 44], wifi_label(v), Outline, WifiSettings);
+                self.button(
+                    [290, lower + 191, 175, 44],
+                    wifi_label(v),
+                    Outline,
+                    WifiSettings,
+                );
             } else {
                 self.labeled(
-                    [50, 557, 223, 44],
+                    [50, lower + 191, 223, 44],
                     Mark::Wifi,
                     if v.demo {
                         "Choose sample Wi-Fi"
@@ -1027,11 +1094,71 @@ impl Scene {
                     Primary,
                     WifiSettings,
                 );
-                self.button([290, 557, 175, 44], "Review adapter", Outline, Go(Adapters));
+                self.button(
+                    [290, lower + 191, 175, 44],
+                    "Review adapter",
+                    Outline,
+                    Go(Adapters),
+                );
             }
             return;
         }
-        for (i, row) in p.rows.iter().enumerate().skip(start).take(4) {
+        self.base
+            .text([24, lower - 6, 187, 44], Bold, 22, TEXT, "Recovery order");
+        let list_right = 24 + list;
+        let rows_y = lower + if wide { 76 } else { 46 };
+        let room = bottom - rows_y;
+        let desired = (56. * s.prefs.size.scale()).round() as i32;
+        let per = (room / desired).max(4) as usize;
+        let row_h = (room / per.min(p.rows.len().max(4)) as i32).min(92);
+        let show_add = p.rows.len() <= per || list >= 588;
+        let start = self.pager(
+            s.offset / per * per,
+            p.rows.len(),
+            per,
+            list_right - if show_add { 338 } else { 253 },
+            lower + 2,
+        );
+        if show_add {
+            self.labeled(
+                [list_right - 170, lower - 1, 82, 36],
+                Mark::Plus,
+                "Add",
+                Flat,
+                Go(Add),
+            );
+        }
+        self.labeled(
+            [list_right - 81, lower - 1, 81, 36],
+            Mark::Edit,
+            "Edit",
+            Flat,
+            Go(Order),
+        );
+        let security = list * 39 / 100;
+        let cost = list * 55 / 100;
+        let strength = list * 72 / 100;
+        if wide {
+            for (x, w, name) in [
+                (16, 34, "#"),
+                (86, security - 92, "NETWORK"),
+                (security, cost - security, "SECURITY"),
+                (cost, strength - cost, "DATA COST"),
+                (strength, 84, "SIGNAL"),
+            ] {
+                self.base
+                    .text([24 + x, rows_y - 35, w, 32], Code, 13, DIM, name);
+            }
+            self.base.right(
+                [list_right - 202, rows_y - 35, 160, 32],
+                Code,
+                13,
+                DIM,
+                "STATUS",
+            );
+            self.base.fill([24, rows_y - 1, list, 1], LINE);
+        }
+        for (i, row) in p.rows.iter().enumerate().skip(start).take(per) {
             let current = f.current.as_ref() == Some(&row.key);
             let reason = row_state(&q, row);
             let name = row.name();
@@ -1044,46 +1171,70 @@ impl Scene {
             } else {
                 0
             };
+            let signal = if current { f.signal } else { signal };
+            let strength_text: Caption = if !wide || signal == 0 {
+                "—".into()
+            } else {
+                format!("{signal}%").into()
+            };
+            let auth = row.key.choice.security();
+            let cost_text = f.cost(&row.key).label();
             let body = self.item(
-                [24, 412 + ((i - start) * 56) as i32, list, 56],
-                format!("{}. {name}, {}, {reason}", i + 1, row.key.choice.security()),
+                [24, rows_y + (i - start) as i32 * row_h, list, row_h],
+                if wide {
+                    format!(
+                        "{}. {name}, {auth}, {cost_text}, signal {strength_text}, {reason}",
+                        i + 1
+                    )
+                } else {
+                    format!("{}. {name}, {auth}, {reason}", i + 1)
+                },
                 if current { Accent } else { Style::Row },
                 Go(Details(row.id)),
             );
-            let ink = if current { YELLOW } else { TEXT };
-            body.text(
-                [16, 0, 31, 56],
-                Code,
-                14,
-                if current { YELLOW } else { DIM },
-                number(i + 1, true),
-            );
+            let ink = if current { YELLOW } else { DIM };
+            body.text([16, 0, 31, row_h], Code, 14, ink, number(i + 1, true));
             body.icon(
                 52,
-                19,
+                (row_h - 18) / 2,
                 18,
-                Mark::Bars(if current { f.signal } else { signal }),
-                ink,
+                Mark::Bars(signal),
+                if current { YELLOW } else { TEXT },
             );
-            let extra = if list >= 565 { 124 } else { 0 };
-            body.text([86, 0, list - 292 - extra, 56], Bold, 16, TEXT, name);
-            if extra != 0 {
+            let auth_x = if wide {
+                security
+            } else if list >= 565 {
+                list - 318
+            } else {
+                list - 194
+            };
+            body.text([86, 0, auth_x - 98, row_h], Bold, 16, TEXT, name);
+            if list >= 565 {
                 body.text(
-                    [list - 318, 0, 116, 56],
+                    [
+                        auth_x,
+                        0,
+                        if wide { cost - security - 12 } else { 116 },
+                        row_h,
+                    ],
                     Mono,
                     14,
                     DIM,
-                    row.key.choice.security(),
+                    auth,
                 );
             }
-            body.right(
-                [list - 202, 0, 160, 56],
-                Bold,
-                14,
-                if current { YELLOW } else { DIM },
-                reason,
-            );
-            body.icon(list - 29, 20, 16, Mark::Forward, DIM);
+            if wide {
+                body.text(
+                    [cost, 0, strength - cost - 12, row_h],
+                    Normal,
+                    15,
+                    DIM,
+                    cost_text,
+                );
+                body.text([strength, 0, 84, row_h], Mono, 15, DIM, strength_text);
+            }
+            body.right([list - 202, 0, 160, row_h], Bold, 14, ink, reason);
+            body.icon(list - 29, (row_h - 16) / 2, 16, Mark::Forward, DIM);
         }
         if p.rows.len() == 1 && v.book.ledger.pending.is_none() && f.issue.is_none() {
             let add = f
@@ -1109,7 +1260,7 @@ impl Scene {
                 )
             };
             let body = self.item(
-                [24, 483, list, 76],
+                [24, rows_y + row_h + 15, list, 76],
                 format!("{title}. {note}"),
                 Outline,
                 click,
@@ -1119,7 +1270,12 @@ impl Scene {
             body.text([52, 36, 353, 29], Normal, 14, DIM, note);
             body.icon(list - 29, 30, 16, Mark::Forward, DIM);
         }
-        self.recovery(s, split, panel);
+        let (y, h) = if wide {
+            (78, hero_h + 60)
+        } else {
+            (lower, bottom - lower)
+        };
+        self.recovery(s, [split, y, panel, h]);
     }
     fn refresh_button(&mut self, v: &View, r: Bounds) {
         let left = v.scan_after.saturating_sub(v.time.awake);
@@ -1148,7 +1304,7 @@ impl Scene {
             self.labeled(r, Mark::Refresh, title, Muted, apply(Action::Refresh, None));
         }
     }
-    fn recovery(&mut self, s: &State, x: i32, width: i32) {
+    fn recovery(&mut self, s: &State, [x, y, width, height]: Bounds) {
         let v = &s.view;
         let p = &v.book.policy;
         let q = v.queue();
@@ -1176,13 +1332,13 @@ impl Scene {
             }
         };
         let armed = p.armed;
-        self.base.fill([x, 366, width, 270], PANEL);
+        self.base.fill([x, y, width, height], PANEL);
         self.base
             .art
-            .push(Art::Hashes([x + width - 69, 397, 49, 8], LINE));
+            .push(Art::Hashes([x + width - 69, y + 31, 49, 8], LINE));
         self.base.icon(
             x + 20,
-            389,
+            y + 23,
             22,
             if armed { Mark::Bolt } else { Mark::Pause },
             if armed { YELLOW } else { DIM },
@@ -1190,7 +1346,7 @@ impl Scene {
         let start = self.base.art.len();
         let heading = if armed { "Recovery on" } else { "Recovery off" };
         self.base
-            .text([x + 51, 382, width - 110, 36], Bold, 20, TEXT, heading);
+            .text([x + 51, y + 16, width - 110, 36], Bold, 20, TEXT, heading);
         let outside = v.facts.link == Link::Joined && p.current(&v.facts).is_none();
         let right: Caption = if v.status == Status::Unresolved {
             "Request unresolved".into()
@@ -1264,12 +1420,18 @@ impl Scene {
         };
         let summary = [heading, ". ", &right, ". ", &next].concat();
         self.base
-            .para([x + 22, 426, width - 44, 44], 15, DIM, right);
+            .para([x + 22, y + 60, width - 44, 44], 15, DIM, right);
+        self.base.text(
+            [x + 22, y + 103 + (height - 270) / 3, width - 44, 28],
+            Bold,
+            15,
+            TEXT,
+            next,
+        );
         self.base
-            .text([x + 22, 469, width - 44, 28], Bold, 15, TEXT, next);
-        self.base.readout(start, [x, 366, width, 142], summary);
-        let primary = [x + 21, 516, width - 42, 44];
-        let other = [x + 21, 570, width - 42, 44];
+            .readout(start, [x, y, width, height - 128], summary);
+        let primary = [x + 21, y + height - 120, width - 42, 44];
+        let other = [x + 21, y + height - 66, width - 42, 44];
         if armed {
             self.labeled(
                 primary,
@@ -1535,7 +1697,7 @@ impl Scene {
             apply(Action::Discover, None),
         );
     }
-    fn add(&mut self, s: &State, width: i32) {
+    fn add(&mut self, s: &State, width: i32, height: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let f = &v.facts;
@@ -1598,9 +1760,9 @@ impl Scene {
         let rows = &s.saved.rows;
         let start = self.base.art.len();
         self.base
-            .text([24, 304, 199, 42], Bold, 18, TEXT, "Other saved profiles");
+            .text([24, 304, 210, 42], Bold, 18, TEXT, "Other saved profiles");
         self.base.text(
-            [219, 304, 78, 42],
+            [236, 304, 78, 42],
             Code,
             14,
             YELLOW,
@@ -1636,14 +1798,19 @@ impl Scene {
             );
         }
         let list = self.item(
-            [24, 361, inner, super::profiles::HEIGHT],
+            [24, 361, inner, rows.fit(height - 498, s.prefs.size)],
             rows.accessible(),
             Profiles,
             ProfileList,
         );
         list.art.push(Art::Profiles(inner, rows.clone()));
-        self.button([24, 592, 209, 44], wifi_label(v), Outline, WifiSettings);
-        self.refresh_button(v, [right - 201, 592, 201, 44]);
+        self.button(
+            [24, height - 114, 209, 44],
+            wifi_label(v),
+            Outline,
+            WifiSettings,
+        );
+        self.refresh_button(v, [right - 201, height - 114, 201, 44]);
     }
     fn order(&mut self, s: &State) {
         let policy = &s.view.book.policy;
@@ -1928,7 +2095,7 @@ impl Scene {
         }
     }
 
-    fn history(&mut self, s: &State) {
+    fn history(&mut self, s: &State, height: i32) {
         let export = s.page == Export;
         let v = if export {
             s.frozen.as_deref().unwrap_or(&s.view)
@@ -1938,16 +2105,27 @@ impl Scene {
         self.heading(
             if export { "Redacted copy" } else { "History" },
             if export {
-                "Only times, ranks and events will be copied. No network names or addresses."
+                "Only UTC times, ranks and events will be copied. No network names or addresses."
+            } else if v.demo {
+                "Sample events in local time. Access all logs opens the preview’s own folder."
             } else {
-                "Local only   /   Last seven days or 256 events   /   Times in UTC"
+                "Local time   /   Last 7 days or 256 events   /   Older days are saved in JSON logs."
             },
         );
         let list = &v.book.history;
-        if !export && !list.is_empty() {
-            self.refresh_in(DAY - v.time.utc % DAY);
+        if !export {
+            self.labeled(
+                [212, 509, 179, 44],
+                Mark::External,
+                "Access all logs",
+                Outline,
+                OpenLogs,
+            );
         }
-        let start = self.pager(s.offset, list.len(), 7, 584, 75);
+        let available = 329 * Self::form_span(height) / 496;
+        let row_height = (52. * s.prefs.size.scale()).round() as i32;
+        let per = (available / row_height).max(7) as usize;
+        let start = self.pager(s.offset / per * per, list.len(), per, 584, 75);
         if list.is_empty() {
             self.base
                 .text([25, 220, 662, 50], Bold, 20, TEXT, "No events yet");
@@ -1959,17 +2137,24 @@ impl Scene {
             );
             return;
         }
-        for (i, e) in list.iter().rev().enumerate().skip(start).take(7) {
-            let y = 156 + 47 * (i - start) as i32;
+        let edge = |i: usize| 156 + (329 * i / per) as i32;
+        for (i, e) in list.iter().rev().skip(start).take(per).enumerate() {
+            let y = edge(i);
+            let h = edge(i + 1) - y;
             self.base.text(
-                [29, y, 90, 47],
+                [29, y, 118, h],
                 Mono,
                 15,
                 DIM,
-                incident_time(e, v.time.utc).to_string(),
+                if export {
+                    incident_time(e, v.time.utc).to_string()
+                } else {
+                    crate::win::calendar::local(e.at)
+                        .map_or_else(|| "—".to_owned(), |stamp| stamp.short().to_string())
+                },
             );
             self.base.text(
-                [123, y, 107, 47],
+                [148, y, 104, h],
                 Code,
                 14,
                 if e.rank == 0 { DIM } else { YELLOW },
@@ -1988,24 +2173,30 @@ impl Scene {
                 Event::Armed => (Mark::Bolt, YELLOW),
                 _ => (Mark::History, DIM),
             };
-            self.base.icon(231, y + 15, 17, symbol, color);
+            self.base.icon(255, y + (h - 17) / 2, 17, symbol, color);
             self.base
-                .text([263, y, 465, 47], Normal, 15, TEXT, e.event.text());
-            self.base.fill([24, y + 46, 708, 1], LINE);
+                .text([287, y, 441, h], Normal, 15, TEXT, e.event.text());
+            self.base.fill([24, y + h - 1, 708, 1], LINE);
         }
         if export {
             self.button([24, 509, 131, 44], "Cancel", Outline, Go(History));
             self.labeled(
-                [505, 509, 227, 44],
+                [482, 509, 250, 44],
                 Mark::Copy,
                 "Copy to clipboard",
                 Primary,
                 CopyText,
             );
         } else {
-            self.labeled([24,509,176,44],Mark::Bin,"Clear history",Outline,confirm("Clear local history?","This removes the visible incident log. Recovery limits, unresolved requests and permissions are preserved.","Clear history",true,s.edit(Change::Clear,None)));
             self.labeled(
-                [505, 509, 227, 44],
+                [24, 509, 176, 44],
+                Mark::Bin,
+                "Clear history",
+                Outline,
+                AskClear,
+            );
+            self.labeled(
+                [482, 509, 250, 44],
                 Mark::Copy,
                 "Preview redacted copy",
                 Outline,
@@ -2051,23 +2242,75 @@ impl Scene {
         } else {
             self.heading(
                 "Settings",
-                "Startup follows your Windows account. Window options last for this session.",
+                if v.demo { "These settings last for this preview session. Closing the preview always exits." }
+                else {"UI size and close behavior are saved for your Windows account."},
+            );
+            self.base
+                .text([27, 147, 334, 26], Bold, 16, TEXT, "UI size");
+            self.base.text(
+                [27, 172, 394, 24],
+                Normal,
+                14,
+                DIM,
+                if full {
+                    "Change text and icons. Restore the window to resize it."
+                } else {
+                    "Change text and icons. Drag a window edge to resize."
+                },
+            );
+            for (i, (size, label)) in [
+                (UiSize::Small, "Small"),
+                (UiSize::Normal, "Normal"),
+                (UiSize::Large, "Large"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let selected = s.prefs.size == size;
+                let body = self.item(
+                    [444 + i as i32 * 97, 154, 94, 38],
+                    format!(
+                        "UI size, {label}{}",
+                        if selected { ", selected" } else { "" }
+                    ),
+                    if selected { Primary } else { Outline },
+                    Size(size),
+                );
+                body.mid(
+                    [0, 0, 94, 38],
+                    Bold,
+                    15,
+                    if selected { INK } else { TEXT },
+                    label,
+                );
+            }
+            self.base.fill([24, 202, 708, 1], LINE);
+            self.toggle(
+                203,
+                "Exit when I close NetBruh",
+                if s.prefs.exit_on_close {
+                    "The close button and Alt + F4 will stop recovery and exit the app."
+                } else {
+                    "Closing the window keeps NetBruh running in the system tray."
+                },
+                s.prefs.exit_on_close,
+                ExitOnClose,
             );
             if let Some(on) = v.startup {
                 self.toggle(
-                    155,
+                    271,
                     "Start NetBruh when I sign in",
                     if v.demo {
-                        "Simulate launching in the tray. Your Windows startup apps stay unchanged."
+                        "Simulate opening in the tray. Your Windows startup apps stay unchanged."
                     } else {
-                        "Launch quietly in the system tray. This does not arm recovery."
+                        "Launch quietly in the system tray. Recovery keeps its current setting."
                     },
                     on,
                     apply(Action::Startup(!on), None),
                 );
             } else {
                 self.base.text(
-                    [27, 155, 689, 68],
+                    [27, 271, 689, 68],
                     Normal,
                     15,
                     DIM,
@@ -2075,42 +2318,35 @@ impl Scene {
                 );
             }
             self.toggle(
-                223,
+                339,
                 "Fullscreen",
                 "Fill the desktop and keep the taskbar visible. Press F11 or Alt + Enter to switch.",
                 full,
                 Fullscreen,
             );
             self.toggle(
-                291,
+                407,
                 "Compact sidebar",
                 "Click the NetBruh logo or press Ctrl + B to switch between icons and labels.",
                 s.collapsed,
                 Sidebar,
             );
-            self.jump(
-                359,
+            self.labeled(
+                [24, 509, 169, 44],
+                Mark::Info,
                 "About NetBruh",
-                "Version and keyboard shortcuts",
+                Outline,
                 Go(About),
             );
-            if v.demo {
-                self.jump(
-                    427,
-                    "Sample Wi-Fi settings",
-                    "Choose another fictional network in this preview",
-                    WifiSettings,
-                );
-            } else {
-                self.jump(
-                    427,
-                    "Windows Wi-Fi settings",
-                    "Connect to a network or manage Windows profiles",
-                    WifiSettings,
-                );
-            }
             self.labeled(
-                [24, 516, 195, 41],
+                [205, 509, 169, 44],
+                Mark::Wifi,
+                wifi_label(v),
+                Outline,
+                WifiSettings,
+            );
+            self.labeled(
+                [563, 509, 169, 44],
                 Mark::Cross,
                 "Exit NetBruh",
                 Outline,

@@ -4,7 +4,7 @@
 
 [Open the desktop guide](desktop.md) · [See the mascots](../branding/README.md) · [Try the earlier walkthrough](product/rehearsal.md) · [Read the research](research/README.md) · [Review the release plan](plan/releases.md) · [Resume the project](state.json)
 
-The [v0.1.4 Windows development build](../README.md) includes a native tray app and an isolated [offline preview](product/desktop-preview.png) with invented networks. The [order editor](product/desktop-order.png) lets you drag a network into place. [Saved profile search](product/desktop-profiles.png) filters the list as you type. The [desktop guide](desktop.md#getting-around) covers the taskbar, sidebar meters and keyboard shortcuts.
+The [v0.1.5 Windows development build](../README.md) includes a native tray app and an isolated [offline preview](product/desktop-preview.png) with invented networks. The [order editor](product/desktop-order.png) lets you drag a network into place. [Saved profile search](product/desktop-profiles.png) filters the list as you type. [UI size](product/desktop-settings.png) adjusts text and icons while the window stays put. The [desktop guide](desktop.md#getting-around) covers resizing, [daily logs](desktop.md#daily-history), the taskbar, sidebar meters and [keyboard shortcuts](product/desktop-shortcuts.png).
 
 The [v0.1.4 performance audit](optimization.md) covers idle work, rendering, search and storage. The [earlier comparison](desktop.md#preview-memory) covers two preview runs each for v0.1.1 and v0.1.2. Live recovery remains untested. No installer or campus deployment is available. The [browser walkthrough](product/rehearsal.html) is an earlier planning artifact.
 
