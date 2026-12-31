@@ -4,6 +4,8 @@
 
 **Owner-confirmed requirement.** NetBruh has special permission for a VIT Vellore hostel pilot. The enrolled owner's PC needs automatic reauthentication after session expiry, during an awake lock and after a reboot before Windows sign-in. This is a later v0.x deliverable. **v0.1 contains no portal login, credential store or automatic browser launch.**
 
+The [general sign-in builder](portal-builder.md) can support an owner's interactive pages independently. This chapter addresses the additional requirement of acting before anyone signs into Windows. A saved desktop form alone grants no such authority.
+
 ## Prove the right problem
 
 A machine may fail to join Wi-Fi, join without a usable address, reach an operator sign-in page, finish sign-in without a route to the internet or reach the internet while a specific job is down. Each requires a different response. Treating a missing download as an expired session risks locking an account or switching another device off.

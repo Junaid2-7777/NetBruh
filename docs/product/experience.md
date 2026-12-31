@@ -93,3 +93,11 @@ Vellore adds **Enroll this PC**, **Use another device**, **Resume hostel sign-in
 ## Acceptance beyond the happy path
 
 Test a keyboard-only user, Narrator, high contrast, large text, 200% scaling, very long Unicode display names, two networks rendered identically, invisible control characters, a missing notification area and a restarted shell. Ensure a person can stop recovery in one tray action, name the next attempted network without opening settings and tell a simulation from a measured connection. Test the opposite choice too. Someone who wants the Wi-Fi left alone must be able to do so.
+
+## After v0.1 · Teach a sign-in page
+
+Choose an approved Wi-Fi and open **Sign-in → Set up**. Confirm the actual site independently. Review the proposed fields or add your own and match them to the live page. The order belongs to you. A field may move on the site without becoming a different field. Confirm which action finishes the page. Preview stays offline. **Test with me present** uses the real site after review.
+
+Start with **Use once**. **Remember on this PC** explains the file location and access limits before anything is saved. Show **Site accepted** and **Internet verified** separately. Saving values, assigning the completion control and enabling future automatic runs are three different decisions. If the page changes, ask for a review. Background mode is earned through visible success on the same site. The desktop flow stops on lock.
+
+**Settings → Portal details** offers **Show file**, **Forget this portal** and **Delete all portal details** for the active owner. Surface the Boot authorization separately. See the [review screen and disclosure](../plan/portal-builder.md), [form evidence](../research/form-behavior.md) and [local protection limits](../research/local-vault.md).

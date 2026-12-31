@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T00:45Z",
+  "updated_utc": "2026-12-31T00:49Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -79,15 +79,19 @@
     {
       "commit": "18f9183",
       "work": "Sequence the installer, dorm watchdog and pilot behind measurable release gates"
+    },
+    {
+      "commit": "d5ea678",
+      "work": "Study user-taught sign-ins and measure the cost of on-demand Chromium"
     }
   ],
   "progress": [
-    "Machine architecture and initial release gates pushed. General portal evidence, storage and browser cost measured or documented. Classroom and device qualification remain future work."
+    "General sign-in design recorded. Release, risk, architecture and lab records now cover it."
   ],
   "open_work": [
-    "General portal workflow and release map",
-    "Close v0.1 review and run policy checks",
-    "Rehearsal and final index, integrity checks and push"
+    "Integrate the profile, DNS and product follow-up findings.",
+    "Test recovery and incident rules with offline data. Add owner rehearsal.",
+    "Regenerate research index, check and publish all approved documentation on main."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -129,9 +133,13 @@
   },
   "portal_builder": {
     "required_after_v0_1": true,
-    "scope": "General user-configured profile. Map ordered fields 1..N, infer and confirm completion control, submit once, inspect refresh and result. Step from visible to optional headless Chromium.",
-    "vault": "Show the exact local storage location and deletion controls. Use OS-protected reversible encryption for values that must be supplied. Do not promise immunity to local compromise.",
-    "applies_to": "Networks the owner is authorized to use. Do not collect real passwords during research."
+    "workflow": "docs/plan/portal-builder.md",
+    "cases": "docs/plan/portal-builder.json",
+    "owner_store": "docs/research/local-vault.md",
+    "browser_experiment": "docs/research/browser-runtime.md",
+    "boot_is_separate": true,
+    "user_configured_fields": "1..N",
+    "headless": "After visible verification with explicit permission for each supported site."
   },
   "browser_experiment": {
     "result": "docs/research/lab/browser-results.json",

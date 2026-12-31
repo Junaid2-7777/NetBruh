@@ -1,11 +1,13 @@
 {
   "as_of_utc": "2026-12-31",
-  "scope": "Proposed build program. No implementation or release. Only v0.1 and the full v0.x outcomes were fixed by the owner. Numbers between them are working milestones.",
+  "scope": "Planning only. Proposed intermediate numbering. The general sign-in builder is requested after v0.1. Its qualification in v0.x is a planning choice. P4, E1 and E2 can be pursued independently of their surrounding work packages once prerequisites are met.",
   "guides": [
     "releases.md",
     "policy.json",
     "device-lab.json",
-    "risks.json"
+    "risks.json",
+    "portal-builder.md",
+    "portal-builder.json"
   ],
   "milestones": [
     {
@@ -16,8 +18,7 @@
       "tasks": [
         "P1",
         "P2",
-        "P3",
-        "P4"
+        "P3"
       ],
       "campaigns": [
         "L01",
@@ -27,7 +28,10 @@
         "L09"
       ],
       "exit": "Prove consent, exact saved-profile join, attributed negative evidence and measured runtime choice on a disposable PC.",
-      "status": "planned"
+      "status": "planned",
+      "parallel": [
+        "P4"
+      ]
     },
     {
       "id": "0.1",
@@ -78,7 +82,10 @@
         "L11"
       ],
       "exit": "Prove the actual service account can observe, join and verify before a first session. No credentials from the desktop.",
-      "status": "planned"
+      "status": "planned",
+      "requires_tasks": [
+        "P4"
+      ]
     },
     {
       "id": "0.3",
@@ -125,21 +132,24 @@
     },
     {
       "id": "0.5",
-      "title": "Approved sign-in",
-      "scope": "Verified user handoff and Vellore interactive enrollment",
+      "title": "Visible sign-in",
+      "scope": "Owner handoff, general form builder, visible proof and separate Vellore owner trial",
       "depends": [
         "0.1"
       ],
       "tasks": [
         "E1",
-        "E2"
+        "E2",
+        "E3",
+        "E4"
       ],
       "campaigns": [
         "L08",
         "L15",
-        "L16"
+        "L16",
+        "L20"
       ],
-      "exit": "Navigate to the expected verified site and complete a supported owner-approved sign-in. No general replay.",
+      "exit": "Review a unique form with 1..N fields, test a visible approved action, verify both results, stop on uncertainty and forget locally. Demonstrate the operator transaction independently.",
       "status": "planned"
     },
     {
@@ -147,8 +157,7 @@
       "title": "Vellore after reboot",
       "scope": "Separate machine connector and revocation",
       "depends": [
-        "0.2",
-        "0.5"
+        "0.2"
       ],
       "tasks": [
         "F1",
@@ -162,6 +171,28 @@
         "L18"
       ],
       "exit": "Genuine Vellore authorization and progress before any sign-in. Surviving sessions alone fail to demonstrate this.",
+      "status": "planned",
+      "requires_tasks": [
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "id": "0.7",
+      "title": "Optional background sign-in",
+      "scope": "After visible use and repeated verification in the owner's unlocked session",
+      "depends": [
+        "0.5"
+      ],
+      "tasks": [
+        "H1",
+        "H2"
+      ],
+      "campaigns": [
+        "L20",
+        "L21"
+      ],
+      "exit": "Same decisions and no repeat through visible and headless runs on supported forms. Verify no resident helper.",
       "status": "planned"
     },
     {
@@ -171,7 +202,9 @@
       "depends": [
         "0.3",
         "0.4",
-        "0.6"
+        "0.6",
+        "0.5",
+        "0.7"
       ],
       "tasks": [
         "G1",
@@ -196,7 +229,9 @@
         "L16",
         "L17",
         "L18",
-        "L19"
+        "L19",
+        "L20",
+        "L21"
       ],
       "exit": "All baseline capabilities qualified on supported configurations, including offsite verification, upgrade and removal.",
       "status": "planned"
@@ -367,6 +402,20 @@
       "engineering_days_if_estimated": null
     },
     {
+      "id": "E3",
+      "workstream": "Integration",
+      "work": "Teach an ordinary owner-approved form in a visible browser. Match 1..N fields and the completion behavior.",
+      "evidence": "Correctly match semantic reordering and reject ambiguity. No value enters during setup.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "E4",
+      "workstream": "Integration",
+      "work": "Protect selected values, show the file, test once, explain the two results and support deletion.",
+      "evidence": "No duplicate, offline forgetting works, operator session and machine grant remain distinguishable.",
+      "engineering_days_if_estimated": null
+    },
+    {
       "id": "F1",
       "workstream": "Integration",
       "work": "Service-owned provisioning, credential isolation and revocation.",
@@ -378,6 +427,20 @@
       "workstream": "Integration",
       "work": "Prove actual Vellore reauthentication before a person signs in.",
       "evidence": "Independent path and progress evidence predates first interactive login.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "H1",
+      "workstream": "Integration",
+      "work": "Qualify per-site automatic visible completion using the documented attempt budget.",
+      "evidence": "Compare two genuine supervised sessions, entry-triggered actions, ambiguous outcomes and interference by other actors.",
+      "engineering_days_if_estimated": null
+    },
+    {
+      "id": "H2",
+      "workstream": "Integration",
+      "work": "Compare the same browser and qualification matrix without a window.",
+      "evidence": "Visible and hidden outcomes agree. Explicit opt-in, no personal profile and no resident helper. Independent of boot sign-in.",
       "engineering_days_if_estimated": null
     },
     {

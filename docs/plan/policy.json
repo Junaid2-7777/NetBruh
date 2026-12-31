@@ -277,7 +277,7 @@
     "required_pilot": "VIT Vellore hostel Wi-Fi",
     "pre_sign_in_required": true,
     "credential_source": "dedicated owner enrollment or scoped operator grant",
-    "default_other_sites": "interactive",
+    "default_other_sites": "Manual by default. Owner-taught interactive profiles with separate staged automation and per-site consent after v0.1.",
     "service_browser": false,
     "automatic_login_enabled_by_default": false,
     "max_submissions_per_authorization_incident": 1,
@@ -295,7 +295,14 @@
       "identity_mismatch"
     ],
     "prevents_hardware_votes": true,
-    "needs_same_path_verification": true
+    "needs_same_path_verification": true,
+    "general_builder": "portal-builder.json",
+    "owner_session": "active unlocked owner only",
+    "require_reservation_before_sensitive_interaction": true,
+    "default_storage": "use once",
+    "pre_sign_in_required_for": "Vellore machine connector only",
+    "machine_connector": "connector.json",
+    "headless_eligible": "Optional after visible qualification in an unlocked owner session. No service browser."
   },
   "history": {
     "max_events": 256,

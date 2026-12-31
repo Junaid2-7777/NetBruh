@@ -25,6 +25,7 @@ These are design scenarios. The [field reports](../research/field-notes.md), [fe
 | Windows settings assistant | Helps if the profile was configured incorrectly | Only if Windows already handles the entire case | Minimal, but leaves silent upstream loss unresolved | Offer a way out during onboarding. Compare against Windows alone. |
 | Strongest-signal switcher | Sometimes, especially for roaming | No assurance of boot or internet recovery | Can interrupt a usable link and ignore data preferences | Keep signal informational. The owner's order wins. |
 | Strict queue with verified fallback | Yes, if a usable approved profile exists | Needs a boot service later | Probe operation, false positives and a single-radio interruption | **Build this first.** |
+| General sign-in assistant | When a supported site requires a fresh login | Only on an unlocked desktop with separate opt-in | Ambiguous controls and result, local storage, disposable browser cost | Teach a visible form after v0.1 and graduate to background use per site. |
 | Campus sign-in client | Only for an expired portal session | Yes with an approved service flow | Secrets, changed pages and session limits | A separately enrolled Vellore capability in v0.x, after the first release. |
 | Full unattended watchdog | Covers the first case with more machinery | Yes on qualified machines | Elevated rights, outside monitoring and a real risk of stranding the PC | Required in the v0.x line. Qualify it separately. |
 | Bonding or continuity service | Can help live sessions with independent paths | Still depends on power, boot and identity | Extra uplink, transport partner, privacy and ongoing cost | Try only when users have a measurable continuity problem. |
@@ -61,6 +62,7 @@ One installed user, one selected physical adapter, one ordered queue, a small tr
 The line is incomplete until the following are demonstrated on a named supported configuration, even if earlier builds are useful.
 
 - The [watchdog](../research/reference.json) runs locally on an awake machine without an interactive user. Two-minute checks, one local Wi-Fi cycle after three eligible consecutive failures, one selected-device restart after six, verified outcomes and separate two-minute check-ins to an outside observer. A real notification must arrive after silence.
+- [General sign-in](../plan/portal-builder.md) lets an owner teach fields 1 through N and a completion action on an independently confirmed site. Start visible, test both site and internet outcomes, then offer optional background use. Show how to find and delete the encrypted record.
 - [VIT Vellore hostel](../research/vellore.md) can reauthenticate the enrolled owner after expiry and after reboot before Windows sign-in under the confirmed project permission. Ordinary sign-in assistance elsewhere remains separate. A login that requires the returning owner fails this target.
 - The [power-return test](../research/remote-readiness.md) shows what Windows, firmware, networking, an existing remote service and the actual job each restored. An external alarm can tell the owner when the local worker cannot run.
 

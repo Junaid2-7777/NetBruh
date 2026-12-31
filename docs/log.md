@@ -110,3 +110,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Compared form semantics, submitter overrides and deletion behavior. The decision log now includes the general field builder, proposed owner-scoped encrypted files and a disposable browser helper.
 - An exact wrapped Group label timed out on the fictional form. After changing to a labeled selection control and a verified role, five recorded tests per installed Chromium channel passed. Median child private commit was 352.9 MiB in Chrome and 469.0 MiB in Edge, with a driver still present until the final teardown.
 - All inputs were fictional. No login, portal, adapter or customer account was tested. The targeted research continues on competitor setup, profile replacement and DNS failure.
+
+### 00:49 · Separate teaching a page from signing in at boot
+
+- Specified a reusable visible sign-in builder, field types, button selection, page outcomes, safe retries, proposed owner-visible disclosure and deletion paths. A supervised success can qualify the exact form for automatic visible use, then optional background use.
+- Added 20 interaction cases, 32 browser behavior cases and 13 vault cases to two new lab campaigns. Cross-checked references to all 164 planned evidence items in the 21-campaign matrix at this point.
+- The proposal now has 27 work items. E1–E2 support the campus transaction, E3–E4 and H1–H2 support the general builder. v0.1 has no login component.

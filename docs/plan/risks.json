@@ -182,6 +182,36 @@
       "residual": "A deliberate full administrative reinstall needs independent re-enrollment.",
       "campaign": "L10",
       "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R19",
+      "risk": "Wrong field, unintended submitter or page sends on input.",
+      "owner": "Sign-in UX",
+      "control": "Verify all matches, expected action and site, then reserve before the first sensitive interaction. Observe results before clicking.",
+      "negative_test": "Enter-trigger, two buttons with different actions, field reordering, same-address reload and old success message.",
+      "residual": "Trusted site scripts can read values even before a button is used.",
+      "campaign": "L20",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R20",
+      "risk": "User thinks a hash or file removal protects every copy.",
+      "owner": "Owner store",
+      "control": "Disclose encrypted file location, use-once option, scope and runtime access. Disable use before cleanup.",
+      "negative_test": "Delete the file offline, restore stale state, interrupt rotation and test a separate remaining machine authorization.",
+      "residual": "Local administrative control, existing backups and server sessions remain outside this promise.",
+      "campaign": "L20",
+      "release_blocker_if_uncontrolled": true
+    },
+    {
+      "id": "R21",
+      "risk": "Hidden browser differs or survives the job.",
+      "owner": "Browser packaging",
+      "control": "Same qualified pair, explicit opt-in, bounded helper lifecycle and tested stop. No personal browser attachment.",
+      "negative_test": "Lock mid-entry, crash before output, update engine, remove the pack and count processes after close.",
+      "residual": "Operator layout changes and local policy may require a return to visible mode.",
+      "campaign": "L21",
+      "release_blocker_if_uncontrolled": true
     }
   ]
 }

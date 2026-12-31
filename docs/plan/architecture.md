@@ -61,6 +61,14 @@ For direct eligible networks, compare an interface-bound Winsock transport using
 
 A release needs a published endpoint operator, approved wire contract, certificate rotation, quota controls, metadata disclosure, failure reporting and retirement procedure. [Hosting estimates](../research/probe-hosting.md) explain the service burden. Rate-limit bad input before execution, monitor aggregate outcome rates and deploy the two destinations independently. Keep configuration versioned and packaged. On either endpoint retiring, disable its authority before transferring or relinquishing the domain. Disable verified switching on loss of redundancy until the owner has an approved calibrated replacement.
 
+## Later owner sign-in
+
+The [general builder](portal-builder.md) has its own **owner-session** coordinator, protected local records and an on-demand signed browser helper. Basic recovery never needs the pack. The desktop presents trusted controls and obtains the one-shot lease. One transaction at a time may affect a given authorization. The ordinary recovery loop receives only a state and permission to continue or hold. It cannot enumerate portal contents, relay arbitrary browser commands or ask for field values.
+
+A helper handles one authorized transaction in the same unlocked user session. Constrain it to an already verified binding, approved destinations, field purposes and outcome rules. Send the minimum required data over a private transient channel to that exact instance. No personal browser profile or retained browser transport. Close on terminal result, pause, lock, binding change or deadline. Keep the reservation across failure. Reconcile before another attempt. Measure startup and teardown with the [whole process tree](../research/browser-runtime.md). The first release carries none of these components.
+
+Where machine mode is installed, a single arbitration record prevents overlap between the owner's flow and the Vellore connector. Use opaque references and lifecycle events only. On lock or a user switch, stop the owner helper, drain pending effects and preserve unresolved sends. Do not transfer the desktop grant to a different principal. An independently enrolled machine identity can proceed only after resolving the prior outcome and verifying fresh need.
+
 ## Later machine components
 
 | Component | Minimum proposed identity and lifetime | Allowed operations |
@@ -84,6 +92,7 @@ Machine enrollment is an elevated, explicit step. On a shared PC establish one e
 | Logical record | Where it belongs | Lifetime and recovery |
 | --- | --- | --- |
 | Owner configuration and bindings | Per-user private application data with narrow file permissions. Encrypt sensitive bindings at rest using OS user protection. | Schema version, revision, ordered opaque IDs, consent and display preferences. Validate atomically before replace. Never export as a diagnostic. |
+| Personal portal records after v0.1 | [Owner-scoped encrypted files and separate safety journal](../research/local-vault.md). | Show the location, allow owner deletion offline and stop on revision mismatch. No access for a machine service. |
 | Machine grants and device mapping | Protected machine data writable only by the authorized enrollment and owning service identities as needed. | Explicitly separate boot permission, device, profile, cost, portal and outside grants. Owner revocation invalidates pending work. |
 | Spent actions, unresolved sends and revocations | Bounded protected transactional journal, independent of optional display history. | Persist before dispatch. Preserve across reboot and rollback. Treat corrupt or untrusted records conservatively. Do not silently restore an old enrollment from backup. |
 | Credential material or ping address | Separate OS-protected store per purpose and service identity. | Remove on withdrawal or teardown. Check residual state. Stale server authorization and local deletion are reported separately. |

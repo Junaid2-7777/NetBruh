@@ -1,6 +1,6 @@
 # Build sequence and release gates
 
-[23 work items and dependencies](roadmap.json) · [Lab program](device-lab.md) · [Risk register](risks.json) · [Owner decisions](../product/decisions.json)
+[27 work items and dependencies](roadmap.json) · [Lab program](device-lab.md) · [Risk register](risks.json) · [Owner decisions](../product/decisions.json)
 
 **v0.1 must be useful on its own.** A signed Windows installer, startup, an ordered recovery list and real verification after a failure. Everything else must earn its way into a later build. The full v0.x goal still includes the dorm watchdog and the Vellore machine connector. All milestone numbers between v0.1 and the v0.x exit are proposed sequence markers, not delivery dates.
 
@@ -48,9 +48,12 @@ P1–P3 plus A1–A6 give **29–58 engineering days**. P4 adds 2–4 days of ea
 | v0.2 · B1–B2 | Machine-owner enrollment and startup service. P4's reality check becomes a hard gate. Prove a matching join before login with a late AP. | The account cannot see the binding, there are two writers, or a private grant leaks across sessions. |
 | v0.3 · C1–C2 | Outside check-ins, independent alert and departure checklist on a working boot service. | A paused or filtered receiver looks commissioned or opening a remote session is what starts the job. |
 | v0.4 · D1–D3 | Guarded third- and sixth-failure actions. Require the service, receiver trial, physical mapping and an independent recovery path. | A veto is missed, restoration is uncertain, the sixth branch never fires, or only fabricated events demonstrate the claimed fix. |
-| v0.5 · E1–E2 | Handoff and approved operator sign-in with an owner present. This track can begin after v0.1 in parallel with machine work. | The endpoint or method is ambiguous, terms changed, or a rejected transaction can be automatically repeated. |
+| v0.5 · E1–E4 | Handoff, Vellore owner trial and [general 1..N sign-in builder](portal-builder.md). Teach and test visibly. Begin after v0.1 in parallel with machine work. | The endpoint or method is ambiguous, terms changed, or a rejected transaction can be automatically repeated. |
 | v0.6 · F1–F2 | Combine Vellore enrollment and machine identity. Qualify locked and fresh cold-boot transactions with the owner absent. | Login needs a local user, a carried-over session is the only evidence or the grant cannot be revoked. |
-| v0.x exit · G1–G2 | Combine all supported components on the same qualified setup. Exercise [all 19 campaigns](device-lab.md), remote work, startup, upgrades, recovery and cleanup. | Any required positive demonstration is missing or safety, privacy or budget gates remain open. Mark the unproven claim plainly. |
+| v0.7 · H1–H2 | Per-site visible automatic use, then a separate headless option on supported owner profiles. This work can overlap v0.6. | Hidden behavior differs, a challenge loops, a stale form can act, or a browser or driver stays resident. |
+| v0.x exit · G1–G2 | Combine all supported components on the same qualified setup. Exercise [all 21 campaigns](device-lab.md), remote work, startup, upgrades, recovery and cleanup. | Any required positive demonstration is missing or safety, privacy or budget gates remain open. Mark the unproven claim plainly. |
+
+E1–E2 are the interactive operator track required by F1–F2. E3–E4 and H1–H2 are the general owner's browser track. A delayed headless feature does not delay proof of the campus boot transaction. Including the general builder in the v0.x exit is a proposal. The owner requires it after v0.1 without specifying its final release number.
 
 Do not combine a radio test on one PC, a Vellore login after local sign-in on a second PC and a staged alert on a third into one unattended success. Keep a public compatibility matrix of tested Windows edition, build, adapter family, driver, profile scope, accepted network topology and actual result. Leave device identifiers, private operator details and people out of it.
 

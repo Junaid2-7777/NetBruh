@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "notes": "portal-builder.md",
+  "scope": "Proposed post-v0.1 product and synthetic exercise. No machine login grant, real account, usable target or field values.",
+  "v0_1_installed": false,
+  "first_use": "manual",
+  "stages": [
+    "handoff",
+    "teach",
+    "supervised_fill",
+    "supervised_complete",
+    "automatic_visible",
+    "automatic_headless"
+  ],
+  "integration": "Per saved, approved network plus independent exact site verification. No vendor template required for ordinary supported forms.",
+  "training": {
+    "minimum_fields": 1,
+    "count_model": "1..N within serialized size. No positional matching or fixed two-field assumption.",
+    "initial_steps": 1,
+    "entry_order": "owner-defined",
+    "types": [
+      "identifier",
+      "text",
+      "email",
+      "password",
+      "select_one",
+      "radio_one",
+      "optional_preference"
+    ],
+    "sources": [
+      "ask",
+      "use_once",
+      "remember"
+    ],
+    "secret_default": "use_once",
+    "never_remember": [
+      "one_time_code",
+      "approved_site_session_state",
+      "hidden_fields",
+      "payment",
+      "terms",
+      "device_displacement",
+      "windows_credentials"
+    ],
+    "completion_kind": [
+      "confirmed_submitter",
+      "confirmed_enter_on_specific_field",
+      "observed_auto_transition"
+    ],
+    "automatic_requires": [
+      "positive_captive_requirement",
+      "approved_witnessed_binding",
+      "secured_link",
+      "confirmed_https_identity",
+      "unlocked_owner",
+      "no_other_writer",
+      "unique_live_mapping",
+      "same_effective_destination",
+      "all_required_values_authorized",
+      "known_outcome",
+      "remembered_consent",
+      "active_revision",
+      "budget_available",
+      "no_unresolved_attempt"
+    ],
+    "proposed_supervised_successes": 2,
+    "headless_additional": "explicit opt-in, same qualified engine and verified equivalence with visible runs",
+    "allow_unknown_browser_state": false
+  },
+  "limits": {
+    "max_serialized_plaintext_bytes": 65536,
+    "form_ready_s": 15,
+    "outcome_after_first_effect_s": 30,
+    "path_round_s": 12,
+    "auto_session_s": 60,
+    "automatic_attempts_per_incident": 1,
+    "automatic_attempts_per_rolling_hour": 2,
+    "shared_with_supervised_attempts": true,
+    "charge": "before unsealing remembered values or first account-related page action",
+    "timeout_authorizes_retry": false
+  },
+  "storage": {
+    "owner_file": "%LOCALAPPDATA%\\NetBruh\\Portals\\<opaque-id>.nbv",
+    "owner_journal": "%LOCALAPPDATA%\\NetBruh\\State\\portal-actions.nbj",
+    "separate_boot_file": "%ProgramData%\\NetBruh\\Connectors\\Vellore\\enrollment.nbv",
+    "protection": "DPAPI as the specific owning principal, no machine-wide flag",
+    "actions": [
+      "Use once",
+      "Remember on this PC",
+      "Show file",
+      "Forget this portal",
+      "Delete all portal details",
+      "Forget this PC"
+    ],
+    "disclose": [
+      "resolved owner file",
+      "operator receives data on entry",
+      "same-user access risk",
+      "no NetBruh account sync",
+      "site session and backup limits",
+      "any separate boot authorization"
+    ]
+  },
+  "fictional_review": {
+    "id": "annex_demo",
+    "binding": "annex",
+    "site": "access.example.invalid",
+    "transport": "HTTPS",
+    "form_label": "Residence access",
+    "rows": [
+      {
+        "order": 1,
+        "page_label": "Student identifier",
+        "purpose": "identifier",
+        "source": "ask"
+      },
+      {
+        "order": 2,
+        "page_label": "Password",
+        "purpose": "password",
+        "source": "remember"
+      },
+      {
+        "order": 3,
+        "page_label": "Residence",
+        "purpose": "select_one",
+        "source": "remember"
+      }
+    ],
+    "finish": {
+      "label": "Done",
+      "kind": "confirmed_submitter",
+      "unique": true
+    },
+    "result": "new_signed_in_panel",
+    "mode": "manual",
+    "automatic_allowed": false
+  },
+  "cases": [
+    {
+      "id": "v01",
+      "given": "No sign-in module installed",
+      "expected": "disabled",
+      "new_reservations": 0
+    },
+    {
+      "id": "layout_only",
+      "given": "Field order changed, semantic matches are unique",
+      "expected": "review_matches",
+      "new_reservations": 0
+    },
+    {
+      "id": "missing_optional",
+      "given": "Owner allowed a specific optional field to be absent",
+      "expected": "review_matches",
+      "new_reservations": 0
+    },
+    {
+      "id": "new_required",
+      "given": "An additional mandatory field appeared",
+      "expected": "review_required",
+      "new_reservations": 0
+    },
+    {
+      "id": "duplicate",
+      "given": "Two identical controls, no distinguishable destination",
+      "expected": "review_required",
+      "new_reservations": 0
+    },
+    {
+      "id": "implicit",
+      "given": "Default Enter action is disabled",
+      "expected": "manual",
+      "new_reservations": 0
+    },
+    {
+      "id": "ask",
+      "given": "Required value set to Ask me",
+      "expected": "manual",
+      "new_reservations": 0
+    },
+    {
+      "id": "already_in",
+      "given": "Valid session established before entry",
+      "expected": "verify_only",
+      "new_reservations": 0
+    },
+    {
+      "id": "login",
+      "given": "Fresh matching landing page and selected-path verification",
+      "expected": "verified",
+      "new_reservations": 1
+    },
+    {
+      "id": "dynamic",
+      "given": "No navigation, new approved status and fresh path proof",
+      "expected": "verified",
+      "new_reservations": 1
+    },
+    {
+      "id": "entered",
+      "given": "Final value caused acceptance before a click, Wi-Fi verified",
+      "expected": "verified_no_click",
+      "new_reservations": 1
+    },
+    {
+      "id": "reloaded",
+      "given": "Same address, new document confirms access, Wi-Fi unknown",
+      "expected": "accepted_unverified",
+      "new_reservations": 1
+    },
+    {
+      "id": "lost",
+      "given": "No matching result, confirmed internet via Wi-Fi",
+      "expected": "access_only",
+      "new_reservations": 1
+    },
+    {
+      "id": "stale",
+      "given": "Old banner survived, path unknown",
+      "expected": "unknown_hold",
+      "new_reservations": 1
+    },
+    {
+      "id": "denied",
+      "given": "New rejection on the approved site",
+      "expected": "denied_hold",
+      "new_reservations": 1
+    },
+    {
+      "id": "slow",
+      "given": "Possible send then timeout",
+      "expected": "unknown_hold",
+      "new_reservations": 1
+    },
+    {
+      "id": "other",
+      "given": "Access appeared on another interface",
+      "expected": "wrong_path",
+      "new_reservations": 1
+    },
+    {
+      "id": "revoke",
+      "given": "Prior reservation unresolved, enrollment revoked",
+      "expected": "stop_and_forget",
+      "new_reservations": 0
+    },
+    {
+      "id": "cold",
+      "given": "New boot with desktop mapping only",
+      "expected": "separate_grant_required",
+      "new_reservations": 0
+    },
+    {
+      "id": "removed",
+      "given": "Owner file absent with journal still present",
+      "expected": "re_enroll",
+      "new_reservations": 0
+    }
+  ],
+  "case_status": "Proposed cases. Reservations include entry-triggered sends. A pre-existing incident may have prior spend.",
+  "evidence": [
+    "../research/form-behavior.json",
+    "../research/local-vault.json",
+    "../research/lab/browser-results.json"
+  ],
+  "companion": "connector.json"
+}

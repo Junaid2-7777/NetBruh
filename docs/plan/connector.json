@@ -72,5 +72,8 @@
     "L17",
     "L18"
   ],
-  "recovery_if_uncertain": "Block duplicate sends, verify status without changing it, then require owner reconciliation if still ambiguous. Do not reset hardware or auto-logon."
+  "recovery_if_uncertain": "Block duplicate sends, verify status without changing it, then require owner reconciliation if still ambiguous. Do not reset hardware or auto-logon.",
+  "separate_interactive_workflow": "portal-builder.json",
+  "no_desktop_grant_import": true,
+  "arbitration": "Only one outstanding effect per authorization. Reject simultaneous owner and machine attempts. Preserve prior unresolved work across lock, reboot and branch changes."
 }
