@@ -2,7 +2,7 @@
 
 A small Windows tray app that tries your approved Wi-Fi networks in order when a connection fails. Windows keeps the passwords. You choose the backups, the order and when recovery is allowed.
 
-**0.1.1** · Rust and Win32 · Windows x64 · Unsigned development build
+**0.1.2** · Rust and Win32 · Windows x64 · Unsigned development build
 
 [Windows guide](docs/desktop.md) · [Launch animation](docs/product/desktop-launch.gif) · [Fullscreen](docs/product/desktop-fullscreen.jpeg) · [Mascots](branding/README.md) · [Research and plans](docs/README.md)
 
@@ -17,7 +17,9 @@ Open **`NetBruh-Preview.exe`** from your build folder. It uses fictional network
 - Open **Outage preview** to see which backup qualifies next. Each skipped choice shows its reason.
 - In **Settings → Sample Wi-Fi settings**, change the fictional connection. **History** has a redacted clipboard preview.
 
-Press **Ctrl + B** to collapse the sidebar and **F11** or **Alt + Enter** for fullscreen. Both options are in **Settings**. Click the NetBruh wordmark to replay the three Wi-Fi bands lighting up in the mascot’s hair. **Esc** skips the intro.
+Click the **NetBruh logo** at the top left or press **Ctrl + B** to collapse or expand the sidebar. Hover over an icon for its [section name](docs/product/desktop-tooltip.jpeg). Use **F11** or **Alt + Enter** for fullscreen. Both options are also in **Settings**.
+
+The three Wi-Fi bands in the mascot’s hair light up on first open. **Esc** skips the intro. To see it again, choose **About NetBruh → Replay launch animation**.
 
 ## The live build
 
@@ -25,7 +27,7 @@ Press **Ctrl + B** to collapse the sidebar and **F11** or **Alt + Enter** for fu
 
 Closing the live window leaves the tray running. **Pause recovery** stops new requests. **Exit NetBruh** ends the session. Windows may complete a request it already accepted.
 
-Only the isolated preview was used for visual review. Live wireless behavior, startup, checks, resource use and device compatibility await verification. There is no installer or release.
+Only the isolated preview was used for visual review. See [preview memory readings](docs/desktop.md#preview-memory) for a comparison with v0.1.1. Live wireless behavior, startup, checks, resource use and device compatibility await verification. The [v0.1.1](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.1) and [v0.1.2](https://github.com/Junaid2-7777/NetBruh/tree/v0.1.2) tags mark source snapshots. No installer or signed build has been distributed.
 
 ## Build locally
 
@@ -43,4 +45,4 @@ With cached dependencies, add `-Offline`. To keep a running build in place, choo
 
 A plain `cargo run` opens the isolated preview. To compile without copying, use `cargo build --locked --profile compact`. See [implementation and limits](docs/desktop.md) before using the live executable.
 
-[MIT license](LICENSE)
+[MIT license](LICENSE) · [Lucide icon license](assets/lucide-license.txt)

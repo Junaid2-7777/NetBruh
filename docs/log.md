@@ -185,3 +185,12 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 
 - Tagged the desktop work merged in `ef90eb8` as `v0.1.1` with matching Cargo, Windows and UI version labels. The sidebar and About screen now use the package version.
 - This checkpoint preserves the first desktop interface for comparison. Both programs remain unsigned local builds. No installer or public binary distribution.
+
+### 13:12 · Polish navigation and reduce memory for v0.1.2
+
+- The logo and Ctrl+B toggle the sidebar. Hovering over an icon reveals the section name. Replay lives in About. The foreground window paints labels, buttons and icons together so that switching pages no longer exposes separate white control backgrounds. The sidebar slides and each section lifts into place. Reduced motion and high contrast skip transitions.
+- Rebalanced the Windows signal and face, exported 11 icon sizes and bundled 34 Lucide glyphs with their license. The in-app portrait keeps the swept signal and J earring. Common shell sizes load directly, and the in-app portrait uses a small palette with run lengths.
+- Removed the long-lived full-window bitmap. Decoded artwork lasts only through a paint or an animation. The hidden window drops controls and fonts, and the worker and views share immutable lists and saved revisions.
+- Built both Windows executables from the compact profile. The unsigned live EXE is 573,440 bytes. The isolated preview is 403,456 bytes. Confirmed the version fields, icon frames and embedded resources. Reviewed the preview at ordinary and extended animation timings, then captured the packaged interface in the [Windows guide](desktop.md).
+- Across two runs per version, the [offline preview's private working set](desktop.md#preview-memory) averaged 2.96 MiB after navigation and 2.99 MiB after leaving fullscreen and minimizing. The same observations for v0.1.1 were 3.60 and 4.11 MiB. The measurements preceded a correction to the fallback symbol for missing signal on systems that block private fonts.
+- Formatting and Clippy were clean. No test suite, live launch, wireless changes, startup changes, installer, binary publication or deployment. The v0.1.1 and v0.1.2 tags mark source checkpoints.

@@ -1,11 +1,11 @@
 {
   "project": "NetBruh",
-  "stage": "Windows 0.1.1 implemented. Native offline UI reviewed. Live operation untested.",
-  "updated_utc": "2026-12-31T12:25Z",
+  "stage": "Windows 0.1.2 implemented. Native offline UI reviewed. Live operation untested.",
+  "updated_utc": "2026-12-31T13:12Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
-  "scope": "Native Windows development build, approved portrait and Windows icon, animated intro, fullscreen and collapsible sidebar. No release, installation, live network trial or deployment.",
+  "scope": "Native Windows development build, portrait intro, signal-first Windows icon, fullscreen, sidebar labels, transitions and lower memory use. Source tags only. No installer, live network trial or deployment.",
   "workflow": [
     "Maintain Markdown and JSON under docs as work proceeds.",
     "Track the development sources, resources and guide on main. Keep build outputs and private application data out of git.",
@@ -131,6 +131,18 @@
     {
       "commit": "b58135a",
       "work": "Show the intro on the first normal open after quiet startup"
+    },
+    {
+      "commit": "ef90eb8",
+      "work": "Merge the initial Windows app and visual identity into main"
+    },
+    {
+      "commit": "cf1cdea",
+      "work": "Tag v0.1.1 as the original Windows desktop baseline"
+    },
+    {
+      "commit": "a4cb212",
+      "work": "Build v0.1.2 with a composited interface, Lucide icons, signal artwork and lower memory use"
     }
   ],
   "progress": [
@@ -138,21 +150,22 @@
     "Offline walkthrough, finite policy checks, worker measurements, browser behavior and storage experiments preserved and checked.",
     "Built Rust and Win32 desktop software, ranked recovery, Windows integration, optional HTTPS checks and per-user storage.",
     "Reviewed the native offline dashboard, setup, navigation, settings, order editor and launch sequence with fictional networks. Integrated the side profile with the J earring and the front-facing signal icon.",
+    "Compared two launches of each offline preview. Average private working set after navigation fell from 3.60 MiB to 2.96 MiB. See docs/desktop.md for raw readings and limitations.",
     "No live qualification, connection attempt, driver change, portal login, hosting deployment or release as part of this development work."
   ],
   "desktop": {
-    "version": "0.1.1",
+    "version": "0.1.2",
     "guide": "docs/desktop.md",
     "build": "build-dev.ps1",
     "default_cargo_run": "NetBruh-Preview",
-    "preview": "dist/NetBruh-Preview.exe",
-    "live": "dist/NetBruh.exe",
+    "preview": "dist/desktop/NetBruh-Preview.exe",
+    "live": "dist/desktop/NetBruh.exe",
     "screenshot": "docs/product/desktop-preview.jpeg",
     "brand": "branding/README.md",
     "logo_comparison": "branding/index.html",
     "build_status": "Compiled offline, compact profile, unsigned",
-    "live_exe_bytes": 518656,
-    "preview_exe_bytes": 347136,
+    "live_exe_bytes": 573440,
+    "preview_exe_bytes": 403456,
     "logo_board_browser_review": "Local file navigation blocked. Source reviewed.",
     "preview_visually_reviewed": true,
     "live_app_launched": false,
@@ -167,7 +180,49 @@
     "small_icon": "branding/NetBruh-compact.png",
     "windows_icon": "assets/NetBruh.ico",
     "side_by_side_build": "./build-dev.ps1 -Offline -OutputDirectory dist/desktop",
-    "review_scope": "Only the isolated preview was opened for visual review. No interaction with any existing live instance."
+    "review_scope": "Only the isolated preview was opened for visual review. No interaction with any existing live instance.",
+    "tooltip": "docs/product/desktop-tooltip.jpeg",
+    "source_tags": [
+      "v0.1.1",
+      "v0.1.2"
+    ],
+    "navigation": "The logo or Ctrl+B toggles the sidebar. Hover over an icon for the name. Replay is in About.",
+    "sidebar_ms": 194,
+    "section_ms": 157,
+    "icons": {
+      "source": "lucide-static@1.98.0",
+      "count": 34,
+      "resource": "assets/lucide.ttf",
+      "license": "assets/lucide-license.txt"
+    },
+    "portrait_resource": "assets/portrait.rle",
+    "side_by_side_folder": "dist/desktop",
+    "offline_preview_memory": {
+      "guide": "docs/desktop.md#preview-memory",
+      "launches_per_version": 2,
+      "metric": "Mean private working set in MiB",
+      "versions": [
+        "0.1.1",
+        "0.1.2"
+      ],
+      "overview": [
+        2.71,
+        2.63
+      ],
+      "after_navigation": [
+        3.6,
+        2.96
+      ],
+      "fullscreen": [
+        3.91,
+        3.03
+      ],
+      "minimized_after_fullscreen": [
+        4.11,
+        2.99
+      ],
+      "live_measured": false
+    }
   },
   "open_work": [
     "Live recovery, startup, permissions, storage, resource use and accessibility await separate qualification.",
@@ -280,7 +335,7 @@
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "The source, branding and Windows guide cover 0.1.1. Development executables are built locally. Live validation and release engineering remain pending.",
+  "latest_checkpoint": "The v0.1.2 desktop update follows the v0.1.1 baseline. See docs/desktop.md for the native captures, memory comparison and build instructions. Live validation and release engineering remain pending.",
   "development": {
     "language": "Rust",
     "platform": "Windows",

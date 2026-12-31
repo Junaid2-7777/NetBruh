@@ -1,8 +1,8 @@
-# Windows desktop · 0.1.1
+# Windows desktop · 0.1.2
 
 [Project](../README.md) · [Recovery contract](plan/recovery.md) · [Decision rules](plan/policy.json) · [Device work still pending](plan/device-lab.md) · [Visual identity](../branding/README.md)
 
-This is a local, unsigned development build for Windows x64. The Rust sources and both executables compile. Visual work used the offline preview on a Windows desktop. This review did not launch or interact with the live executable. No device trial, automatic test suite, endpoint check, CPU or memory benchmark, startup registration, external deployment or release took place.
+This is a local, unsigned development build for Windows x64. The Rust sources and both executables compile. Visual work used the offline preview on a Windows desktop. This review did not launch or interact with the live executable. The [memory comparison](#preview-memory) covers only the offline UI. No device trial, automated test suite, endpoint check, startup registration, external deployment or installer release took place.
 
 ## Which window to open
 
@@ -18,19 +18,19 @@ This is a local, unsigned development build for Windows x64. The Rust sources an
 
 ## Getting around
 
-[Overview](product/desktop-preview.jpeg) · [Fullscreen with compact navigation](product/desktop-fullscreen.jpeg) · [First launch](product/desktop-setup.jpeg) · [Watch the intro](product/desktop-launch.gif)
+[Overview](product/desktop-preview.jpeg) · [Sidebar tooltip](product/desktop-tooltip.jpeg) · [Fullscreen with compact navigation](product/desktop-fullscreen.jpeg) · [First launch](product/desktop-setup.jpeg) · [Watch the intro](product/desktop-launch.gif)
 
 **Workspace** contains Overview, Recovery order, Outage preview and History. **Preferences** contains Wi-Fi adapter, Internet checks, Recovery rules and Settings. During first launch a four-step guide takes the place of the normal sidebar. **Offline preview → First launch** opens that guide with sample data.
 
 | Action | Control |
 | --- | --- |
-| Collapse or expand the sidebar | **Ctrl + B**, the sidebar button in the title bar or **Settings → Compact sidebar**. Hover over a compact icon to see its label. |
+| Collapse or expand the sidebar | Click the top-left **NetBruh** logo or the compact **N//**, press **Ctrl + B** or use **Settings → Compact sidebar**. Hover over any sidebar icon to see its section name. |
 | Enter or leave fullscreen | **F11**, **Alt + Enter**, the fullscreen button in the title bar or **Settings → Fullscreen**. Leaving restores the window to its previous position when space allows. |
 | Go back | **Esc** dismisses the current dialog, leaves fullscreen or returns to the previous page, in that order. On Overview it closes the window. |
 | Move between controls | **Tab** and **Shift + Tab** move focus. **Enter** activates a button. **Page Up** and **Page Down** page through a list. |
-| Replay the intro | Click the NetBruh wordmark or choose **About NetBruh → Replay launch animation**. Press **Esc** or click to skip. |
+| Replay the intro | Choose **About NetBruh → Replay launch animation**. Press **Esc** or click to skip. |
 
-Window choices last for this session. The silent 1.72-second intro plays on the first normal open, including after a quiet tray startup. Notification and menu shortcuts go directly to the requested page. High contrast and Windows’ reduced motion setting disable automatic playback. The [recording](product/desktop-launch.gif) uses frames from the native offline window with a longer hold at the end of the loop.
+Window choices last for this session. The silent 1.72-second intro plays on the first normal open, including after a quiet tray startup. Notification and menu shortcuts go directly to the requested page. High contrast and Windows’ reduced motion setting disable automatic playback and navigation transitions. Otherwise the sidebar slides in about 0.19 seconds. Opening a page lifts the new content into place in about 0.16 seconds. The [recording](product/desktop-launch.gif) uses frames from the native offline window with a longer hold at the end of the loop.
 
 ## Using the live build later
 
@@ -75,6 +75,23 @@ Identity is based on observed adapter GUID, profile name and scope, exact SSID, 
 
 The live worker targets the signed-in active console owner, including lock while awake. It cannot cover sleep, sign-out or pre-sign-in boot. Signing, installer behavior, accessibility across devices, driver notifications, route attribution, credentials rejected by Windows, storage failure, resource budgets and full recovery qualification are still open. The [historical study](checks.md) measured different programs and models.
 
+## Preview memory
+
+Two fresh launches of each packaged **offline preview** on the same Windows desktop, 31 December 2026. Each run opened Overview, visited Recovery order and Internet checks, returned to Overview, entered fullscreen with F11, left with Esc and minimized. The window measured 1048 × 706 px and fullscreen measured 1707 × 960 px. The minimized samples were taken about 15 seconds after minimizing.
+
+| Stage | v0.1.1 private KiB, runs 1 / 2 | v0.1.2 private KiB, runs 1 / 2 | Mean private MiB, old → new | Reduction | Mean total MiB, old → new |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Overview after the intro | 2788 / 2764 | 2648 / 2744 | 2.71 → 2.63 | 2.9% | 19.79 → 18.73 |
+| Back on Overview | 3672 / 3704 | 3060 / 2996 | 3.60 → 2.96 | 17.9% | 21.17 → 19.52 |
+| Fullscreen | 3888 / 4124 | 3108 / 3100 | 3.91 → 3.03 | 22.5% | 21.69 → 19.80 |
+| Minimized after leaving fullscreen | 4084 / 4324 | 3104 / 3012 | 4.11 → 2.99 | 27.3% | 21.93 → 19.78 |
+
+The private columns use the Windows process counter `WorkingSetPrivate`, which measures resident pages private to this process. Total working set includes shared pages and comes from `WorkingSet64`. Both were sampled by process ID. Percentages use the unrounded means. Timing, accessibility clients and Windows caching can change the readings. The live worker, tray, wireless drivers and HTTPS checks remain unmeasured. A subsequent symbol correction affects only the fallback used when Windows blocks the private icon font. These readings used Lucide.
+
+The renderer paints labels and buttons together into a temporary buffer sized to the damaged region. The old renderer held a full-window bitmap between paints. At 32 bits per pixel that surface alone had room for 2.82 MiB windowed or 6.25 MiB fullscreen. GDI allocations can sit outside the process counters, so these estimates are separate from the table. A section change reuses the page layout. The portrait is decoded only for drawing and its temporary copy is released when motion ends.
+
+Minimizing or hiding the app stops UI timers, releases native controls, fonts and artwork, and asks the [Windows heap](https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heapsetinformation) to return unused pages. Unsaved form data stays in memory. The live driver shares immutable lists and saved revisions across updates. An edit still works on a private draft.
+
 ## Developer map
 
 | Source | Responsibility |
@@ -85,5 +102,7 @@ The live worker targets the signed-in active console owner, including lock while
 | [wlan.rs](../src/win/wlan.rs) · [probe.rs](../src/win/probe.rs) · [storage.rs](../src/win/storage.rs) | Windows WLAN, cost, routes, DNS, Schannel HTTPS, owner storage and startup |
 | [ui](../src/ui) · [demo.rs](../src/demo.rs) | Native windows, tray, keyboard controls, GDI drawing and fictional fixtures |
 | [shell.rs](../src/ui/layout/shell.rs) · [intro.rs](../src/ui/intro.rs) | Shared sidebar, title bar, responsive layout and timed portrait reveal |
+| [frame.rs](../src/ui/frame.rs) · [controls.rs](../src/ui/controls.rs) · [motion.rs](../src/ui/motion.rs) | Shared painting, keyboard and pointer targets, hover labels and transitions |
+| [icons.rs](../src/ui/icons.rs) · [portrait.rs](../src/ui/portrait.rs) | Embedded glyphs, fallback symbols and the in-app mascot |
 
-Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico) and one [portrait](../assets/portrait.png) shared by the headers and the intro. This compact build produced a 506.5 KiB live EXE and a 339 KiB preview. These figures describe file size only. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
+Build with [build-dev.ps1](../build-dev.ps1) or `cargo build --locked --profile compact`. The custom size profile uses link-time optimization and stripped symbols. Both binaries embed a Windows manifest, a [multi-size front-facing icon](../assets/NetBruh.ico), one [portrait](../assets/portrait.rle) shared by the headers and intro, and [34 Lucide icons](../branding/README.md#windows-resources). The compact v0.1.2 build produced a 560 KiB live EXE and a 394 KiB preview. Compared with the v0.1.1 files at 506.5 and 339 KiB, the larger files include directly usable small bitmap icons, the font subset, its license and the transition code. The development build uses the Microsoft Visual C++ x64 runtime. No WebView, JavaScript runtime, embedded browser, Node server or background service is part of either executable.
