@@ -1,0 +1,249 @@
+use crate::{book::*, engine::*, model::*};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum OptionKey {
+    Open,
+    Ambiguous,
+    Offline,
+    Same,
+    Enabled(Id),
+    Metered(Id),
+    Unknown(Id),
+    AcceptOpen(Id),
+}
+
+#[derive(Clone)]
+pub enum Change {
+    Use(Guid),
+    Add(Binding),
+    Order(Vec<Id>),
+    Forget(Id),
+    Set(OptionKey, bool),
+    Hosts(Option<[String; 2]>),
+    Arm(Option<Binding>),
+    Pause,
+    Clear,
+}
+
+#[derive(Clone)]
+pub enum Action {
+    Edit(u64, Change),
+    Discover,
+    Refresh,
+    Startup(bool),
+    Check(Id, u64),
+    Try(Offer),
+    Acknowledge,
+    Sample(usize),
+    SampleJoin(usize),
+    SampleAccess,
+    Session(bool),
+    Sleep,
+    Wake,
+    Quit,
+}
+
+#[derive(Clone)]
+pub struct View {
+    pub book: Book,
+    pub facts: Facts,
+    pub time: Time,
+    pub status: Status,
+    pub checked: Option<(u64, ResultKind)>,
+    pub until: Option<u64>,
+    pub scanning: bool,
+    pub probing: bool,
+    pub scan_after: u64,
+    pub test_after: u64,
+    pub offer: Option<Offer>,
+    pub tried: Vec<Choice>,
+    pub startup: Option<bool>,
+    pub demo: bool,
+    pub note: Option<&'static str>,
+}
+
+impl Default for View {
+    fn default() -> Self {
+        Self {
+            book: Book::default(),
+            facts: Facts::default(),
+            time: Time::default(),
+            status: Status::Setup,
+            checked: None,
+            until: None,
+            scanning: false,
+            probing: false,
+            scan_after: 0,
+            test_after: 0,
+            offer: None,
+            tried: Vec::new(),
+            startup: None,
+            demo: false,
+            note: None,
+        }
+    }
+}
+impl View {
+    pub fn queue(&self) -> Queue<'_> {
+        Queue {
+            policy: &self.book.policy,
+            facts: &self.facts,
+            time: self.time,
+            tried: &self.tried,
+        }
+    }
+}
+
+type Failure = &'static str;
+
+// Mutate a private draft, never an unvalidated replacement supplied by the UI.
+// Preview uses the same settings and permission rules with a memory-only book.
+pub fn edit(
+    b: &mut Book,
+    f: &Facts,
+    t: Time,
+    revision: u64,
+    change: Change,
+    new_id: Id,
+) -> Result<(), Failure> {
+    let p = &mut b.policy;
+    if p.revision != revision && !matches!(change, Change::Pause | Change::Clear) {
+        return Err("The list changed. Review the updated order.");
+    }
+    let mut event = Event::Edited;
+    let mut subject = None;
+    let missing = "That approval is no longer available.";
+    match change {
+        Change::Clear => {
+            b.history.clear();
+            return Ok(());
+        }
+        Change::Use(id) => {
+            if !f.devices.iter().any(|d| d.id == id) {
+                return Err("That adapter is no longer available.");
+            }
+            if p.adapter != Some(id) {
+                if b.ledger.pending.is_some() {
+                    return Err("Resolve the previous request before changing adapters.");
+                }
+                *p = Policy {
+                    adapter: Some(id),
+                    revision: p.revision,
+                    ..Policy::default()
+                };
+            }
+        }
+        Change::Add(key) => {
+            if f.can_witness() != Some(&key) || p.adapter != Some(key.adapter) {
+                return Err("Wi-Fi changed. Review the connected network again.");
+            }
+            if let Some(index) = p
+                .rows
+                .iter()
+                .position(|r| r.key.profile == key.profile && r.key.choice.ssid == key.choice.ssid)
+            {
+                if p.rows[index].key == key && !p.rows[index].retired {
+                    return Err("This network is already in your order.");
+                }
+                p.rows[index] = Row::new(new_id, key, t.utc);
+            } else {
+                if p.rows.len() >= MAX_ROWS {
+                    return Err("Your order can hold up to 32 networks.");
+                }
+                p.rows.push(Row::new(new_id, key, t.utc));
+            }
+            subject = Some(new_id);
+        }
+        Change::Order(ids) => {
+            let mut order = Vec::new();
+            if ids.len() != p.rows.len() {
+                return Err(missing);
+            }
+            for id in ids {
+                let index = p.rows.iter().position(|r| r.id == id).ok_or(missing)?;
+                order.push(p.rows.remove(index));
+            }
+            p.rows = order;
+        }
+        Change::Forget(id) => {
+            if p.row(id).is_none() {
+                return Err(missing);
+            }
+            p.rows.retain(|r| r.id != id);
+            event = Event::Removed;
+        }
+        Change::Set(k, on) => match k {
+            OptionKey::Open => p.allow_open = on,
+            OptionKey::Ambiguous => p.retry_ambiguous = on,
+            OptionKey::Offline => p.start_offline = on,
+            OptionKey::Same => p.retry_alone = on,
+            OptionKey::Enabled(id)
+            | OptionKey::Metered(id)
+            | OptionKey::Unknown(id)
+            | OptionKey::AcceptOpen(id) => {
+                let row = p
+                    .rows
+                    .iter_mut()
+                    .find(|r| r.id == id && !r.retired)
+                    .ok_or(missing)?;
+                match k {
+                    OptionKey::Enabled(_) => row.enabled = on,
+                    OptionKey::Metered(_) => row.metered = on,
+                    OptionKey::Unknown(_) => row.unknown = on,
+                    OptionKey::AcceptOpen(_)
+                        if row.key.choice.needs_open() && (!on || p.allow_open) =>
+                    {
+                        row.open = on
+                    }
+                    _ => return Err("Enable open Wi-Fi in Settings first."),
+                }
+                subject = Some(id);
+            }
+        },
+        Change::Hosts(pair) => {
+            if pair.as_ref().is_some_and(|h| !valid_hosts(h)) {
+                return Err("Use two different public hostnames without https:// or paths.");
+            }
+            if p.hosts != pair {
+                p.armed = false;
+                p.hosts = pair;
+                for r in &mut p.rows {
+                    r.echoes = [0, 0];
+                }
+            }
+        }
+        Change::Arm(current) => {
+            if current != f.current {
+                return Err("Wi-Fi changed. Review recovery again.");
+            }
+            if f.adapter != p.adapter
+                || !matches!(f.link, Link::Down | Link::Joined)
+                || b.ledger.pending.is_some()
+            {
+                return Err("Wait for a stable Wi-Fi adapter before arming.");
+            }
+            if !p
+                .rows
+                .iter()
+                .any(|r| r.enabled && !r.retired && (p.hosts.is_none() || r.calibrated(t.utc)))
+            {
+                return Err("Approve an enabled network and complete any required checks first.");
+            }
+            p.armed = true;
+            event = Event::Armed;
+        }
+        Change::Pause => {
+            p.armed = false;
+            event = Event::Paused;
+        }
+    }
+    if !p.rows.iter().any(|r| r.enabled && !r.retired) {
+        p.armed = false;
+    }
+    if !p.valid() {
+        return Err("Couldn’t save those settings.");
+    }
+    b.revise();
+    b.log(t.utc, event, subject);
+    Ok(())
+}

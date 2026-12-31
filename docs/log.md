@@ -164,3 +164,19 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Recorded the owner's choice in D08, the architecture and the release plan. The initial engineering target is stable Rust on x64 Windows MSVC with Win32.
 - P2 now covers one Rust implementation and its Windows lifecycle tests. The earlier language benchmarks remain available for context.
 - Documentation only. Implementation, live Wi-Fi testing and deployment remain future work.
+
+### 02:37 · Build NetBruh 0.1.0-dev locally
+
+- Added the [native Windows app](../README.md), a separate offline preview and a [desktop guide](desktop.md). Rust and Win32 handle the window, tray, per-user startup, protected settings, ranked recovery and optional owner-configured HTTPS checks. The preview is the default Cargo launch.
+- Prepared [five transparent mascot proposals](../branding/README.md). Signal Fade is the provisional app icon and header image. The artwork and comparison page stay outside the executables. The browser blocked the local comparison page, so only its source was reviewed.
+- Visually inspected the offline window on Windows with fictional networks. Refined clipping, button labels, the order editor, permission holds and the first-backup workflow. Saved a [native screenshot](product/desktop-preview.jpeg).
+- Compiled both local executables with the compact profile. The live binary is 514,560 bytes and the preview is 334,336 bytes. Those are file sizes only. The preview import table excludes Windows WLAN, DNS, socket and registry calls.
+- The live build was never opened. No test suite, connection attempt, service installation, startup change, access-point change, endpoint deployment, push or release. Earlier research results do not qualify the new app.
+
+### 12:12 · Integrate the two mascots and desktop navigation
+
+- `b993989` records the native development app and five original studies. `ab73338` adds the two [selected designs](../branding/README.md), the collapsible sidebar, fullscreen, revised controls and a skippable native intro. `b58135a` defers the intro until a normal visible open after tray startup.
+- The side view keeps the swept-back signal, red dot, lightning shades and laugh, with a small red J hanging from the ear. The front view carries the larger arcs in the Windows icon at eleven sizes. The two embedded resources total 77,771 bytes.
+- Reviewed the [windowed dashboard](product/desktop-preview.jpeg), [compact sidebar in fullscreen](product/desktop-fullscreen.jpeg), [setup guide](product/desktop-setup.jpeg) and other pages in the isolated preview. Adjusted labels, portrait resampling, stripes, dialog spacing, keyboard focus and the handling of unsaved changes. The [intro loop](product/desktop-launch.gif) uses captured frames with a longer end pause. The app draws the sequence in 1.72 seconds.
+- An existing copy can keep its files in use. The build script now checks the destination pair and accepts a separate output folder. Packaged both executables under `dist/desktop` without stopping the existing instance. The compact live EXE is 518,656 bytes and the preview is 347,136 bytes. The preview’s Windows imports omit WLAN, socket, DNS and registry operations.
+- Prepared the development sources and guide for `main`. Build outputs stay local. No live build launch, wireless controls, startup changes, test suite, installer, release or deployment during this review.

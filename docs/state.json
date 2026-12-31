@@ -1,14 +1,14 @@
 {
   "project": "NetBruh",
-  "stage": "Research, product design and planning complete",
-  "updated_utc": "2026-12-31T01:34Z",
+  "stage": "Windows 0.1.0-dev implemented. Native offline UI reviewed. Live operation untested.",
+  "updated_utc": "2026-12-31T12:12Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
-  "scope": "Research and planning complete. Rust selected for Windows. Documentation only, with no application, system changes or deployment.",
+  "scope": "Native Windows development build, approved portrait and Windows icon, animated intro, fullscreen and collapsible sidebar. No release, installation, live network trial or deployment.",
   "workflow": [
     "Maintain Markdown and JSON under docs as work proceeds.",
-    "Commit checkpoints, push substantial checkpoints, finish clean on origin/main.",
+    "Track the development sources, resources and guide on main. Keep build outputs and private application data out of git.",
     "Keep private browsing content, personal data, transcripts, secrets and real network identifiers out of git."
   ],
   "brief": [
@@ -115,19 +115,72 @@
     {
       "commit": "6671fb9",
       "work": "Verify field and submit behavior on inert pages and finish the NetBruh design study"
+    },
+    {
+      "commit": "1e4e524",
+      "work": "Select Rust and Win32 for the Windows app"
+    },
+    {
+      "commit": "b993989",
+      "work": "Build ranked recovery, Windows integration, isolated preview and five mascot studies"
+    },
+    {
+      "commit": "ab73338",
+      "work": "Apply the two approved mascots, add the intro, fullscreen, sidebar and side-by-side packaging"
+    },
+    {
+      "commit": "b58135a",
+      "work": "Show the intro on the first normal open after quiet startup"
     }
   ],
   "progress": [
     "Research, decision register, architecture, release dependencies, estimates and 21 lab campaigns documented.",
     "Offline walkthrough, finite policy checks, worker measurements, browser behavior and storage experiments preserved and checked.",
-    "The study has no live software release, real connection, driver change, portal login, hosting deployment or on-device qualification."
+    "Built Rust and Win32 desktop software, ranked recovery, Windows integration, optional HTTPS checks and per-user storage.",
+    "Reviewed the native offline dashboard, setup, navigation, settings, order editor and launch sequence with fictional networks. Integrated the side profile with the J earring and the front-facing signal icon.",
+    "No live qualification, connection attempt, driver change, portal login, hosting deployment or release as part of this development work."
   ],
-  "open_work": [],
+  "desktop": {
+    "version": "0.1.0-dev",
+    "guide": "docs/desktop.md",
+    "build": "build-dev.ps1",
+    "default_cargo_run": "NetBruh-Preview",
+    "preview": "dist/NetBruh-Preview.exe",
+    "live": "dist/NetBruh.exe",
+    "screenshot": "docs/product/desktop-preview.jpeg",
+    "brand": "branding/README.md",
+    "logo_comparison": "branding/index.html",
+    "build_status": "Compiled offline, compact profile, unsigned",
+    "live_exe_bytes": 518656,
+    "preview_exe_bytes": 347136,
+    "logo_board_browser_review": "Local file navigation blocked. Source reviewed.",
+    "preview_visually_reviewed": true,
+    "live_app_launched": false,
+    "tests_run": false,
+    "configured_destinations": 0,
+    "released": false,
+    "fullscreen": "docs/product/desktop-fullscreen.jpeg",
+    "setup": "docs/product/desktop-setup.jpeg",
+    "launch": "docs/product/desktop-launch.gif",
+    "intro_ms": 1720,
+    "portrait": "branding/NetBruh-portrait.png",
+    "small_icon": "branding/NetBruh-compact.png",
+    "windows_icon": "assets/NetBruh.ico",
+    "side_by_side_build": "./build-dev.ps1 -Offline -OutputDirectory dist/desktop",
+    "review_scope": "Only the isolated preview was opened for visual review. No interaction with any existing live instance."
+  },
+  "open_work": [
+    "Live recovery, startup, permissions, storage, resource use and accessibility await separate qualification.",
+    "Verified mode needs two authorized, independent operators or owner-managed echo destinations.",
+    "Release engineering, installer and signing are deferred."
+  ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
     "Treat comparative measurements as scoped experiments and all product targets as proposals."
   ],
   "read_first": [
+    "README.md",
+    "docs/desktop.md",
     "docs/README.md",
     "docs/state.json",
     "docs/research/brief.md",
@@ -227,7 +280,7 @@
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "Use git log -1 -- docs for the latest documentation checkpoint. Earlier checkpoint IDs are listed here to avoid a self-reference.",
+  "latest_checkpoint": "The source, branding and Windows guide cover 0.1.0-dev. Development executables are built locally. Live validation and release engineering remain pending.",
   "development": {
     "language": "Rust",
     "platform": "Windows",
