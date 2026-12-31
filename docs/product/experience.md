@@ -44,7 +44,7 @@ If Cedar fails, try Annex.
 
 Counts and rows must agree. For this example Cedar, Annex and Guest are saved, and Guest is also open. The fourth distinct choice, an unsaved open network, is blocked by Windows. That leaves Cedar, Annex and Guest manually tryable, one currently approved backup, and My phone outside the nearby count.
 
-**Controls.** A standard tray click opens status. The shortcut menu offers Open, Pause or Resume, Recovery order, History and Exit NetBruh. **Exit** in basic mode ends coverage until relaunched. Closing the window leaves the tray running. Start menu launch restores a missing window without a second worker. Later, **Close tray** and **Stop machine recovery** are explicitly different.
+**Controls.** A standard tray click opens status. The shortcut menu offers Open, Pause or Resume, Recovery order, History and Exit NetBruh. **Exit** in basic mode ends coverage until relaunched. Closing the window leaves the tray running by default. **Exit when I close NetBruh** makes the close button and **Alt + F4** end the session. Start menu launch restores a missing window without a second worker. Later, **Close tray** and **Stop machine recovery** are explicitly different.
 
 ## Reordering without surprises
 
@@ -85,7 +85,7 @@ The local owner may see display names resolved from the current private list. Hi
 | 02:05 | Windows confirmed choice 2. |
 | 02:09 | Internet control answered on choice 2. Original transfer status unknown. |
 
-If the initial outage time is uncertain, say **First noticed**. An incident detected at 03:12 did not necessarily begin at 03:12. Keep only the last seven days or 256 coarse events, whichever expires first. Provide **Clear history** and a preview of the redacted copy. Clearing display history must preserve safety limits, consent revocations and unresolved submissions.
+If the initial outage time is uncertain, say **First noticed**. An incident detected at 03:12 did not necessarily begin at 03:12. Keep the last seven days or 256 coarse events, whichever expires first, in the recent view. Store [redacted daily logs](../desktop.md#daily-history) separately in local JSON files of up to 100 logged dates each. Offer **Access all logs** on History and its clear dialog. **Clear today’s history** removes the current local date and keeps earlier days. Preview the redacted copy before sharing. Clearing display history must preserve safety limits, consent revocations and unresolved submissions.
 
 ## Later v0.x · check before leaving
 

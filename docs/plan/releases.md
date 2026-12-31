@@ -8,7 +8,7 @@
 
 ## Development status · 31 December 2026
 
-The [v0.1.4 snapshot](../desktop.md) reduces background work, shrinks both executables and updates the sidebar. The [performance audit](../optimization.md) separates offline observations from the hardware targets below. The tags from v0.1.1 through v0.1.4 identify development source.
+The [v0.1.5 snapshot](../desktop.md) adds independent window resizing and text and icon sizes, a choice of close behavior, a collapsible About page and [daily JSON logs](../desktop.md#daily-history). The [v0.1.4 performance audit](../optimization.md) separates earlier offline observations from the hardware targets below. The tags from v0.1.1 through v0.1.5 identify development source.
 
 The default development launch is a fictional preview with no Wi-Fi worker. The second executable includes the owner thread and recovery implementation. Only the preview has been opened for visual review. P1, live portions of P2, P3 and the release gates below remain pending. The live app starts with link loss only. Verified mode needs two authorized destinations and per-network setup.
 

@@ -376,6 +376,17 @@
   "history": {
     "max_events": 256,
     "max_age_days": 7,
+    "daily_archive": {
+      "automatic": true,
+      "directory": "%LOCALAPPDATA%\\NetBruh\\Logs",
+      "filename": "LOG_YYYY-MM-DD_to_YYYY-MM-DD.json",
+      "format": "plain_redacted_json",
+      "group_by": "local_calendar_day",
+      "max_logged_dates_per_file": 100,
+      "event_fields": ["time", "event", "rank"],
+      "automatic_expiry": false,
+      "clear_scope": "today_local"
+    },
     "default_export": false,
     "redacted_export": true,
     "retained_fields": [

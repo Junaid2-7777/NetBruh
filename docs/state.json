@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
-  "stage": "Windows 0.1.4 built. Optimized native renderer and worker. Offline UI reviewed. Live operation untested.",
-  "updated_utc": "2026-12-31T17:09Z",
+  "stage": "Windows 0.1.5 built. Resizable native UI, daily JSON history and offline desktop review complete. Live operation untested.",
+  "updated_utc": "2026-12-31T19:09Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -159,6 +159,18 @@
     {
       "commit": "e6d122d",
       "work": "Complete v0.1.4 code, including bounded drawing buffers, shared state, compact artwork, reduced background work, updated sidebar identity and 2% CPU scale"
+    },
+    {
+      "commit": "420de04",
+      "work": "Merge v0.1.4 performance and sidebar refinements"
+    },
+    {
+      "commit": "e27c3e7",
+      "work": "Add edge-aligned title controls, size preferences, an exit option and collapsible About sections"
+    },
+    {
+      "commit": "c58ab76",
+      "work": "Separate UI scale and manual resizing, reflow Overview, default to an expanded sidebar and archive redacted daily history"
     }
   ],
   "progress": [
@@ -169,21 +181,22 @@
     "Compared two launches each of the v0.1.1 and v0.1.2 offline previews. Average private working set after navigation fell from 3.60 MiB to 2.96 MiB. See docs/desktop.md for raw readings and limitations.",
     "Reviewed v0.1.3 in the offline preview. Moved sample rows, filtered and scrolled fictional profiles, checked sidebar text and confirmed that fullscreen reserved the taskbar area. Extracted the embedded Windows icons without starting the live app.",
     "Compared the v0.1.3 and v0.1.4 renderers using fictional data in six alternating process pairs. The audit covers source, allocation counts, peak and retained memory, and high-DPI rendering. No performance monitor was added to either executable.",
+    "Measured the packaged preview at all three UI sizes, checked manual resizing and restore, and inspected 858 offscreen layouts with fictional data. Verified daily archive rotation and clearing with isolated fictional records.",
     "No live qualification, connection attempt, driver change, portal login, hosting deployment or release as part of this development work."
   ],
   "desktop": {
-    "version": "0.1.4",
+    "version": "0.1.5",
     "guide": "docs/desktop.md",
     "build": "build-dev.ps1",
     "default_cargo_run": "NetBruh-Preview",
-    "preview": "dist/v0.1.4/NetBruh-Preview.exe",
-    "live": "dist/v0.1.4/NetBruh.exe",
+    "preview": "dist/v0.1.5/NetBruh-Preview.exe",
+    "live": "dist/v0.1.5/NetBruh.exe",
     "screenshot": "docs/product/desktop-preview.png",
     "brand": "branding/README.md",
     "logo_comparison": "branding/index.html",
     "build_status": "Compiled offline, compact profile, unsigned",
-    "live_exe_bytes": 587776,
-    "preview_exe_bytes": 403968,
+    "live_exe_bytes": 655872,
+    "preview_exe_bytes": 496128,
     "logo_board_browser_review": "Local file navigation blocked. Source reviewed.",
     "preview_visually_reviewed": true,
     "live_app_launched": false,
@@ -197,26 +210,28 @@
     "portrait": "branding/NetBruh-portrait.png",
     "small_icon": "branding/NetBruh-compact.png",
     "windows_icon": "assets/NetBruh.ico",
-    "side_by_side_build": "./build-dev.ps1 -Offline -OutputDirectory dist/v0.1.4",
-    "review_scope": "The isolated preview was opened for visual review. Final stills use offscreen Win32 rendering with sample readings. Shell extraction gave the same 16 px head for both executables. The live tray was not opened.",
+    "side_by_side_build": "./build-dev.ps1 -Offline -OutputDirectory dist/v0.1.5",
+    "review_scope": "Visually inspected the packaged offline preview and measured title controls on native captures. Offscreen rendering covered 22 views at 13 window and DPI combinations across three sizes. Documentation stills use fictional data and sample readings. The archive exercise used only fictional local records. Both EXEs yielded the same 16 px shell icon. No live recovery, startup changes or test suite.",
     "tooltip": "docs/product/desktop-tooltip.png",
     "source_tags": [
       "v0.1.1",
       "v0.1.2",
       "v0.1.3",
-      "v0.1.4"
+      "v0.1.4",
+      "v0.1.5"
     ],
-    "navigation": "Click the Small NetBruh Head or press Ctrl+B to reveal NetBruh with the version below the name. Click again to show just the head. Hover over an icon for its name. Ctrl+F opens saved profile search from Recovery order. F11 and Alt+Enter fill the monitor work area. The intro plays on launch and About lists shortcuts.",
+    "navigation": "The sidebar starts expanded. Click the Small NetBruh Head or press Ctrl+B to toggle it. The byline appears only when expanded. Hover for section names. Ctrl+F opens saved profile search from Recovery order. F11 and Alt+Enter fill the work area. About has four collapsible sections.",
     "sidebar_ms": 194,
     "section_ms": 157,
     "icons": {
       "source": "lucide-static@1.98.0",
-      "count": 36,
+      "count": 33,
       "resource": "assets/lucide.ttf",
-      "license": "assets/lucide-license.txt"
+      "license": "assets/lucide-license.txt",
+      "title_bar": "Windows Segoe MDL2 Assets"
     },
     "portrait_resource": "assets/portrait.rle",
-    "side_by_side_folder": "dist/v0.1.4",
+    "side_by_side_folder": "dist/v0.1.5",
     "offline_preview_memory": {
       "guide": "docs/desktop.md#preview-memory",
       "launches_per_version": 2,
@@ -243,7 +258,7 @@
       ],
       "live_measured": false
     },
-    "versioned_folder": "dist/v0.1.4",
+    "versioned_folder": "dist/v0.1.5",
     "order": "docs/product/desktop-order.png",
     "profiles": "docs/product/desktop-profiles.png",
     "heads": {
@@ -274,7 +289,22 @@
       "screen_px": [
         1707,
         960
-      ]
+      ],
+      "default_ui_size": "Normal",
+      "ui_sizes": [
+        "Small",
+        "Normal",
+        "Large"
+      ],
+      "resizable": true,
+      "title_bar_dip": 36,
+      "caption_button_dip": [
+        46,
+        36
+      ],
+      "default_sidebar": "expanded",
+      "close_to_tray_by_default": true,
+      "live_preferences": "%LOCALAPPDATA%\\NetBruh\\window.cfg"
     },
     "collapsed": "docs/product/desktop-collapsed.png",
     "optimization": {
@@ -297,6 +327,20 @@
         1416
       ],
       "live_measured": false
+    },
+    "settings": "docs/product/desktop-settings.png",
+    "about": "docs/product/desktop-about.png",
+    "shortcuts": "docs/product/desktop-shortcuts.png",
+    "history": "docs/product/desktop-history.png",
+    "clear_history": "docs/product/desktop-clear-history.png",
+    "daily_archive": {
+      "guide": "docs/desktop.md#daily-history",
+      "folder": "%LOCALAPPDATA%\\NetBruh\\Logs",
+      "file": "LOG_YYYY-MM-DD_to_YYYY-MM-DD.json",
+      "format": "Plain redacted JSON grouped by local day",
+      "max_logged_dates_per_file": 100,
+      "automatic_expiry": false,
+      "clear": "Today only"
     }
   },
   "open_work": [
@@ -411,7 +455,7 @@
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "v0.1.4 follows v0.1.3. See docs/desktop.md for controls and docs/optimization.md for measurements and limitations. Live qualification and release engineering remain pending.",
+  "latest_checkpoint": "v0.1.5 follows v0.1.4. See docs/desktop.md for resizing, closing, daily history and offline measurements. Live qualification and release engineering remain pending.",
   "development": {
     "language": "Rust",
     "platform": "Windows",

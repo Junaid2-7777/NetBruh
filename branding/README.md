@@ -30,7 +30,7 @@ The [Windows icon](../assets/NetBruh.ico) includes 16, 20, 24, 28, 32, 40, 48, 6
 
 The [480 px portrait](../assets/portrait.png) supplies the pixels for [one embedded copy](../assets/portrait.rle). The [exporter](export-icon.mjs) packs runs of color indices with a dictionary and four-bit codes. The [renderer](../src/ui/portrait.rs) blends its 64 palette entries with the four background colors and draws from a temporary 225 KiB bitmap. Keep these colors in sync when changing the header. The ICO occupies 57,047 bytes and the packed portrait 30,022 bytes. Only the compiled resources go into the executables.
 
-The UI uses 36 [Lucide](https://lucide.dev/guide/static) glyphs for navigation, search, actions, signal levels and status. The process loads an [11,268-byte subset](../assets/lucide.ttf) while the window is visible and falls back to Windows symbols if private fonts are unavailable. The [license](../assets/lucide-license.txt) is embedded in both EXEs. The unit marks in the CPU and RAM meters, corner cuts and printed dots have separate drawing code.
+The UI uses 33 [Lucide](https://lucide.dev/guide/static) glyphs for navigation, search, actions, signal levels and status. The process loads a [10,332-byte subset](../assets/lucide.ttf) while the window is visible and falls back to Windows symbols if private fonts are unavailable. The [license](../assets/lucide-license.txt) is embedded in both EXEs. The title bar uses Windows [Segoe MDL2 Assets](https://learn.microsoft.com/en-us/windows/apps/design/iconography/segoe-ui-symbol-font) for minimize, maximize, restore and close. The unit marks in the CPU and RAM meters, corner cuts and printed dots have separate drawing code.
 
 ### Updating the assets
 
