@@ -241,12 +241,15 @@
       "Small NetBruh Head": "Front-facing signal design for the EXE, taskbar, notification area and hidden icons."
     },
     "meters": {
-      "sample_ms": 1500,
+      "sample_ms": 2000,
       "scope": "Current process while the window is visible. No meter sampling while minimized or hidden.",
       "cpu": "Process kernel and user time as a percentage of elapsed logical processor capacity.",
       "ram": "Private working set over physical RAM, with full working set fallback.",
       "slashes": 10,
-      "full_scale_percent": 1
+      "full_scale_percent": {
+        "cpu": 2,
+        "ram": 1
+      }
     },
     "display": {
       "window_px": [

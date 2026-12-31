@@ -5,7 +5,10 @@ use paint::{Bounds, Font, DIM, LINE, TEXT, YELLOW};
 use windows_sys::Win32::System::{ProcessStatus::*, SystemInformation::*};
 
 const INTERVAL: u32 = 2000;
-const FULL: u32 = 1000; // one percent, measured in thousandths of a percent
+// Measurements are thousandths of a percent. Only the meter fill is capped.
+const CPU_FULL: u32 = 2_000;
+const RAM_FULL: u32 = 1_000;
+const SLASHES: i32 = 10;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub(super) struct Reading {
@@ -43,7 +46,7 @@ impl Reading {
         formatted(
             buf,
             format_args!(
-                "NetBruh CPU {}, RAM usage {}. Full scale is one percent.",
+                "NetBruh CPU {}, RAM usage {}. Full scale is 2% for CPU and 1% for RAM.",
                 Percent(self.cpu),
                 Percent(self.ram)
             ),
@@ -171,9 +174,12 @@ impl Canvas {
         let reading = self.usage.get();
         let extended = w >= 194;
         let pad = (w - 190).max(0) / 2;
-        for (i, (name, n)) in [("CPU:", reading.cpu), ("RAM usage:", reading.ram)]
-            .into_iter()
-            .enumerate()
+        for (i, (name, n, full)) in [
+            ("CPU:", reading.cpu, CPU_FULL),
+            ("RAM usage:", reading.ram, RAM_FULL),
+        ]
+        .into_iter()
+        .enumerate()
         {
             let top = y + 23 * i as i32;
             let text = |s: &str, r: Bounds, font: Font, size: i32, color, align| {
@@ -215,19 +221,24 @@ impl Canvas {
                     DT_CENTER,
                 );
             }
-            let bars = n.unwrap_or(0).min(FULL);
+            let level = n.unwrap_or(0).min(full) as i32;
+            let step_value = full as i32 / SLASHES;
             let (left, base, step, high) = if extended {
                 (x + pad + 132, top + 16, 6, 10)
             } else {
                 (x + (w - 50) / 2, top + 20, 5, 6)
             };
-            for bar in 0..10 {
+            for bar in 0..SLASHES {
                 let a = left + bar * step;
                 let lean = if extended { 5 } else { 3 };
                 self.points(dc, &[(a, base), (a + lean, base - high)], LINE, 2);
-                let fill = bars.saturating_sub(bar as u32 * 100).min(100) as i32;
+                let fill = level - bar * step_value;
                 if fill > 0 {
-                    let height = ((high * fill + 50) / 100).max(1);
+                    let height = if fill >= step_value {
+                        high
+                    } else {
+                        ((high * fill + step_value / 2) / step_value).clamp(1, high - 1)
+                    };
                     let dx = (lean * height + high / 2) / high;
                     self.points(dc, &[(a, base), (a + dx, base - height)], YELLOW, 2);
                 }

@@ -49,14 +49,14 @@ The arrow buttons and **Ctrl + ↑ / ↓** move a focused row one place. **Save 
 
 The expanded sidebar shows the version below the wordmark and **Made By [Junaid](https://junaidahamed.cv/)** below the meters. The link opens the site in the default browser. The compact sidebar keeps the two meters and a **J** link.
 
-Each meter shows this NetBruh process’s share of the computer’s capacity. One slash represents 0.1 percentage points. Zero leaves all ten empty. At 1% they are full, and the number continues to show usage above 1%. A dash means a reading is unavailable. CPU needs two samples to establish an interval.
+The ten slashes show NetBruh’s share of the computer’s capacity. **CPU fills at 2%**, with 0.2 percentage points per slash. **RAM fills at 1%**, with 0.1 percentage points per slash. At 1% usage the CPU meter shows five slashes and the RAM meter shows ten. Zero leaves both empty. The numbers keep showing actual usage above each scale. A dash means a reading is unavailable. CPU needs two samples to establish an interval.
 
 | Meter | Calculation |
 | --- | --- |
 | CPU | Process kernel and user time over the elapsed interval, divided by the number of active logical processors. |
 | RAM usage | Private resident bytes divided by total physical RAM. When the [Windows memory counters](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex2) lack private resident bytes, NetBruh uses the full working set, which includes shared pages. |
 
-The visible window samples about every 1.5 seconds on its existing message loop. A changed reading normally repaints only the meters. Hiding or minimizing the window stops sampling. The preview’s counters describe the preview process even though its networks are fictional.
+The visible window samples about every two seconds after the intro on its existing message loop. A changed reading normally repaints only the meters. Hiding or minimizing the window stops sampling. The preview’s counters describe the preview process even though its networks are fictional.
 
 The [Big NetBruh Head](../branding/README.md) is the side profile with the J earring. The **Small NetBruh Head** is the front-facing Windows icon. The notification area uses the [Windows small icon size](https://learn.microsoft.com/en-us/windows/win32/api/commctrl/nf-commctrl-loadiconmetric), including in the hidden-icons panel. Pausing changes the tooltip and menu while the head stays the same. Both v0.1.3 executables yielded the same 16 px icon on extraction. The live notification area still needs visual verification.
 

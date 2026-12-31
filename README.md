@@ -20,7 +20,7 @@ Open **`NetBruh-Preview.exe`** from your build folder. It uses fictional network
 
 Click the **NetBruh logo** or press **Ctrl + B** to collapse or expand the sidebar. Hover over an icon for its [section name](docs/product/desktop-tooltip.jpeg). **F11** and **Alt + Enter** fill the available desktop while leaving room for the Windows taskbar. Both display options are also in **Settings**.
 
-The expanded sidebar shows the version below the wordmark. At the bottom, the [CPU and RAM meters](docs/desktop.md#sidebar-and-windows-icons) show NetBruh’s own usage. All ten slashes light up at 1%.
+The expanded sidebar shows the version below the wordmark. At the bottom, the [CPU and RAM meters](docs/desktop.md#sidebar-and-windows-icons) show NetBruh’s own usage. All ten slashes light up at **2% CPU** or **1% RAM**. The numbers keep showing actual usage above those levels.
 
 Three Wi-Fi bands light up in the **Big NetBruh Head** on first open. **Esc** skips the intro. The **Small NetBruh Head** identifies the app in Explorer, the taskbar and the hidden-icons panel.
 
