@@ -1,0 +1,524 @@
+{
+  "title": "NetBruh founder study",
+  "status": "Blank instrument. No participants or observations.",
+  "created_utc": "2026-12-31",
+  "guide": "discovery.md",
+  "storage": "Keep this public file blank. Copy offline outside version control to an encrypted, access-restricted location. Use one copy per consenting person.",
+  "cohorts": {
+    "general": 8,
+    "satisfied_windows": 4,
+    "current_tool_or_manual": 4,
+    "vellore_hostel": 6,
+    "remote_owner": 6
+  },
+  "minutes": {
+    "interview": 30,
+    "optional_follow_up": 10
+  },
+  "optional_diary_days": 7,
+  "worksheet": {
+    "participant_code": null,
+    "coded_notes_consent": null,
+    "cohort": null,
+    "channel_class": null,
+    "current_routine": null,
+    "current_routine_sufficient": null,
+    "task_class": null,
+    "recent_session_result": null,
+    "incident_in_last_30_days": null,
+    "observed_symptom": null,
+    "perceived_cause_category": null,
+    "awake_status": null,
+    "workaround_taken": null,
+    "delay_band": null,
+    "permitted_alternative_available": null,
+    "permitted_alternative_observed_working": null,
+    "counterexample": null,
+    "previous_spend_category": null,
+    "purchase_decider": null,
+    "presentation_order": null,
+    "first_choice": null,
+    "first_choice_reason": null,
+    "strongest_alternative": null,
+    "choice_after_status_reveal": null,
+    "reason_after_reveal": null,
+    "requires_extra_feature": null,
+    "core": {
+      "allowed_synthetic_cards": null,
+      "expected_after_link_drop": null,
+      "expected_with_no_internet": null,
+      "expected_on_return": null,
+      "can_remove_choice_unaided": null,
+      "can_pause_unaided": null,
+      "unexpected_metered_risk": null,
+      "unwanted_switch_risk": null
+    },
+    "vellore": {
+      "usual_sign_in_sufficient": null,
+      "needs_pre_sign_in_access": null,
+      "preferred_storyboard": null,
+      "understands_before_sign_in_scope": null,
+      "can_identify_stop_and_revoke": null,
+      "would_allow_enrollment": null,
+      "phone_handoff_concern": null
+    },
+    "remote": {
+      "usual_recovery_sufficient": null,
+      "needs_human_onsite": null,
+      "preferred_workflow": null,
+      "acceptable_alert_delay_band": null,
+      "allows_radio_cycle": null,
+      "allows_adapter_restart": null,
+      "allows_outside_check_in": null,
+      "distinguishes_external_signal_from_work_access": null
+    },
+    "follow_up": {
+      "wants_follow_up": null,
+      "attended": null,
+      "second_card_order": null,
+      "second_choice": null,
+      "reason_category": null,
+      "can_explain_next_action": null,
+      "changed_choice": null,
+      "pilot_interest": null,
+      "received_diary": null,
+      "completed_diary_days": null
+    },
+    "diary_days": [],
+    "incident_review": {
+      "gap_type": null,
+      "ordering_required": null,
+      "same_network_manual_success": null,
+      "shared_incident_possible": null,
+      "independent_event_group_code": null,
+      "misunderstood_competitor": null,
+      "relevant_gap": null,
+      "repeat_preference": null,
+      "refused_permission_category": null,
+      "safety_hold": null,
+      "reviewer_agreement": null,
+      "comparator_claim_disputed": null,
+      "unmet_need_and_informed_choice": null
+    },
+    "pricing_only": {
+      "offer": null,
+      "period": null,
+      "price_inr": null,
+      "initial_choice": null,
+      "return_choice": null,
+      "replaced_effort_or_expense_category": null
+    },
+    "later_pilot_only": {
+      "observed_phase": null,
+      "ordinary_activity_exposure": null,
+      "preferred_current_setup": null,
+      "unplanned_intervention": null,
+      "unwanted_action": null,
+      "continued_voluntarily": null,
+      "withdrew": null,
+      "returned_to_previous_routine": null
+    }
+  },
+  "cards": {
+    "A": "Windows auto-connect and profile preferences",
+    "B": "wifi-fallback ordered candidates with optional checks",
+    "C": "Proposed NetBruh v0.1 approved saved queue with optional independent reachability checks",
+    "always_available": [
+      "keep_current",
+      "do_nothing",
+      "undecided"
+    ],
+    "balanced_order_deck": [
+      "ABC",
+      "ACB",
+      "BAC",
+      "BCA",
+      "CAB",
+      "CBA"
+    ]
+  },
+  "blank_day": {
+    "day_index": null,
+    "activity": null,
+    "unattended_sessions": null,
+    "completed_sessions": null,
+    "sessions_with_intervention": null,
+    "unwanted_actions": null,
+    "additional_interruptions_band": null,
+    "first_event": {
+      "observation": null,
+      "delay_band": null,
+      "action_taken": null,
+      "allowed_alternative_available": null,
+      "alternative_observed_working": null,
+      "work_resumed": null,
+      "owner_could_connect": null
+    },
+    "possibly_shared_incident": null
+  },
+  "study_rules": {
+    "scope": "Founder discovery. Proposed thresholds only. No product measurements taken.",
+    "core": {
+      "target": 16,
+      "unscreened": 8,
+      "eligible_relevant_gap": [
+        "approved alternate with evidence of usability during an unresolved incident",
+        "manual reconnect to same approved network succeeded after automatic recovery failed"
+      ],
+      "exclusions": [
+        "acceptable current recovery",
+        "only sign-in needed",
+        "deliberate disconnect",
+        "uncertain alternative without demonstrated retry"
+      ],
+      "stop_broad_if_current_sufficient_with_no_gap_min": 12,
+      "stop_broad_if_gaps_max": 2,
+      "invite_pilot_min": {
+        "relevant_gaps": 6,
+        "unscreened_gaps": 2,
+        "repeat_preference": 4,
+        "repeat_with_ordering_required": 2,
+        "channels_among_repeats": 2,
+        "independent_incidents_among_repeats": 3
+      },
+      "denominator": "all consenting retained cases in original group",
+      "repeat_preference": "relevant gap and informed choice C twice over identified alternative with a specific reason and no mistaken capability claim or unresolved dispute"
+    },
+    "later": {
+      "cohort_size": 6,
+      "unmet_need_and_informed_choice_below": 3,
+      "rule": "Narrow outreach and study objections. Keep Vellore and dorm recovery requirements."
+    },
+    "holds_first": [
+      "safety concern",
+      "misunderstood charge, control, monitoring or enrollment",
+      "unfilled quota",
+      "sparse exposure"
+    ],
+    "evidence_boundary": "Stated choice cannot establish retention, payment or engineering reliability.",
+    "precedence": [
+      "safety_hold",
+      "incomplete_or_sparse",
+      "stop_broad",
+      "pilot_if_all_conditions_met",
+      "narrow_or_inconclusive"
+    ]
+  },
+  "pricing": {
+    "currency": "INR",
+    "stage": "separate hypothetical interview rounds, outside Vellore pilot",
+    "fresh_respondents_per_offer": 12,
+    "random_assignment_per_price": 6,
+    "exposures_per_respondent": 1,
+    "offers": [
+      {
+        "offer": "local",
+        "period": "once",
+        "prices": [
+          199,
+          499
+        ]
+      },
+      {
+        "offer": "managed_alerts",
+        "period": "month",
+        "prices": [
+          49,
+          99
+        ]
+      }
+    ],
+    "return_after_days": 7,
+    "hold_if_each_arm_repeats_below": 2,
+    "expand_research_if_one_arm_repeats_with_replaced_effort_min": 3,
+    "else": "inconclusive",
+    "payment": false
+  },
+  "blank_channel_tally": {
+    "channel_class": null,
+    "cohort": null,
+    "approached_if_known": null,
+    "eligible": null,
+    "declined": null,
+    "ineligible": null,
+    "enrolled": null,
+    "withdrew": null,
+    "follow_up_completed": null
+  },
+  "code_lists": {
+    "unanswered": {
+      "unasked": null,
+      "uncertain": "unknown",
+      "optional_skipped": "skipped",
+      "declined": "declined"
+    },
+    "cohort": [
+      "general",
+      "satisfied_windows",
+      "current_tool_or_manual",
+      "vellore_hostel",
+      "remote_owner",
+      "pricing_local",
+      "pricing_managed_alerts"
+    ],
+    "channel_class": [
+      "general_community",
+      "other_community",
+      "notice",
+      "referral",
+      "other"
+    ],
+    "current_routine": [
+      "windows",
+      "manual",
+      "existing_utility",
+      "on_site_helper",
+      "hardware_watchdog",
+      "external_monitor",
+      "operator_sign_in",
+      "none",
+      "other"
+    ],
+    "task_class": [
+      "transfer",
+      "background_work",
+      "call",
+      "remote_access",
+      "local_only",
+      "other"
+    ],
+    "recent_session_result": [
+      "completed",
+      "partial",
+      "interrupted",
+      "stopped_by_owner"
+    ],
+    "observed_symptom": [
+      "none",
+      "disconnected",
+      "connected_but_unusable",
+      "sign_in_prompt",
+      "wrong_network",
+      "remote_unreachable",
+      "work_failed",
+      "other"
+    ],
+    "awake_status": [
+      "awake",
+      "locked_awake",
+      "sleep",
+      "off",
+      "reboot"
+    ],
+    "delay_band": [
+      "none",
+      "under_2_min",
+      "2_to_under_6_min",
+      "6_to_under_12_min",
+      "12_to_under_30_min",
+      "30_min_or_more"
+    ],
+    "previous_spend_category": [
+      "none",
+      "hardware",
+      "one_time_software",
+      "subscription",
+      "staff_time",
+      "other"
+    ],
+    "purchase_decider": [
+      "self",
+      "shared",
+      "organization",
+      "other"
+    ],
+    "choice": [
+      "A",
+      "B",
+      "C",
+      "keep_current",
+      "do_nothing",
+      "undecided",
+      "current_sign_in",
+      "after_sign_in",
+      "before_sign_in",
+      "alert_only",
+      "local_and_external",
+      "proposed_watchdog"
+    ],
+    "reason_category": [
+      "adequate_current_setup",
+      "setup_effort",
+      "unattended",
+      "ordering",
+      "avoid_disruption",
+      "cost",
+      "privacy",
+      "trust",
+      "permissions",
+      "support",
+      "additional_feature",
+      "other"
+    ],
+    "activity": [
+      "no_unattended_activity",
+      "normal_completion",
+      "interruption",
+      "unknown"
+    ],
+    "additional_interruptions_band": [
+      "none",
+      "one",
+      "two_or_three",
+      "four_or_more"
+    ],
+    "pricing_choice": [
+      "offer",
+      "existing_option",
+      "keep_current",
+      "wait",
+      "decline"
+    ],
+    "gap_type": [
+      "same_network_retry",
+      "approved_alternative",
+      "only_sign_in",
+      "only_remote",
+      "no_unmet_need",
+      "other"
+    ],
+    "refused_permission_category": [
+      "none",
+      "metered",
+      "open_network",
+      "external_request",
+      "before_sign_in",
+      "hardware_action",
+      "outside_alert",
+      "other"
+    ],
+    "observed_phase": [
+      "usual_routine",
+      "offered_workflow"
+    ],
+    "action_taken": [
+      "none",
+      "waited",
+      "manual_retry",
+      "switch_network",
+      "restart",
+      "sign_in",
+      "called_for_help",
+      "stopped_task",
+      "other"
+    ],
+    "predicted_action": [
+      "hold",
+      "retry_same",
+      "choose_next_allowed",
+      "return_to_preferred",
+      "ask_owner",
+      "other"
+    ],
+    "synthetic_networks": [
+      "home",
+      "backup",
+      "metered_phone"
+    ],
+    "counterexample": [
+      "recovered_unaided",
+      "only_one_option",
+      "spending_avoided",
+      "local_work_preserved",
+      "current_tool_sufficient",
+      "intervention_worsened",
+      "none",
+      "other"
+    ],
+    "perceived_cause_category": [
+      "access_point",
+      "wifi",
+      "upstream",
+      "application",
+      "power",
+      "sign_in",
+      "workload",
+      "other"
+    ],
+    "status_fields": [
+      "yes_as_true",
+      "no_as_false",
+      "unknown",
+      "skipped",
+      "declined",
+      "unasked_as_null"
+    ]
+  },
+  "privacy": {
+    "voluntary": true,
+    "recordings": false,
+    "identity_fields": false,
+    "credential_collection": false,
+    "contact_mapping": "Separate restricted storage until follow-up or withdrawal.",
+    "offline_storage": "Encrypted and outside version control.",
+    "max_days_after_round_for_coded_records": 30,
+    "external_sharing": "Only anonymous grouped findings with risky combinations withheld."
+  },
+  "blank_summary": {
+    "round_type": null,
+    "eligible_retained": null,
+    "fully_interviewed": null,
+    "missing_return": null,
+    "diary_days_reported": null,
+    "distinct_incidents": null,
+    "strongest_existing_option": null,
+    "current_sufficient_no_gap": null,
+    "relevant_gaps": null,
+    "unscreened_gaps": null,
+    "repeat_preferences": null,
+    "repeat_ranking_cases": null,
+    "repeat_channels": null,
+    "repeat_independent_incidents": null,
+    "later_unmet_need_and_informed_choice": null,
+    "safety_holds": null,
+    "disconfirming_theme": null,
+    "unknowns": null,
+    "decision": null,
+    "owner_role": null,
+    "unanticipated_cost_or_harm_count": null,
+    "pilot_interest_count": null
+  },
+  "blank_price_arm": {
+    "offer": null,
+    "price_inr": null,
+    "assigned": null,
+    "initial_offer_choices": null,
+    "repeat_offer_choices": null,
+    "repeat_with_replaced_expense_or_effort": null,
+    "reversals": null,
+    "declined": null,
+    "missing_return": null
+  },
+  "references": [
+    "../research/feedback.md",
+    "../research/field-notes.md",
+    "../research/products.md",
+    "../research/vellore.md",
+    "../research/watchdog.md",
+    "../research/remote-readiness.md",
+    "../research/probe-hosting.md"
+  ],
+  "field_notes": {
+    "participant_code": "Random study code only. Never derive from the person or device.",
+    "independent_event_group_code": "Random code for suspected shared events. No dates, addresses or building identifiers.",
+    "counterexample": "Use the corresponding category list. Do not write a narrative.",
+    "unanswered": "null if unasked. Use unknown, skipped or declined for those answers.",
+    "daily_counts": "Nonnegative integer counts for sessions and actions. An unreported day remains absent.",
+    "day_index": "Integer from 1 through 7 only.",
+    "time": "Use broad delay_band values for delay and alert preferences.",
+    "allowed_synthetic_cards": "Ordered subset of synthetic_networks, empty array for an explicit refusal of all options.",
+    "presentation_order": "An ABC permutation for everyday owners. Record scenario order by card label only for all other groups.",
+    "uncertain_claims": "Unresolved objections or capability disputes prevent a positive repeat preference.",
+    "withdrawals": "Erase all linkable notes on withdrawal. Preserve only a count for attrition."
+  }
+}

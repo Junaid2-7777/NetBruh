@@ -73,3 +73,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Set the [product promise](product/concept.md) and [twelve decisions](product/decisions.json). v0.1 is an ordered recovery utility. Propose an offline rehearsal to help someone understand cost, missing choices and possible interruption before leaving.
 - Published the research checkpoint at `e384051`. A separate HTTP verification of a subset of public documentation returned 200 on 316 distinct URLs. That check excluded social media, sign-in pages and raw account contexts.
 - Draft [policy defaults](plan/policy.json) separate path evidence from hardware actions. Exact timings beyond the observed reference remain trial proposals. The device study, field study and later portfolio are proceeding in parallel.
+
+### 00:27 · Turn the queue and dorm examples into tests
+
+- The first [recovery contract](plan/recovery.md) specifies counting, identity, failover, competing Windows actions, edits, budgets and cancellation. The later [watchdog contract](plan/watchdog.md) separates a fresh local failure from missing evidence. A dedicated PC needs additional authorization and corroboration before a disruptive action.
+- Added the [field study and blank records](product/discovery.md) and [19 physical lab campaigns](plan/device-lab.md). The qualification program separates an actual device recovery from a simulated transition. No human study or physical trials ran.
+- Next, finish interaction design, architecture, the Vellore enrollment flow and release sequencing. Replay the rules offline before describing the plan as verified.

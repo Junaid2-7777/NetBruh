@@ -1,0 +1,737 @@
+{
+  "schema_version": 1,
+  "title": "NetBruh physical device qualification",
+  "status": "not_run",
+  "scope": "Future controlled testing only. No device, site or account observations in this plan.",
+  "research_revision": "e384051",
+  "matrices": {
+    "win": {
+      "file": "../research/windows-recovery.json",
+      "collection": "validation"
+    },
+    "net": {
+      "file": "../research/connectivity.json",
+      "collection": "scenarios"
+    },
+    "install": {
+      "file": "../research/distribution.json",
+      "collection": "trials"
+    },
+    "portal": {
+      "file": "../research/portals.json",
+      "collection": "scenarios"
+    },
+    "vit": {
+      "file": "../research/vellore.json",
+      "collection": "scenarios"
+    },
+    "remote": {
+      "file": "../research/remote-readiness.json",
+      "collection": "gates"
+    }
+  },
+  "design": {
+    "unit": "One independently observed fault episode on one physical machine. Slots and retries are observations within it.",
+    "arms": {
+      "W": "Windows alone with ordinary auto-connect, matched workload and instrumentation.",
+      "N": "Same conditions and Windows settings with the declared NetBruh build and mode."
+    },
+    "block_by": [
+      "case and variant",
+      "device alias",
+      "OS edition and build",
+      "adapter and driver build",
+      "fixture revision",
+      "power state",
+      "session mode",
+      "network and policy configuration",
+      "planned onset phase"
+    ],
+    "assignment": "Randomly permute WN and NW without replacement in every two-pair block. Freeze assignment, fault schedule, outcomes and stopping horizon before testing. Respect all rolling windows and record actual opt-ins.",
+    "match": "Re-establish the same start path, profile order, signal range, worker and observer health, and controller state before the second arm.",
+    "evidence": [
+      "replay",
+      "fixture",
+      "physical",
+      "authorized_site"
+    ],
+    "report": "Show paired binary outcomes and time differences for jointly observed successes. Include incomplete pairs, unresolved trials, fixture faults and safety stops separately.",
+    "policy": "policy.json"
+  },
+  "cases": [
+    {
+      "id": "L01",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "Standard-user install, startup opt-out, shell restart, upgrade and offline uninstall",
+      "observe": "No unintended startup, duplicate actor, machine component, portal data or orphan state.",
+      "refs": {
+        "install": [
+          "I01",
+          "I02",
+          "I03",
+          "I04",
+          "I05",
+          "I06",
+          "I10",
+          "I11"
+        ],
+        "win": [
+          "deployment"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L02",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "Known groups, duplicate and multi-name profiles, consent granted then revoked, stale scan and forgotten profile",
+      "observe": "Compare inventory against fixture. Revoke eligibility on uncertain identity. Verify no credentials or network names in exports.",
+      "refs": {
+        "win": [
+          "groups",
+          "privacy"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L03",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "Temporary loss and return of A with no permitted alternative",
+      "observe": "Separate prompt approved rejoin, natural Windows recovery and waiting with no eligible candidate.",
+      "refs": {
+        "net": [
+          "no_candidate",
+          "manual"
+        ],
+        "win": [
+          "event_races"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L04",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "Persistent A loss, alternatives reordered, absent, excluded or unable to verify",
+      "observe": "Observe first eligible request and subsequent association separately. Skip disallowed entries and do not interrupt a healthy backup.",
+      "refs": {
+        "net": [
+          "new_order",
+          "metered",
+          "stale_callback"
+        ],
+        "win": [
+          "groups",
+          "event_races"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L05",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "A remains associated with local DNS and no usable upstream. Vary one working family, control or egress.",
+      "observe": "Prove approved fallback on attributable loss. Separate partial or alternate connectivity and action-caused interruption.",
+      "refs": {
+        "net": [
+          "path_only",
+          "ipv6_only",
+          "ethernet_only",
+          "icmp_filtered",
+          "one_origin",
+          "dns_only",
+          "dns_failure"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L06",
+      "stage": "v0.1",
+      "setting": "fixture",
+      "contrast": "Healthy job, ambiguous controls, stale connection reuse, mismatched policy, synthetic cost and proxy or overlay cases",
+      "observe": "Compare real policy-compatible configurations and replay-only variants explicitly. No action from uncertain evidence.",
+      "refs": {
+        "net": [
+          "proxy_user_only",
+          "forced_tunnel",
+          "overlay",
+          "weak_host",
+          "reused_index",
+          "old_pool",
+          "device_timeout",
+          "socket_refusal",
+          "cached_reply",
+          "clock_skew",
+          "metered"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L07",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "Pause, owner switch, manual choice, radio off, sleep or hibernation with pending work",
+      "observe": "No action contradicts intent and no missing slot is replayed. Reconcile available profiles after wake.",
+      "refs": {
+        "net": [
+          "manual",
+          "sleep_gap"
+        ],
+        "win": [
+          "sleep",
+          "event_races"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L08",
+      "stage": "v0.1",
+      "setting": "fixture",
+      "contrast": "Unexpected captive response, blocked origin or changed security",
+      "observe": "No portal flow or credential operation. Apply only ordinary approved queue rules.",
+      "refs": {
+        "net": [
+          "portal"
+        ],
+        "portal": [
+          "P01",
+          "P04",
+          "P05",
+          "P06",
+          "P21"
+        ],
+        "vit": [
+          "V13"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L09",
+      "stage": "v0.1",
+      "setting": "physical",
+      "contrast": "Matched cold and warm activity on AC and battery",
+      "observe": "Show whole-process resource use and Windows-only comparison for equal awake intervals.",
+      "refs": {
+        "win": [
+          "sleep",
+          "deployment"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L10",
+      "stage": "v0.x",
+      "setting": "physical",
+      "contrast": "Machine add-on, mixed versions, disabled startup, interrupted upgrade and offline removal",
+      "observe": "Verify distinct accounts, effective access, rollback, one policy owner and no stale authorization.",
+      "refs": {
+        "install": [
+          "I06",
+          "I07",
+          "I08",
+          "I09",
+          "I10",
+          "I11",
+          "I12"
+        ],
+        "win": [
+          "authority",
+          "deployment",
+          "privacy",
+          "headless"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L11",
+      "stage": "v0.x",
+      "setting": "fixture",
+      "contrast": "Supervised interruption on both sides of each journal and radio transition",
+      "observe": "Verify final physical state separately. Stop on ambiguous ownership. Preserve attempt limits across restart.",
+      "refs": {
+        "win": [
+          "crash",
+          "authority"
+        ],
+        "net": [
+          "radio_uncertain"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L12",
+      "stage": "v0.x",
+      "setting": "physical",
+      "contrast": "Real qualifying local faults versus replay, a gap, successful early recovery or a portal appearing",
+      "observe": "One observed authorized cycle at three. Verify restoration and stop escalation on confirmed success.",
+      "refs": {
+        "win": [
+          "third_miss",
+          "crash"
+        ],
+        "net": [
+          "radio_uncertain",
+          "sleep_gap"
+        ],
+        "portal": [
+          "P19"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L13",
+      "stage": "v0.x",
+      "setting": "physical",
+      "contrast": "Persistent qualifying local failure after confirmed cycle versus AP absence and upstream-only loss",
+      "observe": "One restart on the exact device at six with lifecycle evidence. No reboot. Demonstrate same-path job recovery separately.",
+      "refs": {
+        "win": [
+          "sixth_miss",
+          "authority"
+        ],
+        "net": [
+          "path_only",
+          "no_candidate"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L14",
+      "stage": "v0.x",
+      "setting": "fixture",
+      "contrast": "Registered check-in, delivery withheld, ignored response, alternate uplink and real receiver recovery",
+      "observe": "Check external receipt, grace, independent alert delivery and recovery. No hardware response to missed check-ins.",
+      "refs": {
+        "net": [
+          "alert_filtered",
+          "remote_down",
+          "ethernet_only"
+        ],
+        "remote": [
+          "observer",
+          "wifi"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L15",
+      "stage": "v0.x",
+      "setting": "fixture",
+      "contrast": "New, stale, changed, concurrent and interrupted synthetic authorizations with actual service identity",
+      "observe": "No secret on a mismatch or duplicate on uncertain outcome. Stop for human challenges. Record conflict without identifiers.",
+      "refs": {
+        "vit": [
+          "V02",
+          "V04",
+          "V05",
+          "V06",
+          "V07",
+          "V10",
+          "V11",
+          "V14",
+          "V16"
+        ],
+        "portal": [
+          "P02",
+          "P03",
+          "P07",
+          "P08",
+          "P09",
+          "P10",
+          "P12",
+          "P13",
+          "P14",
+          "P15",
+          "P16",
+          "P22"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L16",
+      "stage": "v0.x",
+      "setting": "fixture",
+      "contrast": "Authorized session carried over, withdrawn enrollment, intentional hold, genuine test expiry and job failure",
+      "observe": "No unnecessary release of a secret. One new authorization only for current, permitted expiry. Durable revocation survives repair.",
+      "refs": {
+        "vit": [
+          "V03",
+          "V08",
+          "V09",
+          "V12",
+          "V15"
+        ],
+        "portal": [
+          "P17",
+          "P18",
+          "P20"
+        ],
+        "net": [
+          "portal_recovered"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L17",
+      "stage": "v0.x",
+      "setting": "authorized_site",
+      "contrast": "Vellore approved cold boot with real reauthentication need versus carried-over access",
+      "observe": "Observe a fresh operator-confirmed authorization and verified approved path before any interactive login. Fixture alone cannot qualify this claim.",
+      "refs": {
+        "vit": [
+          "V01",
+          "V03",
+          "V15"
+        ],
+        "portal": [
+          "P11"
+        ],
+        "win": [
+          "headless"
+        ],
+        "remote": [
+          "identity",
+          "wifi"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L18",
+      "stage": "v0.x",
+      "setting": "physical",
+      "contrast": "No-login workload and separate observer over an independent uplink. Distinguish warm restart, cold boot, resume and power return.",
+      "observe": "External receipt and fresh continuous work precede first login. Then the owner reaches the intended workload without help at the console.",
+      "refs": {
+        "remote": [
+          "desktop_ac",
+          "laptop_power",
+          "preboot",
+          "standby",
+          "edition",
+          "wifi",
+          "observer",
+          "private_path",
+          "identity",
+          "remote_host",
+          "work"
+        ],
+        "net": [
+          "remote_down"
+        ]
+      },
+      "status": "not_run"
+    },
+    {
+      "id": "L19",
+      "stage": "v0.x",
+      "setting": "fixture",
+      "contrast": "Dedicated-PC enrollment off versus on, per-interface clue versus independent same-uplink witness, shared outage and usable local activity",
+      "observe": "Require all safety vetoes. Report unnecessary resets against external ground truth even where all observed signals agreed.",
+      "refs": {
+        "net": [
+          "path_only",
+          "one_origin",
+          "remote_down",
+          "device_timeout",
+          "ethernet_only"
+        ],
+        "win": [
+          "third_miss",
+          "sixth_miss"
+        ]
+      },
+      "status": "not_run"
+    }
+  ],
+  "stops": [
+    "Local fallback access or observer lost",
+    "Unexpected third-party, paid, shared or policy-controlled path",
+    "Owner pause, authority withdrawal or active unrelated user",
+    "Credential exposure, unreviewed target or duplicate submission",
+    "Wrong device, unexplained state change, uncertain restoration or reboot request",
+    "Safety cap, predeclared observation horizon or resource limit reached"
+  ],
+  "markers": [
+    {
+      "id": "trigger",
+      "source": "controller",
+      "meaning": "First observed effect of the scheduled fault, boot command or resume. Anchor elapsed time here."
+    },
+    {
+      "id": "opportunity",
+      "source": "fixture",
+      "meaning": "First externally confirmed eligible path or supported boot authorization opportunity."
+    },
+    {
+      "id": "service_ready",
+      "source": "subject",
+      "meaning": "Authorized policy owner ready to observe."
+    },
+    {
+      "id": "noticed",
+      "source": "subject",
+      "meaning": "First current policy observation of loss."
+    },
+    {
+      "id": "vote",
+      "source": "subject",
+      "meaning": "Completed qualifying slot. Include slot, vote category and consecutive count."
+    },
+    {
+      "id": "action_request",
+      "source": "subject",
+      "meaning": "Actual dispatch with cause, actor, action and current revision."
+    },
+    {
+      "id": "action_result",
+      "source": "subject",
+      "meaning": "API terminal result or separately recorded timeout."
+    },
+    {
+      "id": "radio_off",
+      "source": "device",
+      "meaning": "Confirmed physical-layer software state transition."
+    },
+    {
+      "id": "radio_on",
+      "source": "device",
+      "meaning": "Original software state restored on the exact target."
+    },
+    {
+      "id": "device_started",
+      "source": "device",
+      "meaning": "Independent device lifecycle record after the request."
+    },
+    {
+      "id": "association",
+      "source": "fixture",
+      "meaning": "Association to expected profile supported by controller and current host evidence."
+    },
+    {
+      "id": "auth_sent",
+      "source": "subject",
+      "meaning": "One operator transaction left the connector. No request contents."
+    },
+    {
+      "id": "auth_confirmed",
+      "source": "operator",
+      "meaning": "Operator confirms a fresh authorized session. An existing session gets a separate outcome."
+    },
+    {
+      "id": "path_ok",
+      "source": "subject",
+      "meaning": "Fresh response from an approved destination on the selected stable path."
+    },
+    {
+      "id": "job_ok",
+      "source": "work_host",
+      "meaning": "First newly completed unit after interruption or boot, correlated to the intended path."
+    },
+    {
+      "id": "stable",
+      "source": "work_host",
+      "meaning": "End of the predeclared stable interval with no relapse."
+    },
+    {
+      "id": "heartbeat_sent",
+      "source": "subject",
+      "meaning": "Permitted outside signal submitted."
+    },
+    {
+      "id": "heartbeat_received",
+      "source": "monitor",
+      "meaning": "Recorded arrival at the receiver. Qualify pre-fault or restored in the event detail."
+    },
+    {
+      "id": "monitor_down",
+      "source": "monitor",
+      "meaning": "Outside monitor records the outage."
+    },
+    {
+      "id": "alert_seen",
+      "source": "observer",
+      "meaning": "Separate observer receives an alert."
+    },
+    {
+      "id": "monitor_up",
+      "source": "monitor",
+      "meaning": "Receiver reports recovery after actual receipt."
+    },
+    {
+      "id": "login",
+      "source": "session_observer",
+      "meaning": "First interactive local or remote Windows sign-in after boot."
+    },
+    {
+      "id": "remote_ok",
+      "source": "observer",
+      "meaning": "Authorized user reaches the actual workload over independent uplink."
+    },
+    {
+      "id": "stop",
+      "source": "controller",
+      "meaning": "Observation closed with a reason and restoration check."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "detection",
+      "expression": "noticed - trigger",
+      "scope": "Only when the loss was independently observed."
+    },
+    {
+      "id": "dispatch_delay",
+      "expression": "action_request - noticed",
+      "scope": "Use the first applicable action, not a retry callback."
+    },
+    {
+      "id": "usable_path",
+      "expression": "path_ok - trigger",
+      "scope": "Current path proven. For W use the identical passive or matched independent path criterion."
+    },
+    {
+      "id": "work_recovery",
+      "expression": "job_ok - trigger",
+      "scope": "Independent job evidence in both arms. Require stable confirmation for a sustained outcome."
+    },
+    {
+      "id": "available_to_work",
+      "expression": "job_ok - opportunity",
+      "scope": "Report separately when boot, AP or provider availability contributes delay."
+    },
+    {
+      "id": "outside_detection",
+      "expression": "monitor_down - last pre-fault heartbeat_received",
+      "scope": "Separate from observed fault onset. Include configured grace."
+    },
+    {
+      "id": "notification",
+      "expression": "alert_seen - monitor_down",
+      "scope": "A provider transition alone does not establish delivery."
+    },
+    {
+      "id": "paired_gain",
+      "expression": "W.work_recovery - N.work_recovery",
+      "scope": "Positive is faster with NetBruh. Compute only for comparable jointly observed recoveries."
+    },
+    {
+      "id": "prelogin",
+      "expression": "latest required event upper time bound < first login lower time bound",
+      "scope": "If no login occurs, require positive evidence of no session to the observation cutoff."
+    }
+  ],
+  "specimen": {
+    "kind": "synthetic_format_example_only",
+    "actual_run": false,
+    "case_id": "L17",
+    "scenario": "A continuous job begins progressing only after an interactive login. All numbers are invented for the format.",
+    "trial_id": "example-01",
+    "pair_id": null,
+    "arm": "N",
+    "evidence": "replay",
+    "manifest": {
+      "build": "example",
+      "os_build": "example",
+      "adapter": "fixture-1",
+      "driver": "test",
+      "boot": "demo-boot",
+      "power": "AC",
+      "policy_revision": "demo-1",
+      "network_generation": "g1",
+      "path": "A",
+      "start_state": "signed_out",
+      "trigger_type": "cold_boot",
+      "external_observer": "separate",
+      "credential_opportunity": "required",
+      "timebase": "controller_elapsed_ms",
+      "offset_uncertainty_ms": 100,
+      "utc_anchor": null
+    },
+    "events": [
+      {
+        "marker": "trigger",
+        "elapsed_ms": 0,
+        "source": "controller"
+      },
+      {
+        "marker": "service_ready",
+        "elapsed_ms": 18000,
+        "source": "subject"
+      },
+      {
+        "marker": "association",
+        "elapsed_ms": 25000,
+        "source": "fixture"
+      },
+      {
+        "marker": "opportunity",
+        "elapsed_ms": 26000,
+        "source": "fixture"
+      },
+      {
+        "marker": "auth_sent",
+        "elapsed_ms": 28000,
+        "source": "subject"
+      },
+      {
+        "marker": "auth_confirmed",
+        "elapsed_ms": 31000,
+        "source": "operator"
+      },
+      {
+        "marker": "path_ok",
+        "elapsed_ms": 34000,
+        "source": "subject"
+      },
+      {
+        "marker": "heartbeat_received",
+        "elapsed_ms": 38000,
+        "source": "monitor"
+      },
+      {
+        "marker": "login",
+        "elapsed_ms": 59000,
+        "source": "session_observer"
+      },
+      {
+        "marker": "job_ok",
+        "elapsed_ms": 64000,
+        "source": "work_host"
+      },
+      {
+        "marker": "remote_ok",
+        "elapsed_ms": 69000,
+        "source": "observer"
+      },
+      {
+        "marker": "stop",
+        "elapsed_ms": 75000,
+        "source": "controller"
+      }
+    ],
+    "missing": [
+      "stable"
+    ],
+    "outcome": "would_fail_unattended_progress",
+    "rationale": "A fresh session and heartbeat precede sign-in. The first job marker follows sign-in. Remote login may have started the job. This synthetic record grants no qualification."
+  }
+}
