@@ -1014,6 +1014,11 @@ impl<D: Driver> App<D> {
             WM_TIMER if msg.hwnd == self.h && w == LIST_TIMER => self.animate_scroll(),
             UPDATE => {
                 if let Some(v) = self.driver.read() {
+                    // Initialize the tip even if the first snapshot matches
+                    // setup. Tray skips unchanged updates to Explorer.
+                    if let Some(tray) = &mut self.tray {
+                        tray.update(&v);
+                    }
                     // The label timer already handles the passage of time.
                     // A duplicate Windows notice needs no new layout.
                     self.state.view.time = v.time;
@@ -1022,9 +1027,6 @@ impl<D: Driver> App<D> {
                     }
                     if v.book.policy.revision != self.state.revision {
                         self.cancel_pick();
-                    }
-                    if let Some(tray) = &mut self.tray {
-                        tray.update(&v);
                     }
                     self.state.update(v);
                     self.render();
