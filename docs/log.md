@@ -164,3 +164,11 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Recorded the owner's choice in D08, the architecture and the release plan. The initial engineering target is stable Rust on x64 Windows MSVC with Win32.
 - P2 now covers one Rust implementation and its Windows lifecycle tests. The earlier language benchmarks remain available for context.
 - Documentation only. Implementation, live Wi-Fi testing and deployment remain future work.
+
+### 02:37 · Build NetBruh 0.1.0-dev locally
+
+- Added the [native Windows app](../README.md), a separate offline preview and a [desktop guide](desktop.md). Rust and Win32 handle the window, tray, per-user startup, protected settings, ranked recovery and optional owner-configured HTTPS checks. The preview is the default Cargo launch.
+- Prepared [five transparent mascot proposals](../branding/README.md). Signal Fade is the provisional app icon and header image. The artwork and comparison page stay outside the executables. The browser blocked the local comparison page, so only its source was reviewed.
+- Visually inspected the offline window on Windows with fictional networks. Refined clipping, button labels, the order editor, permission holds and the first-backup workflow. Saved a [native screenshot](product/desktop-preview.jpeg).
+- Compiled both local executables with the compact profile. The live binary is 514,560 bytes and the preview is 334,336 bytes. Those are file sizes only. The preview import table excludes Windows WLAN, DNS, socket and registry calls.
+- The live build was never opened. No test suite, connection attempt, service installation, startup change, access-point change, endpoint deployment, push or release. Earlier research results do not qualify the new app.

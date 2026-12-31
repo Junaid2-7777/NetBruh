@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; script-src 'unsafe-inline'">
+<title>NetBruh // Five mascot proposals</title>
+<style>
+  :root {--ink:#101012; --muted:#babac2; --panel:#1a1a1d; --rule:#37373d; --yellow:#ffe019; --red:#ff5047; --paper:#f4f4f2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+  main{width:min(1300px,94%);margin:0 auto;padding:clamp(14px,3vh,40px) 0 4rem}
+  .bar,.right,.source,.strip,.meta{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .bar{padding:0 0 1.1rem;border-bottom:1px solid var(--rule)}
+  h1{margin:0;font:italic 1000 clamp(1.6rem,3.4vw,3.1rem)/1 "Arial Black",sans-serif;letter-spacing:-.065em;color:var(--yellow);transform:skewX(-4deg)}
+  h1 b{color:var(--red);margin-left:.22em;letter-spacing:-.01em}
+  .mono,small,.number,.meta,.strip a{font:600 13px/1.3 Consolas,monospace;letter-spacing:.045em;text-transform:uppercase}
+  .mono{color:var(--muted)}
+  button,a{color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+  button{font:inherit;background:none;border:0;padding:0}
+  .gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,18px);margin:clamp(14px,3vh,32px) 0}
+  .gallery button{text-align:left;border:1px solid var(--rule);background:var(--panel);position:relative}
+  .gallery button:hover,.gallery button[aria-pressed=true]{border-color:var(--yellow)}
+  .gallery button[aria-pressed=true]:after{position:absolute;inset:auto 0 0;height:4px;background:var(--yellow);content:""}
+  .swatch{display:block;aspect-ratio:1.2;background:var(--yellow);overflow:hidden}
+  .swatch img{display:block;width:100%;height:100%;object-fit:contain;padding:6%}
+  .name{display:flex;align-items:center;gap:9px;padding:12px;font-weight:650;font-size:clamp(13px,1.3vw,18px)}
+  .number{color:var(--yellow)}
+  .detail{display:grid;grid-template-columns:1.58fr 1fr;gap:2rem;align-items:center;padding:8px 0}
+  .header{background:var(--yellow);color:var(--ink);position:relative;overflow:hidden;min-height:200px;aspect-ratio:3.34;display:flex;align-items:center;isolation:isolate}
+  .dots{position:absolute;z-index:-2;inset:0 0 0 53%;background:radial-gradient(#0003 .8px,transparent 1px) 0 0/6px 6px;transform:skew(-10deg)}
+  .stripes{z-index:-1;position:absolute;right:7%;width:5%;height:100%;transform:skew(-26deg);background:var(--ink);box-shadow:-.42rem 0 var(--yellow),-1rem 0 var(--ink),-1.4rem 0 var(--yellow),-1.65rem 0 var(--ink)}
+  .header:before,.header:after{position:absolute;z-index:-1;content:"";height:5px;width:18%;background:var(--red);top:72%;right:28%;box-shadow:1.4rem -.65rem var(--ink),-.9rem .39rem var(--ink)}
+  .header:after{top:19%;right:-10%;box-shadow:-.6rem .82rem var(--ink)}
+  .header img{position:absolute;right:12%;height:96%;width:28%;object-fit:contain;top:2%}
+  .copy{margin-left:5%;max-width:52%}
+  .copy div{font:700 clamp(1.9rem,4vw,4rem)/1.32 "Segoe UI",sans-serif;letter-spacing:-.05em}
+  .copy small{font-size:clamp(.6rem,.9vw,1rem)}
+  .copy span{font-size:clamp(.8rem,1.1vw,1.2rem);font-weight:600}
+  .meta{color:var(--yellow);margin:0}
+  h2{font-size:clamp(1.55rem,3vw,2.4rem);letter-spacing:-.04em;margin:.15em 0}
+  p{margin:.3rem 0 .8rem;max-width:49ch;color:var(--muted)}
+  a{text-decoration-color:#85858d;text-underline-offset:4px}
+  a:hover{color:var(--yellow)}
+  .source a{color:var(--yellow);font-weight:600}
+  .strip{margin-top:1.6rem;padding:1.3rem 0;border-block:1px solid var(--rule)}
+  .sizes{display:flex;align-items:flex-end;gap:clamp(12px,2vw,34px)}
+  figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin:0;color:var(--muted);font:12px Consolas,monospace}
+  .bg{padding:4px;background:#36363a;border:1px solid var(--rule)}
+  .bg.light{background:var(--paper)}.bg.yellow{background:var(--yellow)}.bg.dark{background:var(--ink)}
+  .chip{display:inline-block;width:27px;height:27px;vertical-align:middle;border:1px solid #999}
+  .chip[aria-pressed=true]{outline:1px solid var(--paper);outline-offset:3px}
+  .chip:nth-of-type(1){background:var(--yellow)}.chip:nth-of-type(2){background:var(--ink)}.chip:nth-of-type(3){background:var(--paper)}
+  #nav button{font:20px Consolas,monospace;border:1px solid var(--rule);padding:.3em .68em}
+  #nav button:hover{color:var(--yellow)}
+  @media(max-width:860px){.name{display:grid;gap:.15em;padding:8px}.detail{grid-template-columns:1fr;gap:1.2rem}.header{min-height:0}.bar,.strip{flex-wrap:wrap}.sizes{flex-wrap:wrap}.header img{right:13%}.copy div{font-size:7vw}.copy small,.copy span{font-size:clamp(9px,2vw,14px)}}
+  @media(max-width:560px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery button:first-of-type{grid-column:span 2}.gallery button:first-of-type .swatch{aspect-ratio:2.2}.name{display:flex;gap:8px}.header{aspect-ratio:2.55}.sizes{gap:15px}.strip{gap:1.6rem}}
+  @media print{.right,#nav{display:none}.gallery img{max-width:100%}body{print-color-adjust:exact}}
+</style>
+<main>
+  <header class="bar">
+    <h1>NETBRUH<b>//</b></h1>
+    <span class="mono">Mascot studies &nbsp; / &nbsp; 01–05</span>
+    <div class="right" role="group" aria-label="Background for the five proposals">
+      <span class="mono">Background</span>
+      <button class="chip" aria-label="Yellow" aria-pressed="true" data-ground="yellow"></button>
+      <button class="chip" aria-label="Black" aria-pressed="false" data-ground="dark"></button>
+      <button class="chip" aria-label="White" aria-pressed="false" data-ground="light"></button>
+    </div>
+  </header>
+  <nav aria-label="Choose a proposal" class="gallery"></nav>
+  <section class="detail">
+    <div class="header" aria-label="Simulated dashboard header">
+      <div class="dots"></div><div class="stripes"></div>
+      <div class="copy"><small>Connected &nbsp; / &nbsp; 92% signal</small><div>Cedar</div><span>Internet verified &nbsp; · &nbsp; 32s ago</span></div>
+      <img id="hero" alt="">
+    </div>
+    <div>
+      <div class="meta"><span id="tag"></span><span id="nav"><button id="prev" aria-label="Previous proposal">←</button> <button id="next" aria-label="Next proposal">→</button></span></div>
+      <h2 aria-live="polite"></h2>
+      <p id="note"></p>
+      <div class="source"><a id="source">Open original PNG ↗</a><small>Transparent</small></div>
+    </div>
+  </section>
+  <section class="strip">
+    <span class="mono">Icon scale &nbsp; / &nbsp; px</span>
+    <div class="sizes"></div>
+    <a href="../docs/product/desktop-preview.jpeg">Actual Windows preview ↗</a>
+  </section>
+  <noscript>Open the five numbered PNG files in this folder to compare the proposals without JavaScript.</noscript>
+</main>
+<script>
+const designs=[
+ ["01-signal-fade","Signal Fade","A spiky fade, patchy stubble and one raised eyebrow. The Wi-Fi cut stays readable in the header and the red streaks echo the wordmark."],
+ ["02-hot-head","Hot Head","The signal takes over the entire haircut. A flat stare and a single red bandage give this compact mark its deadpan expression."],
+ ["03-lag-spike","Lag Spike","A stepped mohawk and blocky red glasses take the face in an arcade direction. The strongest silhouette for a pixel-art treatment."],
+ ["04-dead-zone","Dead Zone","Three huge arcs sweep back from the earring. The grin and lightning reflections make this the loudest option for a sticker or splash image."],
+ ["05-after-hours","After Hours","Round glasses, an electric earring and a sideways look. The Wi-Fi mark sits in the fringe so it stays visible from the front."]
+];
+let selected=0;
+const get=s=>document.querySelector(s);
+const gallery=get(".gallery");
+const img=(src,alt="")=>Object.assign(new Image(),{src,alt});
+designs.forEach(([name,title],index)=>{
+ const b=document.createElement("button");
+ b.innerHTML='<span class="swatch bg yellow"></span><span class="name"><span class="number">'+name.slice(0,2)+'</span>'+title+'</span>';
+ b.firstElementChild.append(img(name+".png"));
+ b.onclick=()=>show(index); gallery.append(b);
+});
+function show(index){
+ selected=(index+designs.length)%designs.length;
+ const [name,title,note]=designs[selected], path=name+".png";
+ Array.from(gallery.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));
+ get("h2").textContent=title;
+ get("#tag").textContent=name.slice(0,2)+"   /   "+(selected===0?"In the dev build":"Alternative");
+ get("#note").textContent=note;
+ get("#source").href=path;
+ get("#hero").src=path;
+ get(".sizes").replaceChildren();
+ for(const px of [16,24,32,48,64]){
+  const f=document.createElement("figure"), sample=img(path);sample.width=px;sample.height=px;
+  f.append(sample,String(px));get(".sizes").append(f);
+ }
+}
+get("#prev").onclick=()=>show(selected-1);get("#next").onclick=()=>show(selected+1);
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".chip").forEach(other=>other.setAttribute("aria-pressed",String(b===other)));
+ document.querySelectorAll(".swatch").forEach(card=>card.className="swatch bg "+b.dataset.ground);
+});
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="ArrowLeft")show(selected-1);
+ if(e.key==="ArrowRight")show(selected+1);
+ if(/^[1-5]$/.test(e.key))show(Number(e.key)-1);
+});
+show(0);
+</script>
+</html>

@@ -1,14 +1,14 @@
 {
   "project": "NetBruh",
-  "stage": "Research, product design and planning complete",
-  "updated_utc": "2026-12-31T01:34Z",
+  "stage": "Windows 0.1.0-dev built locally. Offline UI reviewed. Live operation untested.",
+  "updated_utc": "2026-12-31T02:37Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
-  "scope": "Research and planning complete. Rust selected for Windows. Documentation only, with no application, system changes or deployment.",
+  "scope": "Native Windows development build and five branding proposals. No release, install, real network actions or deployment.",
   "workflow": [
     "Maintain Markdown and JSON under docs as work proceeds.",
-    "Commit checkpoints, push substantial checkpoints, finish clean on origin/main.",
+    "Keep this development work local. Historical research checkpoints below describe the earlier published study.",
     "Keep private browsing content, personal data, transcripts, secrets and real network identifiers out of git."
   ],
   "brief": [
@@ -120,14 +120,42 @@
   "progress": [
     "Research, decision register, architecture, release dependencies, estimates and 21 lab campaigns documented.",
     "Offline walkthrough, finite policy checks, worker measurements, browser behavior and storage experiments preserved and checked.",
-    "The study has no live software release, real connection, driver change, portal login, hosting deployment or on-device qualification."
+    "Built Rust and Win32 desktop software, ranked recovery, Windows integration, optional HTTPS checks and per-user storage.",
+    "Reviewed the native offline interface with fictional networks. Integrated Signal Fade and prepared four other logo proposals.",
+    "No live software release, connection attempt, driver change, portal login, hosting deployment or on-device qualification."
   ],
-  "open_work": [],
+  "desktop": {
+    "version": "0.1.0-dev",
+    "guide": "docs/desktop.md",
+    "build": "build-dev.ps1",
+    "default_cargo_run": "NetBruh-Preview",
+    "preview": "dist/NetBruh-Preview.exe",
+    "live": "dist/NetBruh.exe",
+    "screenshot": "docs/product/desktop-preview.jpeg",
+    "brand": "branding/README.md",
+    "logo_comparison": "branding/index.html",
+    "build_status": "Compiled offline, compact profile, unsigned",
+    "live_exe_bytes": 514560,
+    "preview_exe_bytes": 334336,
+    "logo_board_browser_review": "Local file navigation blocked. Source reviewed.",
+    "preview_visually_reviewed": true,
+    "live_app_launched": false,
+    "tests_run": false,
+    "configured_destinations": 0,
+    "released": false
+  },
+  "open_work": [
+    "Live recovery, startup, permissions, storage, resource use and accessibility await separate qualification.",
+    "Verified mode needs two authorized, independent operators or owner-managed echo destinations.",
+    "Release engineering, installer and signing are deferred."
+  ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
     "Treat comparative measurements as scoped experiments and all product targets as proposals."
   ],
   "read_first": [
+    "README.md",
+    "docs/desktop.md",
     "docs/README.md",
     "docs/state.json",
     "docs/research/brief.md",
@@ -227,7 +255,7 @@
     "P4. Check account-specific service access before committing to an unattended installer. Keep v0.1 free of portal and hardware actions."
   ],
   "validation": "docs/checks.json",
-  "latest_checkpoint": "Use git log -1 -- docs for the latest documentation checkpoint. Earlier checkpoint IDs are listed here to avoid a self-reference.",
+  "latest_checkpoint": "The desktop development snapshot is local. The checkpoints above refer to the published planning phase.",
   "development": {
     "language": "Rust",
     "platform": "Windows",

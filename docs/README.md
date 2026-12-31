@@ -2,9 +2,9 @@
 
 **If your Wi-Fi stops working while you’re away, try the next network you approved and check that the internet came back.**
 
-[Try the offline walkthrough](product/rehearsal.md) · [Read the research](research/README.md) · [Review the release plan](plan/releases.md) · [Resume the project](state.json)
+[Open the desktop guide](desktop.md) · [Try the earlier walkthrough](product/rehearsal.md) · [Read the research](research/README.md) · [Review the release plan](plan/releases.md) · [Resume the project](state.json)
 
-This is a Windows product study and build plan. The local walkthrough uses invented networks. No installer, working reconnect service or campus deployment has been built. Open [product/rehearsal.html](product/rehearsal.html) from a local checkout in a browser. GitHub's file viewer may show source.
+The [Windows development build](../README.md) now includes a native tray app and an isolated [offline preview](product/desktop-preview.jpeg) with invented networks. Only the preview has been opened for visual review. Live recovery remains untested. There is no installer, release or campus deployment. The original [browser walkthrough](product/rehearsal.html) is a separate planning artifact.
 
 ## Start with one bad night
 
@@ -54,7 +54,7 @@ Keep this off in v0.1. Later, a dedicated PC owner can explicitly accept a poten
 
 A one-way hash cannot refill a password field. Use an operator grant where available, otherwise offer **Use once** or an owner-scoped encrypted file at `%LOCALAPPDATA%\NetBruh\Portals\<opaque-id>.nbv`. Show the resolved location and deletion controls. The website can read entered values. A program acting as the owner can potentially read them too. [Six synthetic DPAPI round trips](research/lab/owner.md) confirmed same-context recovery only. The [boot enrollment](plan/connector.json) has separate consent, storage and revocation.
 
-## First engineering checkpoint
+## First hardware checkpoint · pending
 
 Use a disposable Windows 11 laptop, two controlled Wi-Fi networks with different exits, a visible decoy and an observer. Compare Windows alone with a small end-to-end build. Remove the first AP. Next leave the AP and name resolution working but interrupt its upstream. Finally break one control while useful work still succeeds. Measure time to a **new unit of work**, incorrect joins and needless interruptions. Stop claims that cannot survive the comparison.
 
