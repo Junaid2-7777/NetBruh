@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T00:55Z",
+  "updated_utc": "2026-12-31T01:06Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -91,6 +91,10 @@
     {
       "commit": "40b431e",
       "work": "Resolve ambiguous Wi-Fi loss, backup expiry, profile changes and one-shot fallback"
+    },
+    {
+      "commit": "04a4d3b",
+      "work": "Rehearse ordered handoffs and dormant-PC recovery against finite policy examples"
     }
   ],
   "progress": [
@@ -167,8 +171,10 @@
     "source": "docs/plan/replay.md",
     "cases": "docs/plan/cases.json",
     "output": "docs/plan/replay-results.json",
-    "comparisons": 1206227,
+    "comparisons": 1206241,
+    "named_cases": 153,
     "mismatches": 0,
     "rerun_from_markdown": true
-  }
+  },
+  "solo_watchdog": "Commission only with explicit risk acceptance. No peer needed for qualifying solo trials. No hardware operations in v0.1."
 }

@@ -129,3 +129,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - The Python rehearsal embedded in docs/plan/replay.md used invented inputs only. Extracted the final block and verified the output exactly matched the stored JSON. The 1,206,227 comparisons include 139 named cases, 7 earlier counter examples, ordering grids, eight-slot sequences and boundary calculations.
 - The example moves from a third-vote radio pair at 361 seconds to a sixth-vote device action at 721 seconds if restoration was confirmed. A missing confirmation stops the branch. Those timings come from a model, with no Windows operations.
 - Checked public documentation and project links independently. 488 URL keys returned HTTP 200. An Apple news item returned HTTP 500 as noted in the research. Other social and institutional material was not automatically rechecked.
+
+### 01:06 · Qualify a solo dorm PC without a compulsory second local machine
+
+- A protected peer can corroborate the internet-only case. Added a separate off-by-default choice to accept bounded local actions after complete negative evidence on one dedicated PC. Never elect that mode when a peer disappears. Known shared outages still veto action.
+- The single-PC branch may interrupt Wi-Fi unnecessarily during an indistinguishable ISP outage. Count the harm and never present such an action as a rescue. Fourteen new named cases bring the finite check count to 1,206,241 with zero mismatches, verified from the checked-in source text.
+- Clarified that two distinct supervised visits are a proposed per-owner threshold. The first result never enables automation. Removing personal portal details does not revoke a separate pre-sign-in grant.

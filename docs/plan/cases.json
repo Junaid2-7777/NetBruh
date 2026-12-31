@@ -965,6 +965,199 @@
         ],
         "fallback": []
       }
+    },
+    {
+      "id": "solo_opted",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          6
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_off",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": false
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_v01",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "basic": true
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_success",
+      "slots": "SSSV",
+      "options": {
+        "solo": true
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_gap",
+      "slots": "SSUSSS",
+      "options": {
+        "solo": true
+      },
+      "want": {
+        "cycle": [
+          6
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_captive",
+      "slots": "SSTSS",
+      "options": {
+        "solo": true
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_change_class",
+      "slots": "LLSSS",
+      "options": {
+        "solo": true
+      },
+      "want": {
+        "cycle": [
+          5
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_uncertain_restore",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "restore": false
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_shared_known",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "veto": "known_shared_outage"
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_shared_unseen",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "hidden_lab_cause": "common_outage"
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [
+          6
+        ],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_alternative_first",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "veto": "usable_backup_pending"
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_conflicting_receipt",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "veto": "working_same_path_egress"
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "peer_missing_not_solo",
+      "slots": "DDNNNNNN",
+      "options": {
+        "solo": false
+      },
+      "want": {
+        "cycle": [],
+        "restart": [],
+        "fallback": []
+      }
+    },
+    {
+      "id": "solo_withdrawn",
+      "slots": "SSSSSS",
+      "options": {
+        "solo": true,
+        "withdraw_at": 4
+      },
+      "want": {
+        "cycle": [
+          3
+        ],
+        "restart": [],
+        "fallback": []
+      }
     }
   ],
   "slot_key": {
@@ -975,7 +1168,8 @@
     "T": "Portal",
     "X": "Interruption or owner decision followed by fresh authorization",
     "P": "Complete path miss on the same association with one potential backup. A second P represents a fallback intent and consumes the single available backup for that trace. See handoffs for actual transitions.",
-    "V": "Verified access"
+    "V": "Verified access",
+    "S": "Dedicated PC alone, two complete calibrated pre-TLS failures in the current slot across all usable families with no contrary evidence or remaining alternative. Explicit solo consent is still required by the fixture option."
   },
   "portal": [
     {

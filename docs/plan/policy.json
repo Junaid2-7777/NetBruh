@@ -260,8 +260,7 @@
     "late_slot_tolerance_s": 15,
     "radio_pair_deadline_s": 10,
     "device_ready_deadline_s": 60,
-    "local_vote": "One of two qualified paths. A fresh matched local driver operation failure, or for a separately commissioned dedicated PC only, sustained attributed failure of both controls plus a fresh independent local sign of a stalled path, with all guards clear.",
-    "disruptive_action_requires_independent_local_evidence": true,
+    "local_vote": "Use one class per streak. Matched fresh local driver fault, conservative qualified path with same-exit independent corroboration, or a dedicated single-PC grant accepting uncertain cause after complete repeated transport failures.",
     "require_restoration_before_device": true,
     "router_reset": false,
     "os_reboot": false,
@@ -278,7 +277,7 @@
       ],
       "unconfirmed_cause_label": "Connection unavailable. Cause unknown.",
       "veto": [
-        "local_work",
+        "protected_active_network_work",
         "sharing",
         "portal",
         "policy",
@@ -301,7 +300,20 @@
       "extra_votes_per_slot": 0
     },
     "require_machine_start_grant": true,
-    "device_restart_requires_radio_grant": true
+    "device_restart_requires_radio_grant": true,
+    "independent_local_evidence_required_by_default": true,
+    "single_pc": {
+      "default_enabled": false,
+      "requires_separate_consent": true,
+      "scope": "Explicitly dedicated, enrolled, tested PC with no eligible fallback. No independent same-uplink peer required in this option.",
+      "evidence": "Fresh complete attributed pre-TLS transport failures on both calibrated controls across every usable family on the same logical target, no affirmative contrary evidence.",
+      "risk": "An unobserved shared outage or simultaneous filtering could trigger a needless pair and restart. Never diagnose a driver fault from this.",
+      "veto_as_in": "dedicated_path.veto",
+      "unknown_dns_is_evidence": false,
+      "indistinguishable_outage_cost": "Score separately, including unnecessary local actions and downtime. Known outage veto remains absolute.",
+      "auto_fallback_if_peer_missing": false
+    },
+    "arbitration": "A genuinely different approved backup preempts escalation. Suppress optional same-current retries during a qualified hardware run. Retire previous association timers on repair."
   },
   "heartbeat": {
     "first_release": "later v0.x",

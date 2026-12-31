@@ -498,8 +498,8 @@
       "id": "L19",
       "stage": "v0.x",
       "setting": "fixture",
-      "contrast": "Dedicated-PC enrollment off versus on, per-interface clue versus independent same-uplink witness, shared outage and usable local activity",
-      "observe": "Require all safety vetoes. Report unnecessary resets against external ground truth even where all observed signals agreed.",
+      "contrast": "Compare default, corroborated peer and explicitly risk-accepted single-PC behavior on identical observations plus active work, shared loss and working fallback.",
+      "observe": "Every known veto stops disruption. No action from Windows status alone. Measure and report all unnecessary repairs against external truth, labeling the configured mode.",
       "refs": {
         "net": [
           "path_only",
@@ -514,7 +514,7 @@
         ]
       },
       "status": "not_run",
-      "additional_contrast": "Blind the worker to upstream failure. Windows agreement alone never qualifies. Disqualify on even one unnecessary reset or a stale or wrong-exit witness."
+      "additional_contrast": "Withhold common outage truth. Default and peer cases disqualify on any unnecessary action. A separate solo trial can spend only the accepted budgets after complete failures, even when the apparent outage is indistinguishable. Show this cost separately. No automatic switch of modes when peer data goes missing."
     },
     {
       "id": "L20",

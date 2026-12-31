@@ -101,7 +101,7 @@
     },
     {
       "operation": "delete_all_portal_details",
-      "behavior": "Remove all portal details owned by the current user plus separately authorized machine enrollments. Never delete other Windows users, unrelated profiles or Windows Wi-Fi credentials."
+      "behavior": "Remove this owner's portal records. Offer Forget this PC separately for an authorized machine enrollment and show pending withdrawal until confirmed. Never affect another user, unrelated profile or Wi-Fi credential."
     },
     {
       "operation": "manual_owner_file_removal",

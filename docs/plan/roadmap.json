@@ -384,7 +384,7 @@
       "id": "D3",
       "workstream": "Platform",
       "work": "Compare exact device restart operations on a real fault and verify recovery.",
-      "evidence": "Sixth action fires once without reboot. Record actual lifecycle and end-to-end result.",
+      "evidence": "Sixth action fires once without reboot. Verify hardware lifecycle and work restoration. Separate default, peer and solo results including unnecessary actions.",
       "engineering_days_if_estimated": null
     },
     {

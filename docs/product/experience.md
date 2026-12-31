@@ -91,7 +91,15 @@ If the initial outage time is uncertain, say **First noticed**. An incident dete
 
 Present an honest checklist, with **tested at**, **blocked**, **not yet tested** or **needs a person** on each row. The owner can have a working link with untested cold boot, a successful receiver ping with untested silence delivery, and working remote access with a stalled job. Surface those separately. A deliberate real test that could interrupt service requires an owner-initiated lab workflow and independent recovery access. Normal Preview never disconnects anything.
 
-Vellore adds **Enroll this PC**, **Use another device**, **Resume hostel sign-in**, **Replace authorization** and **Forget this PC**. Show that boot mode may use the authorization before Windows sign-in. Never ask for a Windows password. Stop on uncertain submission or challenge. Credential entry is never part of setup, support export or the queue editor.
+Vellore adds **Enroll this PC**, **Use another device**, **Resume hostel sign-in**, **Replace authorization** and **Forget this PC**. Show that boot mode may use the authorization before Windows sign-in. Never ask for a Windows password. Stop on uncertain submission or challenge. Only dedicated enrollment can request portal details. Keep them out of the installer, support export and queue editor.
+
+### A dorm with just one computer
+
+Keep the driver-evidence option as the conservative starting point. When the owner approves path-triggered repairs on a dedicated PC, present a choice. **Require a second device on this connection** needs evidence that the other machine can get out through the same uplink. **Try local repair even when the cause is unknown** permits the single-PC case after complete repeated failures and all safety checks. Show the consequence before enabling it.
+
+> If your internet provider goes down, this PC may briefly switch Wi-Fi off and back on and later restart its Wi-Fi device even though the PC is fine. Only enable this if that interruption is acceptable.
+
+Never select the second option automatically when a peer disappears. Keep separate controls for each hardware action and for outside alerts.
 
 ## Acceptance beyond the happy path
 
@@ -103,4 +111,4 @@ Choose an approved Wi-Fi and open **Sign-in → Set up**. Confirm the actual sit
 
 Start with **Use once**. **Remember on this PC** explains the file location and access limits before anything is saved. Show **Site accepted** and **Internet verified** separately. Saving values, assigning the completion control and enabling future automatic runs are three different decisions. If the page changes, ask for a review. Background mode is earned through visible success on the same site. The desktop flow stops on lock.
 
-**Settings → Portal details** offers **Show file**, **Forget this portal** and **Delete all portal details** for the active owner. Surface the Boot authorization separately. See the [review screen and disclosure](../plan/portal-builder.md), [form evidence](../research/form-behavior.md) and [local protection limits](../research/local-vault.md).
+**Settings → Portal details** offers **Show file**, **Forget this portal** and **Delete all portal details** for the active owner. Surface boot authorization separately with **Forget this PC**. Show **Before-sign-in access may still be active** until confirmed withdrawn. See the [review screen and disclosure](../plan/portal-builder.md), [form evidence](../research/form-behavior.md) and [local protection limits](../research/local-vault.md).

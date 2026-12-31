@@ -37,9 +37,9 @@
       "id": "R04",
       "risk": "Several devices lose upstream service and NetBruh resets all their radios.",
       "owner": "Repair policy",
-      "control": "Require local evidence and extra qualification for dedicated-PC corroboration. Veto common outages and untrusted controls.",
-      "negative_test": "Withhold lab truth and drop the shared exit. Score a single unnecessary reset as a failure.",
-      "residual": "A peer can take a different exit without obvious warning.",
+      "control": "Require local evidence by default. Qualify peer and separate opt-in solo risk acceptance independently. Known common outages always veto.",
+      "negative_test": "Withhold lab truth. Any unnecessary reset fails default and peer modes. In solo mode quantify added disruption and reject any missed veto, unsupported spend or damage.",
+      "residual": "An apparent peer might take a different exit. A dedicated solo PC may spend a bounded but needless local repair during an indistinguishable common outage.",
       "campaign": "L19",
       "release_blocker_if_uncontrolled": true
     },

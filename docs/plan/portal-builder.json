@@ -65,7 +65,8 @@
     ],
     "proposed_supervised_successes": 2,
     "headless_additional": "explicit opt-in, same qualified engine and verified equivalence with visible runs",
-    "allow_unknown_browser_state": false
+    "allow_unknown_browser_state": false,
+    "supervised_qualification": "Proposal per owner, exact mapping and site. Count only distinct naturally required successful sessions. A first verified result sets 1/2. After 2/2 offer a separate opt-in, never submit again to earn credit."
   },
   "limits": {
     "max_serialized_plaintext_bytes": 65536,
@@ -99,7 +100,8 @@
       "no NetBruh account sync",
       "site session and backup limits",
       "any separate boot authorization"
-    ]
+    ],
+    "deletion_scope": "Delete all portal details for this owner does not remove separate machine authority. Use Forget this PC and show the service-confirmed result separately."
   },
   "fictional_review": {
     "id": "annex_demo",

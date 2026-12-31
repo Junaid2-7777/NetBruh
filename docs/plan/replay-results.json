@@ -1,6 +1,6 @@
 {
   "scope": "Offline finite decision checks. No application, OS or site tested.",
-  "comparisons": 1206227,
+  "comparisons": 1206241,
   "by_group": {
     "queue": 44,
     "evidence": 15,
@@ -9,7 +9,7 @@
     "handoffs": 7,
     "offers": 17,
     "discovery": 10,
-    "timelines": 25,
+    "timelines": 39,
     "earlier_nominal_examples": 7,
     "ordered_queue_grid": 421824,
     "eight_slots": 390625,

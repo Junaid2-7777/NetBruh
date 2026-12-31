@@ -2,13 +2,13 @@
 
 [Named inputs](cases.json) · [Actual output](replay-results.json) · [Rules](policy.json) · [Windows trials still needed](device-lab.md)
 
-**Result on 31 December 2026** · 1,206,227 comparisons and no mismatch with the declared expectations. This is a finite, deliberately small model built for review, not a NetBruh binary or a device reliability result. A good outcome here is a set of precise examples that future implementation tests can reuse.
+**Result on 31 December 2026** · 1,206,241 comparisons and no mismatch with the declared expectations. This is a finite, deliberately small model built for review, not a NetBruh binary or a device reliability result. A good outcome here is a set of precise examples that future implementation tests can reuse.
 
 ## What a comparison means
 
 | Count | What was compared | Important limit |
 | ---: | --- | --- |
-| 139 | Named choices, evidence, observation gaps, handoffs, stale UI decisions, discovery, future grants and monitoring against expected outputs | Synthetic categories. No credentials, OS calls, packets, worker or permission changes. |
+| 153 | Named choices, evidence, observation gaps, handoffs, stale UI decisions, discovery, future grants and monitoring against expected outputs | Synthetic categories. No credentials, OS calls, packets, worker or permission changes. |
 | 7 | Earlier nominal timelines from [connectivity research](../research/connectivity.json) translated back to seconds | Counter examples only. Long runs with L stand for abstract evidence, not permission to issue a late driver retry. |
 | 421,824 | All six orders of three rows, 13 statuses per row, 32 permission patterns. Compare an ordered scan to a separate eligibility bit table and minimum rank. | Neighbor grants vary deterministically. This is not the full product of every grant, identity and possible cost status. |
 | 781,250 | All 390,625 length-eight strings over five evidence classes in each of two modes. Compare running counters to the first complete matching substring. | At most one backup per string. Eight positions cannot contain three misses, three stable observations and a second three-miss action. Longer behavior has separate cases. |
@@ -21,13 +21,13 @@ Some checks share inputs. The total is a count of assertions reaching the compar
 - **A → B → C.** Two complete misses on A justify one trial of B. The first miss on B cannot inherit A's streak. Two fresh misses on B allow C. An uncertain result on B holds there. Another profile for the same failed network is not a distinct fallback.
 - **Late owner click.** A suggested backup changes, a revision is saved or a known restriction appears. Recalculate the first choice and reject the old approval. Never use it on the new target. A single deliberate click cannot start an entire pass.
 - **Scan gap.** Treat a pre-drop list as stale. A successful refresh can classify loss. At a four-second deadline without fresh evidence, hold. A deferred scan consumes the common budget. Explicit manual intent wins.
-- **Wrong diagnosis.** A scheduled failure while a qualified backup exists permits a path trial. Independent driver evidence or a separate commissioned peer case is needed for a disruptive local action. In v0.1 all such actions are disabled.
+- **Wrong diagnosis.** A scheduled failure while a qualified backup exists permits a path trial. Use independent driver evidence, a qualified peer or an explicitly enrolled single-PC risk exception. A hidden common outage can produce identical observations in the last case and incur an unnecessary action. In v0.1 all such actions are disabled.
 - **A real schedule in the model.** First terminal driver fault at second 8. In the recorded example the later starts are 120, 240, 360, 480, 600 and 720. At one second per result the action points are 361 and 721. The rejoin at 370 spends a join token and casts no vote. If restoration is unconfirmed, the schedule stops at the first action. The 15-minute reminder is at second 908.
-- **Lease and clock edges.** Every integer first-slot offset from 1 through 120 seconds was tested with 1, 10 and 19 second successes of the evidence collection operation, meaning terminal failures of the attempted join. At a 20-second join deadline the conservative branch is uncertainty. A 300-second path hold expiry cannot override a refusal or spent token.
+- **Lease and clock edges.** Every integer first-slot offset from 1 through 120 seconds was tested with terminal join failures after 1, 10 and 19 seconds. At a 20-second join deadline the conservative branch is uncertainty. A 300-second path hold expiry cannot override a refusal or spent token.
 
 ### Interpreting the fixture language
 
-`L` and `D` mean fresh eligible driver and corroborated dedicated-PC path faults. `P` is a path failure with a possible backup. `V` indicates verified access and `U` an unknown. Other named examples introduce a portal, veto or missing corroboration. Use the key in [cases.json](cases.json). The string sweep treats the evidence stream as supplied. Physically impossible combinations are useful as counter checks. They are not a simulation of a radio changing state. The timed driver check models dispatch, completion and the 15-minute budget separately. It assumes eligibility and immediate initial evidence. It cannot demonstrate Windows emits a particular fault or accepts a repair.
+`L` and `D` mean fresh eligible driver and corroborated dedicated-PC path faults. `P` is a path failure with a possible backup. `V` indicates verified access and `U` an unknown. The additional named `S` cases require explicit solo authorization. `N` never becomes `S` just because a peer disappeared. The hidden lab cause is deliberately excluded from the evaluator. Other named examples introduce a portal, veto or missing corroboration. Use the key in [cases.json](cases.json). The string sweep treats the evidence stream as supplied. Physically impossible combinations are useful as counter checks. They are not a simulation of a radio changing state. The timed driver check models dispatch, completion and the 15-minute budget separately. It assumes eligibility and immediate initial evidence. It cannot demonstrate Windows emits a particular fault or accepts a repair.
 
 The small classifier for future sign-in takes **eligible** to mean the full verified conditions in [the portal contract](portal-builder.md) are already satisfied. Its result is intent to issue one reserved action only. The separate [form](../research/form-behavior.json), [vault](../research/local-vault.json), [Vellore](../research/vellore.json) and [product](../research/portal-ux.json) tests must still be run.
 
@@ -173,7 +173,8 @@ def timeline(slots, options=None):
         path=path+1 if x=='P' else 0
         if path==C['path_misses_for_switch'] and not fall and not o.get('veto'):
             fall.append(k)
-        live=(x in ('D','L') and not o.get('basic') and not o.get('veto') and
+        solo=(x=='S' and o.get('solo',W['single_pc']['default_enabled']))
+        live=((x in ('D','L') or solo) and not o.get('basic') and not o.get('veto') and
               k<o.get('withdraw_at',1000) and not terminal)
         votes=(votes+1 if x==last else 1) if live else 0
         last=x
