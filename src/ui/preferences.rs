@@ -16,7 +16,7 @@ pub(super) enum UiSize {
 impl UiSize {
     pub(super) fn scale(self) -> f64 {
         match self {
-            Self::Small => 0.65,
+            Self::Small => 0.70,
             Self::Normal => 0.875,
             Self::Large => 1.0,
         }

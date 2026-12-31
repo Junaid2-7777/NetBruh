@@ -9,6 +9,7 @@ mod paint;
 mod portrait;
 mod preferences;
 mod profiles;
+mod sizing;
 mod tray;
 mod usage;
 
@@ -33,7 +34,7 @@ use windows_sys::{
     core::w,
     Win32::{
         Foundation::*,
-        Graphics::{Dwm::*, Gdi::*},
+        Graphics::Gdi::*,
         System::{
             DataExchange::*, LibraryLoader::GetModuleHandleW, Memory::*, RemoteDesktop::*,
             Threading::*,
@@ -73,6 +74,9 @@ pub trait Driver {
     fn begin(&mut self, window: isize, tray: bool) -> View;
     fn action(&mut self, a: Action, current: &mut View);
     fn read(&self) -> Option<View>;
+    fn log_folder(&mut self, _: &mut View) -> Result<std::path::PathBuf, ()> {
+        Ok(win::storage::Store::open()?.logs())
+    }
 }
 
 // The message pump owns mutable application state. Re-entrant window
@@ -82,6 +86,7 @@ thread_local! {
     static HOVER:Cell<HWND>=const { Cell::new(null_mut()) };
     static KEYBOARD:Cell<bool>=const { Cell::new(false) };
     static TASKBAR:Cell<u32>=const { Cell::new(0) };
+    static DPI_RECT:Cell<Option<RECT>>=const { Cell::new(None) };
 }
 fn drawing(f: impl FnOnce(&Canvas, &Scene)) {
     let current = DISPLAY.with(|cell| cell.borrow().clone());
@@ -203,6 +208,21 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
         WM_CAPTURECHANGED | WM_CANCELMODE => {
             PostMessageW(h, CANCEL_POINTER, (msg == WM_CANCELMODE) as usize, 0);
         }
+        WM_SETCURSOR if w as HWND == h => {
+            let mut p = POINT::default();
+            GetCursorPos(&mut p);
+            ScreenToClient(h, &mut p);
+            let mut edge = None;
+            drawing(|c, s| {
+                if !matches!(s.base.art.first(), Some(Art::Intro(_))) {
+                    edge = sizing::Edge::at(c, p);
+                }
+            });
+            if let Some(edge) = edge {
+                edge.cursor();
+                return 1;
+            }
+        }
         WM_NCHITTEST => {
             let mut p = POINT {
                 x: l as i16 as i32,
@@ -212,6 +232,7 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
             let mut caption = false;
             drawing(|c, s| {
                 caption = !c.full
+                    && sizing::Edge::at(c, p).is_none()
                     && !matches!(s.base.art.first(), Some(Art::Intro(_)))
                     && p.y < c.px(paint::TITLE)
                     && !s
@@ -251,7 +272,15 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
             // Recompute UTC day and expiry labels if the wall clock jumps.
             PostMessageW(h, WM_TIMER, 1, 0);
         }
-        WM_DPICHANGED | WM_SETTINGCHANGE | WM_DISPLAYCHANGE => {
+        WM_DPICHANGED => {
+            // The recommended bounds live only for this dispatch.
+            if l != 0 && IsIconic(h) == 0 {
+                DPI_RECT.set(Some(*(l as *const RECT)));
+            }
+            PostMessageW(h, REDRAW, 0, 0);
+            return 0;
+        }
+        WM_SETTINGCHANGE | WM_DISPLAYCHANGE => {
             PostMessageW(h, REDRAW, 0, 0);
         }
         WM_WTSSESSION_CHANGE => {
@@ -283,7 +312,7 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
     DefWindowProcW(h, msg, w, l)
 }
 
-unsafe fn canvas(h: HWND, full: bool, size: UiSize) -> (Rc<Canvas>, RECT) {
+unsafe fn work_area(h: HWND) -> RECT {
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
@@ -291,30 +320,35 @@ unsafe fn canvas(h: HWND, full: bool, size: UiSize) -> (Rc<Canvas>, RECT) {
     GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mut info);
     // Fullscreen fills this display's work area, including when the taskbar
     // is anchored to the top or side or the display has a negative origin.
-    let area = info.rcWork;
+    info.rcWork
+}
+
+unsafe fn canvas(h: HWND, full: bool, size: UiSize, requested: Option<RECT>) -> (Rc<Canvas>, RECT) {
+    let area = work_area(h);
     let dpi = if h.is_null() {
         GetDpiForSystem()
     } else {
         GetDpiForWindow(h)
     };
     let (w, h) = (area.right - area.left, area.bottom - area.top);
-    let (scale, pixels) = if full {
-        // Fill the work area exactly, independently of logical pixel rounding.
+    let base = dpi as f64 / 96.;
+    // Preserve the exact requested pixel dimensions across UI size changes.
+    // A small display or a drag below the design minimum can still fit every
+    // screen. Above it the layout grows and text keeps its chosen size.
+    let pixels = if full {
+        (w, h)
+    } else if let Some(r) = requested {
         (
-            ((w as f64 / W as f64).min(h as f64 / H as f64) * size.scale()).max(0.5),
-            (w, h),
+            (r.right - r.left).clamp(1, w),
+            (r.bottom - r.top).clamp(1, h),
         )
     } else {
-        let scale = (dpi as f64 / 96. * size.scale())
+        let initial = base
             .min((w - 20) as f64 / W as f64)
-            .min((h - 20) as f64 / H as f64)
-            .max(0.5);
+            .min((h - 20) as f64 / H as f64);
         (
-            scale,
-            (
-                (scale * W as f64).round() as i32,
-                (scale * H as f64).round() as i32,
-            ),
+            (initial * W as f64).round() as i32,
+            (initial * H as f64).round() as i32,
         )
     };
     let mut hi = HIGHCONTRASTW {
@@ -329,10 +363,11 @@ unsafe fn canvas(h: HWND, full: bool, size: UiSize) -> (Rc<Canvas>, RECT) {
     );
     (
         Rc::new(Canvas::new(
-            scale,
+            dpi,
             pixels,
             full,
             hi.dwFlags & HCF_HIGHCONTRASTON != 0,
+            size,
         )),
         area,
     )
@@ -371,6 +406,7 @@ struct App<D: Driver> {
     h: HWND,
     canvas: Rc<Canvas>,
     restore: Option<RECT>,
+    sizing: Option<sizing::Drag>,
     first_open: bool,
     intro: Option<Instant>,
     motion: Option<motion::Motion>,
@@ -560,8 +596,16 @@ impl<D: Driver> App<D> {
             frame::clear_hint(self.h);
         }
         let reflowed = reflow.is_some() || self.layout.is_none();
-        self.sync_labels(&next, reflowed);
-        let mut wanted = self.sync_controls(&next, rebuild, reflowed);
+        // During a drag, leave unchanged children at their current physical
+        // coordinates. Their accessibility handles can stay in place too.
+        let rescaled = reflowed
+            && DISPLAY.with(|d| {
+                d.borrow()
+                    .as_ref()
+                    .is_none_or(|(old, _)| old.scale != self.canvas.scale)
+            });
+        self.sync_labels(&next, rescaled);
+        let mut wanted = self.sync_controls(&next, rebuild, reflowed, rescaled);
         if rebuild {
             if wanted.is_none() && keep_fields {
                 wanted = previous;
@@ -608,7 +652,9 @@ impl<D: Driver> App<D> {
         self.focus = None;
         self.layout = layout;
         self.scene = next;
-        if let Some(i) = wanted.filter(|i| *i < self.controls.len()) {
+        if let Some(i) = wanted.filter(|&i| {
+            i < self.controls.len() && (self.sizing.is_none() || self.controls[i] != current_focus)
+        }) {
             SetFocus(self.controls[i]);
             if let Some(sel) = reflow.and_then(|f| f.selection) {
                 SendMessageW(
@@ -722,6 +768,21 @@ impl<D: Driver> App<D> {
         self.tray.take();
         DestroyWindow(self.h);
     }
+    unsafe fn open_logs(&mut self) -> Result<(), ()> {
+        use std::os::windows::ffi::OsStrExt;
+        let dir = self.driver.log_folder(&mut self.state.view)?;
+        std::fs::create_dir_all(&dir).map_err(|_| ())?;
+        let path: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
+        let result = ShellExecuteW(
+            self.h,
+            w!("open"),
+            path.as_ptr(),
+            null(),
+            null(),
+            SW_SHOWNORMAL,
+        );
+        (result as isize > 32).then_some(()).ok_or(())
+    }
     unsafe fn open_settings(&mut self, wifi: bool) {
         if D::OFFLINE {
             if wifi {
@@ -775,7 +836,14 @@ impl<D: Driver> App<D> {
                 if self.state.prefs.size != size {
                     self.state.prefs.size = size;
                     self.save_preferences();
-                    self.resize(None);
+                    // A preference change cannot move or resize this window.
+                    self.reflow_canvas(Rc::new(Canvas::new(
+                        self.canvas.dpi,
+                        self.canvas.pixels,
+                        self.canvas.full,
+                        self.canvas.contrast,
+                        size,
+                    )));
                 }
                 return;
             }
@@ -810,6 +878,33 @@ impl<D: Driver> App<D> {
                     return;
                 }
                 self.state.note = Some("Couldn’t open junaidahamed.cv in your browser.".into());
+            }
+            OpenLogs => {
+                if self.open_logs().is_err() {
+                    self.state.note = Some("Couldn’t open the logs folder.".into());
+                } else {
+                    self.state.dialog = None;
+                    self.render();
+                    return;
+                }
+            }
+            AskClear => {
+                let now = if D::OFFLINE {
+                    self.state.view.time
+                } else {
+                    win::now()
+                };
+                if let Some(stamp) = win::calendar::local(now.utc) {
+                    self.state.dialog = Some(Dialog {
+                        title: "Clear today’s history?".into(),
+                        body: format!("This deletes all events for {} from History and the JSON logs. Earlier days, recovery limits and network permissions stay intact.", stamp.date).into(),
+                        label: "Clear today’s history".into(),
+                        danger: true,
+                        action: self.state.edit(Change::ClearToday(stamp.date), None),
+                    });
+                } else {
+                    self.state.note = Some("Couldn’t read the local date.".into());
+                }
             }
             FindProfiles => {
                 if self.state.page != Page::Add {
@@ -892,6 +987,9 @@ impl<D: Driver> App<D> {
             FlipWelcome => self.state.startup_on = !self.state.startup_on,
             Apply(a, go) => {
                 self.state.dialog = None;
+                if matches!(*a, Action::Edit(_, Change::ClearToday(_))) {
+                    self.state.offset = 0;
+                }
                 if let Some(page) = go {
                     self.state.go(page);
                 }
@@ -1021,25 +1119,51 @@ impl<D: Driver> App<D> {
         self.resize(old);
     }
     unsafe fn resize(&mut self, previous: Option<RECT>) {
-        self.remember_focus();
-        let (c, area) = canvas(self.h, self.restore.is_some(), self.state.prefs.size);
-        let mut rect = RECT::default();
-        GetWindowRect(self.h, &mut rect);
-        let rect = previous.unwrap_or(rect);
+        let mut current = RECT::default();
+        GetWindowRect(self.h, &mut current);
+        let rect = previous.unwrap_or(current);
+        let (c, area) = if let Some(drag) = &self.sizing {
+            // The work area and display settings were already read at pickup.
+            let pixels = (rect.right - rect.left, rect.bottom - rect.top);
+            (
+                Rc::new(Canvas::new(
+                    self.canvas.dpi,
+                    pixels,
+                    false,
+                    self.canvas.contrast,
+                    self.state.prefs.size,
+                )),
+                drag.work,
+            )
+        } else {
+            canvas(
+                self.h,
+                self.restore.is_some(),
+                self.state.prefs.size,
+                Some(rect),
+            )
+        };
         let (w, h) = c.pixels;
         let x = rect.left.min(area.right - w).max(area.left);
         let y = rect.top.min(area.bottom - h).max(area.top);
-        SetWindowPos(
-            self.h,
-            null_mut(),
-            x,
-            y,
-            w,
-            h,
-            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW,
-        );
+        if (current.left, current.top, current.right, current.bottom) != (x, y, x + w, y + h) {
+            SetWindowPos(
+                self.h,
+                null_mut(),
+                x,
+                y,
+                w,
+                h,
+                SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW | SWP_NOCOPYBITS,
+            );
+        }
+        self.reflow_canvas(c);
+    }
+    unsafe fn reflow_canvas(&mut self, c: Rc<Canvas>) {
+        self.remember_focus();
         self.stop_motion();
         self.layout = None;
+        c.reuse_from(&self.canvas);
         self.canvas = c;
         self.render();
     }
@@ -1056,6 +1180,9 @@ impl<D: Driver> App<D> {
                 self.render();
                 return true;
             }
+        }
+        if (self.sizing.is_some() || msg.message == WM_LBUTTONDOWN) && self.size_input(msg) {
+            return true;
         }
         if (self.pick.is_some() || self.state.page == Page::Order) && self.order_input(msg) {
             return true;
@@ -1093,7 +1220,14 @@ impl<D: Driver> App<D> {
                     self.click(self.scene.items[i].click.clone());
                 }
             }
-            REDRAW => self.resize(None),
+            REDRAW => {
+                let suggested = DPI_RECT.take();
+                // The system reports a parked rectangle while minimized.
+                // Read the real dimensions again after restoration.
+                if IsIconic(self.h) == 0 {
+                    self.resize(suggested);
+                }
+            }
             TRIM => {
                 if IsIconic(self.h) != 0 {
                     self.release_view();
@@ -1102,7 +1236,9 @@ impl<D: Driver> App<D> {
             WM_TIMER if msg.hwnd == self.h && w == MOTION_TIMER => self.advance(),
             WM_TIMER if msg.hwnd == self.h && w == USAGE_TIMER => self.update_usage(),
             WM_TIMER if msg.hwnd == self.h && w == HINT_TIMER => frame::clear_hint(self.h),
-            RESTORED => self.render(),
+            RESTORED if self.layout.is_none() && self.intro.is_none() && IsIconic(self.h) == 0 => {
+                self.resize(None)
+            }
             WM_TIMER if msg.hwnd == self.h && w == INTRO_TIMER => {
                 if self.intro.is_some() {
                     self.render();
@@ -1238,7 +1374,7 @@ pub fn run<D: Driver>(mut driver: D) {
         } else {
             Preferences::load().unwrap_or_default()
         };
-        let (c, area) = canvas(null_mut(), false, prefs.size);
+        let (c, area) = canvas(null_mut(), false, prefs.size, None);
         let (w, h) = c.pixels;
         let main = tray::small_head(LIM_LARGE);
         let small = tray::small_head(LIM_SMALL);
@@ -1288,13 +1424,6 @@ pub fn run<D: Driver>(mut driver: D) {
             release();
             return;
         }
-        let edges = MARGINS {
-            cxLeftWidth: 1,
-            cxRightWidth: 1,
-            cyTopHeight: 1,
-            cyBottomHeight: 1,
-        };
-        DwmExtendFrameIntoClientArea(window, &edges);
         let tray = if offline {
             None
         } else {
@@ -1323,6 +1452,7 @@ pub fn run<D: Driver>(mut driver: D) {
             h: window,
             canvas: c,
             restore: None,
+            sizing: None,
             first_open: true,
             intro: None,
             motion: None,

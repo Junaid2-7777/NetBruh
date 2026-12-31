@@ -94,6 +94,9 @@ pub struct Book {
     pub policy: Arc<Policy>,
     pub ledger: Ledger,
     pub history: Arc<Vec<Entry>>,
+    // Runtime-only suffix awaiting JSON publication. Keep owner.nbd v1 compatible.
+    #[serde(skip)]
+    pub pending_logs: usize,
 }
 
 impl Book {
@@ -119,6 +122,12 @@ impl Book {
             || self.history.last().is_some_and(|e| e.at > utc)
     }
     pub fn prune(&mut self, utc: u64) {
+        // A clock correction can trim either end of a pending batch.
+        let first = self.history.len().saturating_sub(self.pending_logs);
+        self.pending_logs = self.history[first..]
+            .iter()
+            .filter(|e| e.at <= utc && utc - e.at < 7 * DAY)
+            .count();
         self.history_mut()
             .retain(|e| e.at <= utc && utc - e.at < 7 * DAY);
     }
@@ -127,6 +136,7 @@ impl Book {
             self.prune(utc);
         }
         let rank = id.map_or(0, |id| self.policy.rank(id));
+        self.pending_logs = (self.pending_logs + 1).min(256);
         let history = self.history_mut();
         if history.len() == 256 {
             history.remove(0);

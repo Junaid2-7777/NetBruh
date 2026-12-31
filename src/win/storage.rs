@@ -107,6 +107,10 @@ impl Store {
         &self.0
     }
 
+    pub(crate) fn logs(&self) -> PathBuf {
+        self.0.join("Logs")
+    }
+
     pub(crate) fn write_atomic(&self, name: &str, bytes: &[u8]) -> Result<(), ()> {
         fs::create_dir_all(&self.0).map_err(|_| ())?;
         let stage = self.0.join(format!("{name}.tmp"));

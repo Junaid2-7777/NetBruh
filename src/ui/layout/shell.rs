@@ -148,14 +148,14 @@ impl Scene {
         if rail > 160 {
             let opacity = ((rail - 160) * 255 / (SIDEBAR - 160)) as u8;
             brand.text(
-                [60 + dx, 4 + dy, 140, 35],
+                [60 + dx, 2 + dy, 140, 39],
                 Slant,
                 27,
                 mix(NAV, YELLOW, opacity),
                 "NetBruh",
             );
             brand.text(
-                [62 + dx, 37 + dy, 110, 19],
+                [62 + dx, 39 + dy, 110, 19],
                 Mono,
                 13,
                 mix(NAV, DIM, opacity),
@@ -206,7 +206,7 @@ impl Scene {
         if v.demo {
             if !modal {
                 let b = self.item(
-                    [w - 323, 4, 169, TITLE - 8],
+                    [w - 342, 4, 188, TITLE - 8],
                     "Offline preview · choose a sample",
                     Tile,
                     if s.page == Samples {
@@ -216,9 +216,9 @@ impl Scene {
                     },
                 );
                 b.icon(11, 6, 16, Mark::Samples, YELLOW);
-                b.text([35, 0, 110, TITLE - 8], Bold, 14, YELLOW, "Offline preview");
+                b.text([35, 0, 125, TITLE - 8], Bold, 14, YELLOW, "Offline preview");
                 b.icon(
-                    142,
+                    161,
                     7,
                     14,
                     if s.page == Samples {
@@ -308,7 +308,13 @@ impl Scene {
             };
             credit.right([left, top, 64, 32], Normal, 13, DIM, "Made by");
             credit.text([left + 68, top, 55, 32], Bold, 13, YELLOW, "Junaid");
-            credit.icon(left + 112, top + 9, 14, Mark::External, YELLOW);
+            credit.icon(
+                left + 70 + (44. * s.prefs.size.scale()).round() as i32,
+                top + 9,
+                14,
+                Mark::External,
+                YELLOW,
+            );
         }
 
         let has_note = s.note.is_some();
@@ -347,16 +353,18 @@ impl Scene {
         );
     }
 
-    pub(super) fn about(&mut self, s: &State, width: i32) {
+    pub(super) fn about(&mut self, s: &State, width: i32, height: i32) {
         use Section::*;
         let w = width - 48;
-        let banner = [24, 78, w, 148];
+        let extra = ((height - H) / 3).min(96);
+        let banner = [24, 78, w, 148 + extra];
+        let measure = (w - 36).min((794. * s.prefs.size.scale()).round() as i32);
         let start = self.base.art.len();
         self.base.art.push(Art::Hero(banner));
         self.base
-            .text([48, 96, w - 330, 66], Heavy, 48, INK, "NetBruh");
+            .text([48, 96 + extra / 2, w - 330, 66], Heavy, 48, INK, "NetBruh");
         self.base.text(
-            [52, 164, w - 330, 32],
+            [52, 164 + extra / 2, w - 330, 32],
             Code,
             15,
             INK,
@@ -367,7 +375,7 @@ impl Scene {
             banner,
             concat!("NetBruh for Windows, version ", env!("CARGO_PKG_VERSION")).into(),
         );
-        let mut top = 242;
+        let mut top = 242 + extra;
         for (section, title) in [
             (Intro, "What is NetBruh?"),
             (Shortcuts, "Keyboard shortcuts"),
@@ -402,26 +410,35 @@ impl Scene {
             }
             match section {
                 Intro => {
-                    self.base.para([42, top + 12, w - 36, 48], 16, TEXT,
+                    let step = (54. * s.prefs.size.scale()).round() as i32;
+                    self.base.para([42, top + 12, measure, step], 16, TEXT,
                         "You know when you leave a download running, come back a few hours later and it’s still at 3% because your Wi-Fi dropped? Yeah, that’s why I made NetBruh.");
-                    self.base.para([42, top + 66, w - 36, 50], 16, TEXT,
+                    self.base.para([42, top + 12 + step, measure, step], 16, TEXT,
                         "Pick the saved Wi-Fi networks you trust, put them in order and turn on recovery. If your connection drops while your PC’s awake, NetBruh can try the next one for you.");
+                    let prefix = (132. * s.prefs.size.scale()).round() as i32;
+                    let byline = top + 13 + 2 * step;
                     self.base.text(
-                        [42, top + 121, 128, 34],
+                        [42, byline, prefix, 34],
                         Normal,
                         16,
                         DIM,
                         "This was made by",
                     );
                     let link = self.item(
-                        [170, top + 121, 80, 34],
+                        [42 + prefix, byline, 80, 34],
                         "Junaid · junaidahamed.cv",
                         Flat,
                         Credit,
                     );
                     link.text([3, 0, 58, 34], Bold, 16, YELLOW, "Junaid.");
-                    link.icon(58, 10, 14, Mark::External, YELLOW);
-                    top += 168;
+                    link.icon(
+                        (64. * s.prefs.size.scale()).round() as i32,
+                        10,
+                        14,
+                        Mark::External,
+                        YELLOW,
+                    );
+                    top += 60 + 2 * step;
                 }
                 Shortcuts => {
                     for (name, key) in [
@@ -440,7 +457,7 @@ impl Scene {
                     }
                 }
                 Privacy | Terms => {
-                    self.base.para([42, top + 14, w - 36, 64], 16, DIM, if section == Privacy {
+                    self.base.para([42, top + 14, measure, 64], 16, DIM, if section == Privacy {
                         "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
                     } else {
                         "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
@@ -497,9 +514,13 @@ impl BlockArt {
 }
 
 impl Scene {
-    pub(super) fn fit_form(&mut self, width: i32) {
+    pub(super) fn form_span(height: i32) -> i32 {
+        (height - 148).min(720)
+    }
+    pub(super) fn fit_form(&mut self, width: i32, height: i32) {
         // Map the form grid's top and bottom edges onto the workspace.
-        let y = |v: i32| 78 + ((v - 66) * 558 + 248) / 496;
+        let span = Self::form_span(height);
+        let y = |v: i32| 78 + ((v - 66) * span + 248) / 496;
         let extra = width - 756;
         let body = &mut self.base.art[self.body_start.0..];
         BlockArt::widen(body, extra);
@@ -529,8 +550,12 @@ impl Scene {
                 39..=49 => 44,
                 _ => h,
             };
-            rect[1] = if old[1] >= 504 && new_h == 44 {
-                592
+            rect[1] = if h >= 50 {
+                // Adjacent rows share one rounded boundary. Rounding each
+                // center independently can overlap their native hit areas.
+                y(old[1])
+            } else if old[1] >= 504 && new_h == 44 {
+                78 + span - 44
             } else {
                 y(old[1] + h / 2) - new_h / 2
             };

@@ -109,6 +109,7 @@ impl<D: Driver> App<D> {
         next: &Scene,
         rebuild: bool,
         reflow: bool,
+        rescaled: bool,
     ) -> Option<usize> {
         let mut field = 0;
         let mut wanted = None;
@@ -190,7 +191,13 @@ impl<D: Driver> App<D> {
                     0,
                 );
             }
-            if create || reflow || old.is_some_and(|prev| prev.rect != item.rect) {
+            // Caption endpoints are anchored to physical pixels even when
+            // DPI rounding leaves the logical width unchanged.
+            if create
+                || rescaled
+                || (reflow && item.rect[1] == 0)
+                || old.is_some_and(|prev| prev.rect != item.rect)
+            {
                 place(h, self.canvas.rect(item.rect));
             }
             if item.slot().is_some() && item.slot() == self.focus {

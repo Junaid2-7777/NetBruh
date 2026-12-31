@@ -6,10 +6,21 @@ use paint::{Font, DIM, LINE, PANEL, TEXT, YELLOW};
 use std::{fmt::Write, sync::Arc};
 use windows_sys::Win32::Globalization::{FindStringOrdinal, FIND_FROMSTART};
 
-pub(super) const HEIGHT: i32 = 208;
-const ROW: i32 = 52;
-const TRACK: i32 = HEIGHT - 12;
 const GUTTER: i32 = 24;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Viewport {
+    height: i32,
+    row: i32,
+}
+impl Default for Viewport {
+    fn default() -> Self {
+        Self {
+            height: 208,
+            row: 52,
+        }
+    }
+}
 
 // Preserve the native edit control for keyboard input, IME and accessibility.
 // The stock cue text is almost invisible on dark backgrounds.
@@ -85,6 +96,7 @@ pub(super) struct Rows {
     rest: Box<[u64]>,
     count: usize,
     top: Cell<i32>,
+    viewport: Cell<Viewport>,
     filtered: bool,
     demo: bool,
 }
@@ -162,6 +174,7 @@ impl Search {
             rest,
             count,
             top: Cell::new(0),
+            viewport: self.rows.viewport.clone(),
             filtered: !needle.is_empty(),
             demo: view.demo,
         };
@@ -203,20 +216,39 @@ impl Rows {
                 })
             })
     }
+    // The same viewport drives painting, accessible names, wheel distance
+    // and pointer travel. Preserve the first visible result across reflow.
+    pub(super) fn fit(&self, room: i32, size: UiSize) -> i32 {
+        let desired = (52. * size.scale()).round() as i32;
+        let count = (room / desired).max(4);
+        let row = room / count;
+        let height = row * count;
+        let next = Viewport { height, row };
+        let prev = self.viewport.replace(next);
+        if prev != next {
+            self.top
+                .set((self.top.get() * row / prev.row).min(self.max_top()));
+        }
+        height
+    }
     fn max_top(&self) -> i32 {
-        (self.len() as i32 * ROW - HEIGHT).max(0)
+        let Viewport { height, row } = self.viewport.get();
+        (self.len() as i32 * row - height).max(0)
     }
     fn thumb(&self) -> (i32, i32) {
-        let total = self.max_top() + HEIGHT;
-        let h = (TRACK * HEIGHT / total).max(24);
+        let height = self.viewport.get().height;
+        let track = height - 12;
+        let total = self.max_top() + height;
+        let h = (track * height / total).max(24);
         let max = self.max_top().max(1);
-        (6 + (self.top.get() * (TRACK - h) + max / 2) / max, h)
+        (6 + (self.top.get() * (track - h) + max / 2) / max, h)
     }
     fn visible(&self) -> impl Iterator<Item = (i32, &[u16], &'static str)> + '_ {
-        let first = self.top.get() / ROW;
-        let clipped = self.top.get() % ROW;
+        let Viewport { height, row } = self.viewport.get();
+        let first = self.top.get() / row;
+        let clipped = self.top.get() % row;
         self.indices(first as usize)
-            .take(((HEIGHT + clipped + ROW - 1) / ROW) as usize)
+            .take(((height + clipped + row - 1) / row) as usize)
             .enumerate()
             .map(move |(i, index)| {
                 let profile = &self.profiles[index];
@@ -229,7 +261,7 @@ impl Rows {
                 } else {
                     "Join once in Windows"
                 };
-                (i as i32 * ROW - clipped, profile.name.as_ref(), hint)
+                (i as i32 * row - clipped, profile.name.as_ref(), hint)
             })
     }
     pub fn accessible(&self) -> String {
@@ -252,6 +284,7 @@ impl Rows {
 
 impl Canvas {
     pub(super) unsafe fn profile_rows(&self, dc: HDC, width: i32, rows: &Rows) {
+        let Viewport { height, row } = rows.viewport.get();
         let text = |value: &[u16], rect, font, size, color, align| {
             let previous = SelectObject(dc, self.font(font, size));
             SetTextColor(dc, self.color(color));
@@ -279,7 +312,7 @@ impl Canvas {
             };
             text(
                 paint::units(title, &mut buf),
-                [20, 64, width - 40, 34],
+                [20, height / 2 - 40, width - 40, 34],
                 Font::Bold,
                 17,
                 TEXT,
@@ -287,7 +320,7 @@ impl Canvas {
             );
             text(
                 paint::units(hint, &mut buf),
-                [20, 101, width - 40, 32],
+                [20, height / 2 - 3, width - 40, 32],
                 Font::Normal,
                 15,
                 DIM,
@@ -295,11 +328,11 @@ impl Canvas {
             );
             return;
         }
-        // Only the four rows in view plus a clipped fifth need conversion.
+        // Convert just the rows in view, including any partially visible row.
         for (y, name, hint) in rows.visible() {
             text(
                 display_name(name, &mut buf),
-                [18, y, width - 254, ROW],
+                [18, y, width - 254, row],
                 Font::Bold,
                 16,
                 TEXT,
@@ -307,17 +340,17 @@ impl Canvas {
             );
             text(
                 paint::units(hint, &mut buf),
-                [width - 234, y, 196, ROW],
+                [width - 234, y, 196, row],
                 Font::Normal,
                 14,
                 DIM,
                 DT_RIGHT,
             );
-            self.fill(dc, [18, y + ROW - 1, width - 56, 1], LINE);
+            self.fill(dc, [18, y + row - 1, width - 56, 1], LINE);
         }
         if rows.max_top() > 0 {
             let (top, size) = rows.thumb();
-            self.fill(dc, [width - 15, 6, 6, TRACK], PANEL);
+            self.fill(dc, [width - 15, 6, 6, height - 12], PANEL);
             self.fill(dc, [width - 15, top, 6, size], YELLOW);
         }
     }
@@ -406,7 +439,8 @@ impl<D: Driver> App<D> {
             .enumerate()
             .find(|(_, item)| item.style == Style::Profiles)
         {
-            if old / ROW != pos / ROW || (old % ROW == 0) != (pos % ROW == 0) {
+            let row = rows.viewport.get().row;
+            if old / row != pos / row || (old % row == 0) != (pos % row == 0) {
                 SetWindowTextW(
                     self.controls[i],
                     paint::terminated(&rows.accessible(), &mut [0; 257]).as_ptr(),
@@ -473,6 +507,7 @@ impl<D: Driver> App<D> {
     }
 
     pub(super) unsafe fn list_input(&mut self, msg: &MSG) -> bool {
+        let Viewport { height, row } = self.state.saved.rows.viewport.get();
         let Some(list) = self.by_style(Style::Profiles) else {
             return false;
         };
@@ -493,7 +528,7 @@ impl<D: Driver> App<D> {
                     let delta = (msg.wParam >> 16) as i16 as i32;
                     let mut lines = 3u32;
                     SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, (&raw mut lines).cast(), 0);
-                    let distance = HEIGHT.min(lines.min(4) as i32 * ROW);
+                    let distance = height.min(lines.min((height / row) as u32) as i32 * row);
                     let raw = self.state.saved.remainder - delta * distance;
                     self.state.saved.remainder = raw % WHEEL_DELTA as i32;
                     self.scroll_by(raw / WHEEL_DELTA as i32);
@@ -514,10 +549,10 @@ impl<D: Driver> App<D> {
                         SetFocus(list);
                     }
                     VK_RETURN if focused == list => self.focus_search(),
-                    VK_UP if typing || focused == list => self.scroll_by(-ROW),
-                    VK_DOWN if typing || focused == list => self.scroll_by(ROW),
-                    VK_PRIOR => self.scroll_by(-HEIGHT),
-                    VK_NEXT => self.scroll_by(HEIGHT),
+                    VK_UP if typing || focused == list => self.scroll_by(-row),
+                    VK_DOWN if typing || focused == list => self.scroll_by(row),
+                    VK_PRIOR => self.scroll_by(-height),
+                    VK_NEXT => self.scroll_by(height),
                     VK_HOME if !typing || control => self.scroll_by(i32::MIN),
                     VK_END if !typing || control => self.scroll_by(i32::MAX),
                     _ => return false,
@@ -535,9 +570,9 @@ impl<D: Driver> App<D> {
                     let (top, h) = rows.thumb();
                     let y = (at.y as f64 / self.canvas.scale).round() as i32;
                     if y < top {
-                        self.scroll_by(-HEIGHT);
+                        self.scroll_by(-height);
                     } else if y >= top + h {
-                        self.scroll_by(HEIGHT);
+                        self.scroll_by(height);
                     } else {
                         self.thumb = Some(y - top);
                         SetCapture(self.h);
@@ -551,7 +586,7 @@ impl<D: Driver> App<D> {
                 }
                 let y = (pointer_position(msg, list).y as f64 / self.canvas.scale).round() as i32;
                 let rows = &self.state.saved.rows;
-                let distance = TRACK - rows.thumb().1;
+                let distance = height - 12 - rows.thumb().1;
                 if distance > 0 {
                     let travel = (y - self.thumb.unwrap() - 6).clamp(0, distance);
                     self.scroll_position((travel * rows.max_top() + distance / 2) / distance);

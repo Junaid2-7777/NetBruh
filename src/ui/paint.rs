@@ -3,6 +3,7 @@
 use super::{
     frame::Surface,
     layout::{Item, Scene, Style},
+    preferences::UiSize,
 };
 use crate::win::wide;
 use std::{
@@ -149,6 +150,9 @@ enum Resource {
 
 pub struct Canvas {
     pub scale: f64,
+    pub(super) dpi: u32,
+    size: UiSize,
+    stroke: i32,
     pub pixels: (i32, i32),
     pub width: i32,
     pub height: i32,
@@ -172,9 +176,23 @@ impl Drop for Canvas {
 }
 
 impl Canvas {
-    pub fn new(scale: f64, pixels: (i32, i32), full: bool, contrast: bool) -> Self {
+    pub(super) fn new(
+        dpi: u32,
+        pixels: (i32, i32),
+        full: bool,
+        contrast: bool,
+        size: UiSize,
+    ) -> Self {
+        let scale = (dpi as f64 / 96.)
+            .min(pixels.0 as f64 / W as f64)
+            .min(pixels.1 as f64 / H as f64)
+            .max(0.1);
         Self {
             scale,
+            dpi,
+            size,
+            // Thin edges follow display DPI even when the content is tiny.
+            stroke: dpi.div_ceil(96).max(1) as i32,
             pixels,
             width: ((pixels.0 as f64 / scale).round() as i32).max(W),
             height: ((pixels.1 as f64 / scale).round() as i32).max(H),
@@ -192,6 +210,11 @@ impl Canvas {
     }
     pub fn px(&self, v: i32) -> i32 {
         (v as f64 * self.scale).round() as i32
+    }
+    // Text and glyphs scale inside the layout. Hit targets, wrapping bounds
+    // and the window itself use the display scale, independent of UI size.
+    fn ink(&self, v: i32) -> i32 {
+        ((v as f64 * self.scale * self.size.scale()).round() as i32).max(8)
     }
     pub fn rect(&self, [x, y, w, h]: Bounds) -> RECT {
         // Derive each caption boundary from the last physical pixel. This
@@ -272,7 +295,11 @@ impl Canvas {
                 Chrome | Glyph => (w!("Segoe MDL2 Assets"), 400),
             };
             CreateFontW(
-                -self.px(size),
+                -if f == Chrome {
+                    self.px(size)
+                } else {
+                    self.ink(size)
+                },
                 0,
                 0,
                 0,
@@ -295,7 +322,14 @@ impl Canvas {
     }
     pub(super) unsafe fn fill(&self, dc: HDC, b: Bounds, c: Color) {
         SetDCBrushColor(dc, self.color(c));
-        FillRect(dc, &self.rect(b), GetStockObject(DC_BRUSH));
+        let mut r = self.rect(b);
+        if b[2] == 1 {
+            r.right = r.left + self.stroke;
+        }
+        if b[3] == 1 {
+            r.bottom = r.top + self.stroke;
+        }
+        FillRect(dc, &r, GetStockObject(DC_BRUSH));
     }
     unsafe fn outline(&self, dc: HDC, [x, y, w, h]: Bounds, c: Color) {
         for b in [
@@ -337,6 +371,17 @@ impl Canvas {
             SelectObject(dc, old);
         }
     }
+    // A horizontal drag often only moves a panel. Keep the existing GDI
+    // handles and decoded masthead until its dimensions or scale change.
+    pub(super) fn reuse_from(&self, old: &Self) {
+        if self.scale == old.scale && self.size == old.size && self.contrast == old.contrast {
+            self.objects.swap(&old.objects);
+            self.icons.swap(&old.icons);
+            self.head.swap(&old.head);
+            self.illustration.swap(&old.illustration);
+        }
+    }
+
     pub(super) fn discard_illustration(&self) {
         self.illustration.take();
     }
@@ -492,7 +537,7 @@ impl Canvas {
         }
         // Prefer the native 48 px frame on intermediate scales. One icon
         // per visible canvas, released with the font and pen cache.
-        let requested = self.px(40);
+        let requested = self.ink(40);
         let size = if (49..=56).contains(&requested) {
             48
         } else {
@@ -552,8 +597,19 @@ impl Canvas {
                 }
                 Art::Switch(x, y, on) => {
                     let c = if *on { YELLOW } else { OFF };
-                    self.fill(dc, [*x, *y, 40, 21], c);
-                    self.fill(dc, [x + if *on { 22 } else { 3 }, y + 3, 15, 15], INK);
+                    let (w, h, pad) = match self.size {
+                        UiSize::Large => (40, 21, 3),
+                        UiSize::Normal => (36, 19, 3),
+                        UiSize::Small => (28, 15, 2),
+                    };
+                    let (x, y) = (x + (40 - w) / 2, y + (21 - h) / 2);
+                    self.fill(dc, [x, y, w, h], c);
+                    let d = h - 2 * pad;
+                    self.fill(
+                        dc,
+                        [x + pad + if *on { w - h } else { 0 }, y + pad, d, d],
+                        INK,
+                    );
                 }
                 Art::Hero(b) => self.hero(dc, *b),
                 Art::Head(x, y) => self.small_head(dc, *x, *y),
@@ -592,7 +648,26 @@ impl Canvas {
             self.art(dc, &scene.base.art);
         }
         if !self.full {
-            self.outline(dc, [0, 0, self.width, self.height], LINE);
+            self.frame(
+                dc,
+                RECT {
+                    left: 0,
+                    top: 0,
+                    right: self.pixels.0,
+                    bottom: self.pixels.1,
+                },
+                LINE,
+            );
+        }
+    }
+    unsafe fn frame(&self, dc: HDC, mut edge: RECT, color: Color) {
+        SetDCBrushColor(dc, self.color(color));
+        for _ in 0..self.stroke {
+            FrameRect(dc, &edge, GetStockObject(DC_BRUSH));
+            edge.left += 1;
+            edge.top += 1;
+            edge.right -= 1;
+            edge.bottom -= 1;
         }
     }
     pub unsafe fn control(
@@ -652,26 +727,39 @@ impl Canvas {
                 self.fill(dc, [0, 0, 3, h + 2], YELLOW);
                 self.points(dc, &[(w - 9, 0), (w, 0), (w, 9)], NAV, 0);
             }
-            Outline => {
-                SetDCBrushColor(dc, self.color(if hover { DIM } else { BORDER }));
-                // Keep thin edges visible at fractional DPI.
-                for _ in 0..self.scale.ceil() as i32 {
-                    FrameRect(dc, &edge, brush);
-                    edge.left += 1;
-                    edge.top += 1;
-                    edge.right -= 1;
-                    edge.bottom -= 1;
-                }
-            }
+            Outline => self.frame(dc, edge, if hover { DIM } else { BORDER }),
             Row => {
                 SetDCBrushColor(dc, self.color(LINE));
-                edge.top = edge.bottom - self.scale.ceil() as i32;
+                edge.top = edge.bottom - self.stroke;
                 FillRect(dc, &edge, brush);
             }
             Primary => self.points(dc, &[(w - 8, h), (w, h - 8), (w, h)], BG, 0),
             _ => (),
         }
         self.art(dc, body);
+        // Native children repaint independently on hover. Redraw the same
+        // perimeter as the parent, keeping the outer pixels clickable.
+        if !self.full && bounds.top == 0 {
+            SetDCBrushColor(dc, self.color(LINE));
+            FillRect(
+                dc,
+                &RECT {
+                    bottom: self.stroke,
+                    ..edge
+                },
+                brush,
+            );
+            if bounds.right == self.pixels.0 {
+                FillRect(
+                    dc,
+                    &RECT {
+                        left: edge.right - self.stroke,
+                        ..edge
+                    },
+                    brush,
+                );
+            }
+        }
         if item
             .slot()
             .is_some_and(|row| self.lift.get().is_some_and(|lift| lift.slot == row))

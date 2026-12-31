@@ -23,7 +23,7 @@ pub enum Change {
     Hosts(Option<Arc<[String; 2]>>),
     Arm(Option<Arc<Binding>>),
     Pause,
-    Clear,
+    ClearToday(crate::win::calendar::Date),
 }
 
 #[derive(Clone)]
@@ -107,7 +107,7 @@ pub fn edit(
     change: Change,
     new_id: Id,
 ) -> Result<(), Failure> {
-    if b.policy.revision != revision && !matches!(change, Change::Pause | Change::Clear) {
+    if b.policy.revision != revision && !matches!(change, Change::Pause | Change::ClearToday(_)) {
         return Err("The list changed. Review the updated order.");
     }
     let p = Arc::make_mut(&mut b.policy);
@@ -115,8 +115,14 @@ pub fn edit(
     let mut subject = None;
     let missing = "That approval is no longer available.";
     match change {
-        Change::Clear => {
-            b.history = Arc::default();
+        Change::ClearToday(day) => {
+            use crate::win::calendar::local;
+            if local(t.utc).is_none_or(|now| now.date != day) {
+                return Err("The date changed. Open Clear history again.");
+            }
+            b.history_mut()
+                .retain(|e| local(e.at).is_none_or(|at| at.date != day));
+            b.pending_logs = 0;
             return Ok(());
         }
         Change::Use(id) => {
