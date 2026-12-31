@@ -13,7 +13,7 @@ use std::{
     ptr::{self, null, null_mut},
     sync::{
         atomic::{AtomicUsize, Ordering},
-        mpsc,
+        mpsc, Arc,
     },
     thread,
     time::{Duration, Instant},
@@ -28,7 +28,7 @@ const SECOND: Duration = Duration::from_secs(1);
 static DNS_IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
 
 pub struct Plan {
-    pub hosts: [String; 2],
+    pub hosts: Arc<[String; 2]>,
     pub index: u32,
     pub kind: Check,
     pub row: crate::model::Row,
@@ -89,7 +89,7 @@ impl Plan {
         }
         let families = paths(self.index)?;
         let dns_end = end.min(Instant::now() + 2 * SECOND);
-        let (tx, rx) = mpsc::channel();
+        let (tx, rx) = mpsc::sync_channel(2);
         let mut count = 0;
         for (i, &enabled) in families.iter().enumerate() {
             if !enabled {
@@ -121,26 +121,69 @@ impl Plan {
             count += 1;
         }
         drop(tx);
-        let mut destinations = Vec::new();
-        let mut complete = true;
-        for _ in 0..count {
-            match rx.recv_timeout(dns_end.saturating_duration_since(Instant::now())) {
-                Ok(Some(addr)) => destinations.push(SocketAddr::new(addr, 443)),
-                _ => complete = false,
-            }
+        let mut destinations = [None; 2];
+        for slot in &mut destinations[..count] {
+            *slot = rx
+                .recv_timeout(dns_end.saturating_duration_since(Instant::now()))
+                .ok()
+                .flatten()
+                .map(|addr| SocketAddr::new(addr, 443));
         }
-        if destinations.is_empty() {
-            return Err(R::Dns);
-        }
+        let complete = destinations[..count].iter().all(Option::is_some);
+        let mut peers = destinations.into_iter().flatten();
+        let first = peers.next().ok_or(R::Dns)?;
         if !self.current() {
             return Err(R::Unclear);
         }
-        let (tx, rx) = mpsc::channel();
         let finish = end
             .checked_sub(Duration::from_millis(180))
             .ok_or(R::Unclear)?;
-        for &peer in &destinations {
-            // Race one socket per usable family, never duplicate the POST.
+        let connected = if let Some(other) = peers.next() {
+            self.race([first, other], finish, end)
+        } else {
+            // Single-family paths already run off the owner thread. The
+            // socket has its own deadline and needs no extra thread or queue.
+            if !(self.valid)(self.generation) {
+                return Err(R::Unclear);
+            }
+            connect(first, self.index, finish).map(|socket| (first, socket))
+        };
+        let answer = match connected {
+            Ok((peer, socket)) => {
+                if !self.current() || Instant::now() >= end {
+                    return Err(R::Unclear);
+                }
+                verify(&socket, peer, self.index)?;
+                let bounded = Bounded {
+                    socket,
+                    end,
+                    valid: self.valid,
+                    token: self.generation,
+                };
+                echo(host, bounded, self)?
+            }
+            Err(R::Miss) if complete => R::Miss,
+            _ => return Err(R::Unclear),
+        };
+        if self.current()
+            && Instant::now() < end
+            && paths(self.index)? == families
+            && direct_proxy_policy()
+        {
+            return Ok(answer);
+        }
+        Err(R::Unclear)
+    }
+
+    // Race one socket per family. Only the winner can issue a POST.
+    fn race(
+        &self,
+        peers: [SocketAddr; 2],
+        finish: Instant,
+        end: Instant,
+    ) -> Result<(SocketAddr, TcpStream), R> {
+        let (tx, rx) = mpsc::sync_channel(2);
+        for peer in peers {
             let (tx, idx, valid, token) = (tx.clone(), self.index, self.valid, self.generation);
             thread::Builder::new()
                 .spawn(move || {
@@ -154,47 +197,18 @@ impl Plan {
                 .map_err(|_| R::Unclear)?;
         }
         drop(tx);
-        for _ in &destinations {
+        let mut complete = true;
+        for _ in peers {
             let (peer, result) = rx
                 .recv_timeout(end.saturating_duration_since(Instant::now()))
                 .map_err(|_| R::Unclear)?;
             match result {
-                Ok(socket) => {
-                    if !self.current() {
-                        return Err(R::Unclear);
-                    }
-                    verify(&socket, peer, self.index)?;
-                    let bounded = Bounded {
-                        socket,
-                        end,
-                        valid: self.valid,
-                        token: self.generation,
-                    };
-                    let answer = echo(host, bounded, self)?;
-                    if self.current()
-                        && Instant::now() < end
-                        && paths(self.index)? == families
-                        && direct_proxy_policy()
-                    {
-                        return Ok(answer);
-                    }
-                    return Err(R::Unclear);
-                }
+                Ok(socket) => return Ok((peer, socket)),
                 Err(R::Miss) => (),
                 _ => complete = false,
             }
         }
-        if !complete {
-            return Err(R::Unclear);
-        }
-        if self.current()
-            && Instant::now() < end
-            && paths(self.index)? == families
-            && direct_proxy_policy()
-        {
-            return Ok(R::Miss);
-        }
-        Err(R::Unclear)
+        Err(if complete { R::Miss } else { R::Unclear })
     }
 }
 
@@ -487,11 +501,10 @@ fn echo(host: &str, stream: Bounded, plan: &Plan) -> Result<R, R> {
     if !plan.current() {
         return Err(R::Policy);
     }
-    let nonce: String = super::random::<16>()
-        .ok_or(R::Unclear)?
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
+    let nonce = crate::model::hex(
+        &super::random::<16>().ok_or(R::Unclear)?,
+        b"0123456789abcdef",
+    );
     let req=format!("POST /netbruh/v1/echo HTTP/1.1\r\nHost: {host}\r\nCache-Control: no-store\r\nContent-Type: text/plain\r\nAccept-Encoding: identity\r\nContent-Length: 32\r\nConnection: close\r\n\r\n{nonce}");
     tls.write_all(req.as_bytes()).map_err(|_| R::Unclear)?;
     tls.flush().map_err(|_| R::Unclear)?;
@@ -519,26 +532,44 @@ fn echo(host: &str, stream: Bounded, plan: &Plan) -> Result<R, R> {
             let mut length = false;
             let mut fresh = false;
             for h in response.headers.iter() {
-                match h.name.to_ascii_lowercase().as_str() {
-                    "content-length" if h.value == b"32" && !length => length = true,
-                    "cache-control" => fresh = h.value.eq_ignore_ascii_case(b"no-store"),
-                    "content-length" | "transfer-encoding" | "content-encoding" | "set-cookie"
-                    | "location" | "www-authenticate" | "proxy-authenticate" => {
-                        return Err(R::Unclear)
+                if h.name.eq_ignore_ascii_case("content-length") {
+                    if length || h.value != b"32" {
+                        return Err(R::Unclear);
                     }
-                    _ => (),
+                    length = true;
+                } else if h.name.eq_ignore_ascii_case("cache-control") {
+                    fresh = h.value.eq_ignore_ascii_case(b"no-store");
+                } else if [
+                    "transfer-encoding",
+                    "content-encoding",
+                    "set-cookie",
+                    "location",
+                    "www-authenticate",
+                    "proxy-authenticate",
+                ]
+                .iter()
+                .any(|name| h.name.eq_ignore_ascii_case(name))
+                {
+                    return Err(R::Unclear);
                 }
             }
             if !length || !fresh || used > len + 32 {
                 return Err(R::Unclear);
             }
-            if used == len + 32 {
-                return if data[len..used] == *nonce.as_bytes() {
-                    Ok(R::Good)
-                } else {
-                    Err(R::Unclear)
-                };
+            // The header has already passed validation. Finish a fragmented
+            // body without reparsing the header after each read.
+            while used < len + 32 {
+                let got = tls.read(&mut data[used..]).map_err(|_| R::Unclear)?;
+                if got == 0 {
+                    return Err(R::Unclear);
+                }
+                used += got;
             }
+            return if data[len..used] == *nonce.as_bytes() {
+                Ok(R::Good)
+            } else {
+                Err(R::Unclear)
+            };
         } else if used >= 8192 {
             return Err(R::Unclear);
         }

@@ -20,6 +20,14 @@ fn main() {
         })
         .unwrap_or_else(|| PathBuf::from("rc.exe"));
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    // The optional HTTPS checks are off by default. Link only their
+    // proxy, DNS and TLS entry points on first use. Keep Winsock eager so
+    // resolving WSAGetLastError cannot disturb the error being inspected.
+    println!("cargo:rustc-link-arg-bin=NetBruh=delayimp.lib");
+    println!("cargo:rustc-link-arg-bin=NetBruh=/DELAY:NOBIND");
+    for library in ["winhttp.dll", "dnsapi.dll", "secur32.dll"] {
+        println!("cargo:rustc-link-arg-bin=NetBruh=/DELAYLOAD:{library}");
+    }
     for bin in ["NetBruh", "NetBruh-Preview"] {
         let resource = out.join(format!("{bin}.res"));
         let mut compile = Command::new(&rc);

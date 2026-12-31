@@ -4,14 +4,24 @@ use crate::{book::Event, engine::Status};
 pub const INVOKE: u32 = WM_APP + 5;
 pub const RESTORE: u32 = WM_APP + 6;
 
-// The Small NetBruh Head is the single multi-size icon in app.rc. Use it for
-// both window metrics and the notification area, even when recovery is off.
+// MAKEINTRESOURCEW(1) is the single Small NetBruh Head group in app.rc.
+const HEAD: *const u16 = std::ptr::without_provenance(1);
+
+pub(super) unsafe fn small_head_at(size: i32) -> HICON {
+    LoadImageW(
+        GetModuleHandleW(null()),
+        HEAD,
+        IMAGE_ICON,
+        size,
+        size,
+        LR_DEFAULTCOLOR,
+    )
+}
+
 pub(super) unsafe fn small_head(metric: i32) -> HICON {
     let module = GetModuleHandleW(null());
-    // MAKEINTRESOURCEW(1) selects the icon group declared in assets/app.rc.
-    let resource = std::ptr::without_provenance::<u16>(1);
     let mut head = null_mut();
-    if LoadIconMetric(module, resource, metric, &mut head) >= 0 && !head.is_null() {
+    if LoadIconMetric(module, HEAD, metric, &mut head) >= 0 && !head.is_null() {
         return head;
     }
     let size = GetSystemMetrics(if metric == LIM_SMALL {
@@ -19,7 +29,7 @@ pub(super) unsafe fn small_head(metric: i32) -> HICON {
     } else {
         SM_CXICON
     });
-    LoadImageW(module, resource, IMAGE_ICON, size, size, LR_DEFAULTCOLOR)
+    small_head_at(size)
 }
 
 pub struct Tray {
@@ -28,7 +38,7 @@ pub struct Tray {
     pub present: bool,
     pub restarted: u32,
     last: Option<(u64, Event)>,
-    first: bool,
+    tip: Option<&'static str>,
 }
 
 fn put(buf: &mut [u16], s: &str) {
@@ -57,9 +67,13 @@ impl Tray {
             present: false,
             restarted: RegisterWindowMessageW(w!("TaskbarCreated")),
             last: None,
-            first: true,
+            tip: None,
         };
-        tray.add();
+        if icon.is_null() {
+            tray.add();
+        } else {
+            tray.register();
+        }
         tray
     }
     pub unsafe fn add(&mut self) {
@@ -72,6 +86,9 @@ impl Tray {
                 DestroyIcon(old);
             }
         }
+        self.register();
+    }
+    unsafe fn register(&mut self) {
         if self.data.hIcon.is_null() {
             self.present = false;
             return;
@@ -87,9 +104,14 @@ impl Tray {
         if !v.book.policy.armed && v.status != Status::Store && v.status != Status::Unresolved {
             status = "Recovery off";
         }
-        put(&mut self.data.szTip, &format!("NetBruh · {status}"));
+        let changed = self.tip != Some(status);
+        if changed {
+            let tip = &mut self.data.szTip;
+            let n = paint::units("NetBruh · ", tip).len();
+            put(&mut tip[n..], status);
+        }
         let event = v.book.history.last().map(|e| (e.at, e.event));
-        if !self.first && self.last != event {
+        if self.tip.is_some() && self.last != event {
             if let Some((
                 _,
                 e @ (Event::Paid
@@ -106,8 +128,16 @@ impl Tray {
             }
         }
         self.last = event;
-        self.first = false;
-        if !self.present || Shell_NotifyIconW(NIM_MODIFY, &self.data) == 0 {
+        self.tip = Some(status);
+        if self.present && !changed && self.data.uFlags & NIF_INFO == 0 {
+            return;
+        }
+        // Only the tooltip and an optional notification changed. Keep the
+        // existing shell icon and callback until Explorer needs a new one.
+        self.data.uFlags &= !(NIF_ICON | NIF_MESSAGE);
+        let modified = self.present && Shell_NotifyIconW(NIM_MODIFY, &self.data) != 0;
+        self.data.uFlags |= NIF_ICON | NIF_MESSAGE;
+        if !modified {
             self.add();
         }
         self.data.uFlags &= !NIF_INFO;
@@ -134,7 +164,12 @@ impl Tray {
             if idx == 4 {
                 AppendMenuW(menu, MF_SEPARATOR, 0, null());
             }
-            AppendMenuW(menu, MF_STRING, idx + 1, wide(label).as_ptr());
+            AppendMenuW(
+                menu,
+                MF_STRING,
+                idx + 1,
+                paint::terminated(label, &mut [0; 257]).as_ptr(),
+            );
         }
         SetForegroundWindow(h);
         let mut at = POINT::default();
@@ -152,7 +187,7 @@ impl Tray {
         PostMessageW(h, WM_NULL, 0, 0);
         match pick {
             1 => Some(Click::Show),
-            2 if armed => Some(Click::Apply(Action::Edit(0, Change::Pause), None)),
+            2 if armed => Some(layout::apply(Action::Edit(0, Change::Pause), None)),
             2 => Some(Click::AskArm),
             3 => Some(Click::Navigate(Page::Order)),
             4 => Some(Click::Navigate(Page::History)),

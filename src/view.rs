@@ -16,12 +16,12 @@ pub enum OptionKey {
 #[derive(Clone)]
 pub enum Change {
     Use(Guid),
-    Add(Binding),
+    Add(Arc<Binding>),
     Order(Vec<Id>),
     Forget(Id),
     Set(OptionKey, bool),
-    Hosts(Option<[String; 2]>),
-    Arm(Option<Binding>),
+    Hosts(Option<Arc<[String; 2]>>),
+    Arm(Option<Arc<Binding>>),
     Pause,
     Clear,
 }
@@ -44,9 +44,9 @@ pub enum Action {
     Quit,
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct View {
-    pub book: Arc<Book>,
+    pub book: Book,
     pub facts: Facts,
     pub time: Time,
     pub status: Status,
@@ -57,7 +57,7 @@ pub struct View {
     pub scan_after: u64,
     pub test_after: u64,
     pub offer: Option<Offer>,
-    pub tried: Vec<Choice>,
+    pub tried: Tried,
     pub startup: Option<bool>,
     pub demo: bool,
     pub note: Option<&'static str>,
@@ -66,7 +66,7 @@ pub struct View {
 impl Default for View {
     fn default() -> Self {
         Self {
-            book: Arc::default(),
+            book: Book::default(),
             facts: Facts::default(),
             time: Time::default(),
             status: Status::Setup,
@@ -77,7 +77,7 @@ impl Default for View {
             scan_after: 0,
             test_after: 0,
             offer: None,
-            tried: Vec::new(),
+            tried: Tried::default(),
             startup: None,
             demo: false,
             note: None,
@@ -107,16 +107,16 @@ pub fn edit(
     change: Change,
     new_id: Id,
 ) -> Result<(), Failure> {
-    let p = &mut b.policy;
-    if p.revision != revision && !matches!(change, Change::Pause | Change::Clear) {
+    if b.policy.revision != revision && !matches!(change, Change::Pause | Change::Clear) {
         return Err("The list changed. Review the updated order.");
     }
+    let p = Arc::make_mut(&mut b.policy);
     let mut event = Event::Edited;
     let mut subject = None;
     let missing = "That approval is no longer available.";
     match change {
         Change::Clear => {
-            b.history.clear();
+            b.history = Arc::default();
             return Ok(());
         }
         Change::Use(id) => {
@@ -156,15 +156,16 @@ pub fn edit(
             subject = Some(new_id);
         }
         Change::Order(ids) => {
-            let mut order = Vec::new();
             if ids.len() != p.rows.len() {
                 return Err(missing);
             }
-            for id in ids {
-                let index = p.rows.iter().position(|r| r.id == id).ok_or(missing)?;
-                order.push(p.rows.remove(index));
+            // Each requested ID must still occur in the unused suffix.
+            // A repeated or unknown ID rejects this private draft.
+            for (at, id) in ids.into_iter().enumerate() {
+                let suffix = &mut p.rows[at..];
+                let index = suffix.iter().position(|r| r.id == id).ok_or(missing)?;
+                suffix.swap(0, index);
             }
-            p.rows = order;
         }
         Change::Forget(id) => {
             if p.row(id).is_none() {

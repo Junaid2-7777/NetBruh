@@ -55,7 +55,7 @@ impl<D: Driver> App<D> {
                 return false;
             };
             let item = &self.scene.items[i];
-            let Some(from) = item.drag else {
+            let Some(from) = item.slot() else {
                 return false;
             };
             let origin = pointer_position(msg, self.h);
@@ -141,7 +141,7 @@ impl<D: Driver> App<D> {
             .scene
             .items
             .iter()
-            .filter_map(|item| item.drag.map(|i| (i, c.rect(item.rect))));
+            .filter_map(|item| item.slot().map(|i| (i, c.rect(item.rect))));
         let Some((first, head)) = rows.next() else {
             self.cancel_pick();
             return;
@@ -156,7 +156,7 @@ impl<D: Driver> App<D> {
             .scene
             .items
             .iter()
-            .filter_map(|item| item.drag.map(|i| (i, (c.rect(item.rect).top - y).abs())))
+            .filter_map(|item| item.slot().map(|i| (i, (c.rect(item.rect).top - y).abs())))
             .min_by_key(|(_, distance)| *distance)
             .map_or(first, |(i, _)| i);
 
@@ -217,8 +217,7 @@ impl<D: Driver> App<D> {
                 lift.shifts[dest] = 0;
             }
             if let Some(order) = &mut self.state.dragging {
-                let id = order.remove(lift.slot);
-                order.insert(to, id);
+                layout::move_row(order, lift.slot, to);
             }
             lift.slot = to;
         }
@@ -244,7 +243,12 @@ impl<D: Driver> App<D> {
             *shift = *shift * 3 / 5;
         }
         if self.pick.is_none() {
-            let Some(item) = self.scene.items.iter().find(|i| i.drag == Some(lift.slot)) else {
+            let Some(item) = self
+                .scene
+                .items
+                .iter()
+                .find(|i| i.slot() == Some(lift.slot))
+            else {
                 self.finish_landing();
                 return;
             };
@@ -264,7 +268,7 @@ impl<D: Driver> App<D> {
     }
 
     unsafe fn repaint_order(&self) {
-        let mut rows = self.scene.items.iter().filter(|i| i.drag.is_some());
+        let mut rows = self.scene.items.iter().filter(|i| i.slot().is_some());
         if let Some(first) = rows.next() {
             let mut r = self.canvas.rect(first.rect);
             r.bottom = self

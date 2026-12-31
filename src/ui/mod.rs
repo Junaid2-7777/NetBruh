@@ -69,7 +69,7 @@ pub trait Driver {
     // cannot route a click into a live settings or Wi-Fi implementation.
     const OFFLINE: bool = false;
     fn begin(&mut self, window: isize, tray: bool) -> View;
-    fn action(&mut self, a: Action) -> Option<View>;
+    fn action(&mut self, a: Action, current: &mut View);
     fn read(&self) -> Option<View>;
 }
 
@@ -245,6 +245,10 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
             PostQuitMessage(0);
             return 0;
         }
+        WM_TIMECHANGE => {
+            // Recompute UTC day and expiry labels if the wall clock jumps.
+            PostMessageW(h, WM_TIMER, 1, 0);
+        }
         WM_DPICHANGED | WM_SETTINGCHANGE | WM_DISPLAYCHANGE => {
             PostMessageW(h, REDRAW, 0, 0);
         }
@@ -384,20 +388,24 @@ struct App<D: Driver> {
 
 impl<D: Driver> App<D> {
     fn send(&mut self, a: Action) {
-        if let Some(v) = self.driver.action(a) {
-            self.state.update(v);
+        self.driver.action(a, &mut self.state.view);
+        if D::OFFLINE {
+            self.state.sync_view(true);
         }
     }
     unsafe fn fields(&self) -> Option<[String; 2]> {
-        let mut values = Vec::new();
-        for (i, item) in self.scene.items.iter().enumerate() {
-            if item.style == Style::Field {
+        let mut fields = self
+            .scene
+            .items
+            .iter()
+            .zip(&self.controls)
+            .filter(|(item, _)| item.style == Style::Field)
+            .map(|(_, &window)| {
                 let mut text = [0u16; 128];
-                let n = GetWindowTextW(self.controls[i], text.as_mut_ptr(), 128) as usize;
-                values.push(String::from_utf16_lossy(&text[..n]));
-            }
-        }
-        values.try_into().ok()
+                let n = GetWindowTextW(window, text.as_mut_ptr(), text.len() as i32) as usize;
+                String::from_utf16_lossy(&text[..n])
+            });
+        Some([fields.next()?, fields.next()?])
     }
     unsafe fn hostnames(&self) -> Option<[String; 2]> {
         self.fields()
@@ -411,51 +419,11 @@ impl<D: Driver> App<D> {
             .map(|_| SendMessageW(focus, EM_GETSEL, 0, 0) as usize);
         self.reflow = Some(WindowFocus { index, selection });
     }
-    unsafe fn clock(&mut self) {
-        if D::OFFLINE {
-            return;
-        }
-        // Timers exist solely to render a changing label in a visible window.
-        // The worker, not the UI, owns scheduling of any connection or check.
-        use crate::engine::Status;
-        let v = &mut self.state.view;
-        v.time = win::now();
-        let now = v.time.awake;
-        let tick = match self.state.page {
-            _ if self.state.dialog.is_some() => 0,
-            Page::Dash
-                if v.until.is_some_and(|d| d > now)
-                    && matches!(
-                        v.status,
-                        Status::Waiting
-                            | Status::Backoff
-                            | Status::Miss
-                            | Status::Joining
-                            | Status::Settling
-                            | Status::Addressing
-                            | Status::Late
-                    ) =>
-            {
-                1000
-            }
-            Page::Dash | Page::Add if v.scan_after > now || v.facts.fresh(now) => 5000,
-            Page::Dash if v.checked.is_some_and(|(t, _)| now.saturating_sub(t) <= 132) => 5000,
-            Page::Details(_) | Page::Checks if v.test_after > now => 5000,
-            Page::Arm | Page::Order if v.facts.fresh(now) => 5000,
-            Page::Details(_) | Page::Arm | Page::Order | Page::History => 30000,
-            _ => 0,
-        };
-        if tick == 0 {
-            KillTimer(self.h, 1);
-        } else {
-            SetTimer(self.h, 1, tick, None);
-        }
-    }
     unsafe fn start_intro(&mut self) {
         if self.canvas.contrast {
             return;
         }
-        if frame::motion_enabled() && SetTimer(self.h, INTRO_TIMER, 33, None) != 0 {
+        if frame::motion_enabled() {
             KillTimer(self.h, 1);
             self.intro = Some(Instant::now());
         }
@@ -469,24 +437,53 @@ impl<D: Driver> App<D> {
         if IsWindowVisible(self.h) == 0 || IsIconic(self.h) != 0 {
             return;
         }
-        self.usage.start(self.h, &self.canvas);
         if self.state.page != Page::Order && self.canvas.lift.get().is_some() {
             self.finish_landing();
         }
         if self.state.page != Page::Add || self.state.dialog.is_some() {
             self.stop_scroll();
         }
-        let elapsed = self.intro.map(|at| at.elapsed().as_millis());
-        let next = if let Some(ms) =
-            elapsed.filter(|ms| *ms < intro::DURATION as u128 && !self.canvas.contrast)
-        {
+        let beat = self.intro.and_then(|at| {
+            let ms = at.elapsed().as_millis();
+            if ms >= u128::from(intro::DURATION) || self.canvas.contrast {
+                return None;
+            }
+            let (frame, delay) = intro::timing(ms as u32);
+            (SetTimer(self.h, INTRO_TIMER, delay, None) != 0).then_some(frame)
+        });
+        let next = if let Some(frame) = beat {
+            if self.reflow.is_none() {
+                if let [Art::Intro(current)] = self.scene.base.art.as_slice() {
+                    if current.replace(frame) != frame {
+                        let area = self.canvas.intro_damage();
+                        RedrawWindow(
+                            self.h,
+                            &area,
+                            null_mut(),
+                            RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOCHILDREN,
+                        );
+                    }
+                    return;
+                }
+            }
             let mut splash = Scene::default();
-            splash.base.art.push(Art::Intro(intro::frame(ms as u32)));
+            splash.base.art = vec![Art::Intro(Cell::new(frame))];
             Rc::new(splash)
         } else {
             self.stop_intro();
-            self.clock();
-            Rc::new(self.state.display::<D>(&self.canvas, self.state.rail()))
+            self.usage.start(self.h, &self.canvas);
+            if !D::OFFLINE {
+                self.state.view.time = win::now();
+            }
+            let scene = self.state.display::<D>(&self.canvas, self.state.rail());
+            if !D::OFFLINE {
+                if scene.next_label != 0 {
+                    SetTimer(self.h, 1, scene.next_label, None);
+                } else if self.scene.next_label != 0 {
+                    KillTimer(self.h, 1);
+                }
+            }
+            Rc::new(scene)
         };
         let layout = self.intro.is_none().then_some((
             self.state.page,
@@ -520,11 +517,12 @@ impl<D: Driver> App<D> {
             && self.focus.is_none()
             && !animate
             && next.base.art == self.scene.base.art
+            && next.controls.art == self.scene.controls.art
             && next
                 .items
                 .iter()
                 .zip(&self.scene.items)
-                .all(|(a, b)| a.name == b.name && a.body.art == b.body.art && a.drag == b.drag)
+                .all(|(a, b)| a.name == b.name && a.start == b.start && a.slot() == b.slot())
         {
             if self.motion.is_none() {
                 DISPLAY.with(|d| d.replace(Some((self.canvas.clone(), next.clone()))));
@@ -532,6 +530,19 @@ impl<D: Driver> App<D> {
             self.scene = next;
             return;
         }
+        let mut areas = [[0; 4]; 4];
+        let damage = if !rebuild
+            && !animate
+            && self.layout.is_some()
+            && self.motion.is_none()
+            && self.focus.is_none()
+            && self.canvas.lift.get().is_none()
+            && !frame::showing_hint()
+        {
+            next.damage(&self.scene, &mut areas)
+        } else {
+            None
+        };
         if self.editing {
             self.fields = self.fields();
         }
@@ -584,7 +595,19 @@ impl<D: Driver> App<D> {
             }
             NotifyWinEvent(EVENT_OBJECT_NAMECHANGE, self.controls[i], OBJID_CLIENT, 0);
         }
-        if animate {
+        if let Some(areas) = damage {
+            // Paint separate small buffers. A single union rectangle for the
+            // connection status and refresh action would include the portrait.
+            DISPLAY.with(|slot| slot.replace(Some((self.canvas.clone(), self.scene.clone()))));
+            for &area in areas {
+                RedrawWindow(
+                    self.h,
+                    &self.canvas.rect(area),
+                    null_mut(),
+                    RDW_INVALIDATE | RDW_UPDATENOW | RDW_NOCHILDREN,
+                );
+            }
+        } else if animate {
             self.animate(from);
         } else {
             self.present(self.scene.clone(), None);
@@ -684,7 +707,7 @@ impl<D: Driver> App<D> {
         let changed = match self.state.page {
             _ if page != Page::Order && self.state.order_dirty() =>
                 Some(("Discard the new order?", "Your saved recovery order will stay the same.")),
-            Page::Checks if self.hostnames().is_some_and(|fields| fields != policy.hosts.clone().unwrap_or_default()) =>
+            Page::Checks if self.hostnames().is_some_and(|fields| policy.hosts.as_deref().map_or_else(|| fields.iter().any(|s| !s.is_empty()), |pair| &fields != pair)) =>
                 Some(("Discard these hostnames?", "These changes have not been saved. Your existing check settings will stay in place.")),
             _ => None,
         };
@@ -776,6 +799,7 @@ impl<D: Driver> App<D> {
                 self.state.go(page);
             }
             Go(page) => self.state.go(page),
+            NetworkRow(id, _) => self.state.go(Page::Details(id)),
             Return if self.state.dialog.is_some() => self.state.dialog = None,
             Return if self.state.page == Page::Dash || self.state.page == Page::Welcome => {
                 self.hide();
@@ -816,7 +840,7 @@ impl<D: Driver> App<D> {
                 if let Some(page) = go {
                     self.state.go(page);
                 }
-                self.send(a);
+                self.send(*a);
             }
             AskArm => {
                 if self.state.view.book.policy.rows.is_empty() {
@@ -838,12 +862,18 @@ impl<D: Driver> App<D> {
             }
             Jump(i) => self.state.offset = i,
             Reset => {
-                self.state.failed.clear();
+                if let Some(v) = self.state.frozen.as_mut() {
+                    v.tried.truncate(self.state.tried_before);
+                }
                 self.state.offset = 0;
             }
-            Fail(k) => {
-                self.state.failed.push(k);
-                self.state.offset = 0;
+            Fail(id) => {
+                if let Some(v) = self.state.frozen.as_mut() {
+                    if let Some(row) = v.book.policy.row(id) {
+                        v.tried.push(row.key.choice.clone());
+                        self.state.offset = 0;
+                    }
+                }
             }
             WifiSettings => self.open_settings(true),
             LocationSettings => self.open_settings(false),
@@ -871,20 +901,25 @@ impl<D: Driver> App<D> {
                 } else {
                     // Show even a long unbroken hostname in full. The edit
                     // action keeps the original validated ASCII value.
-                    let wrap = |host: &str| {
-                        host.as_bytes()
-                            .chunks(44)
-                            .map(|line| std::str::from_utf8(line).unwrap())
-                            .collect::<Vec<_>>()
-                            .join("\n")
-                    };
-                    let body=format!("{}\n{}\n\nI’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.",wrap(&pair[0]),wrap(&pair[1]));
+                    let detail = "I’m authorized to use both HTTPS echo services. Checks disclose my IP address and timing, and can use paid data. Changing the pair pauses recovery and clears old tests.";
+                    let mut body =
+                        String::with_capacity(pair[0].len() + pair[1].len() + detail.len() + 7);
+                    for host in &pair {
+                        for chunk in host.as_bytes().chunks(44) {
+                            body.push_str(std::str::from_utf8(chunk).unwrap());
+                            body.push('\n');
+                        }
+                    }
+                    body.push('\n');
+                    body.push_str(detail);
                     self.state.dialog = Some(Dialog {
                         title: "Allow internet checks?".into(),
-                        body,
+                        body: body.into(),
                         label: "Use these hosts".into(),
                         danger: false,
-                        action: self.state.edit(Change::Hosts(Some(pair)), Some(Page::Dash)),
+                        action: self
+                            .state
+                            .edit(Change::Hosts(Some(pair.into())), Some(Page::Dash)),
                     });
                 }
             }
@@ -979,11 +1014,19 @@ impl<D: Driver> App<D> {
             WM_TIMER if msg.hwnd == self.h && w == LIST_TIMER => self.animate_scroll(),
             UPDATE => {
                 if let Some(v) = self.driver.read() {
-                    if v.book.policy.revision != self.state.revision {
-                        self.cancel_pick();
-                    }
+                    // Initialize the tip even if the first snapshot matches
+                    // setup. Tray skips unchanged updates to Explorer.
                     if let Some(tray) = &mut self.tray {
                         tray.update(&v);
+                    }
+                    // The label timer already handles the passage of time.
+                    // A duplicate Windows notice needs no new layout.
+                    self.state.view.time = v.time;
+                    if self.state.view == v {
+                        return true;
+                    }
+                    if v.book.policy.revision != self.state.revision {
+                        self.cancel_pick();
                     }
                     self.state.update(v);
                     self.render();
@@ -1004,12 +1047,7 @@ impl<D: Driver> App<D> {
             WM_TIMER if msg.hwnd == self.h && w == MOTION_TIMER => self.advance(),
             WM_TIMER if msg.hwnd == self.h && w == USAGE_TIMER => self.update_usage(),
             WM_TIMER if msg.hwnd == self.h && w == HINT_TIMER => frame::clear_hint(self.h),
-            RESTORED => {
-                if self.intro.is_some() {
-                    SetTimer(self.h, INTRO_TIMER, 33, None);
-                }
-                self.render();
-            }
+            RESTORED => self.render(),
             WM_TIMER if msg.hwnd == self.h && w == INTRO_TIMER => {
                 if self.intro.is_some() {
                     self.render();
@@ -1098,7 +1136,7 @@ impl<D: Driver> App<D> {
                     && (key == VK_UP || key == VK_DOWN)
                     && self.state.page == Page::Order
                 {
-                    if let Some(row) = i.and_then(|i| self.scene.items[i].drag) {
+                    if let Some(row) = i.and_then(|i| self.scene.items[i].slot()) {
                         self.click(Click::Move(row, if key == VK_UP { -1 } else { 1 }));
                     }
                 } else if key == VK_NEXT || key == VK_PRIOR {
@@ -1154,7 +1192,19 @@ pub fn run<D: Driver>(mut driver: D) {
             lpszClassName: class,
             ..Default::default()
         };
-        RegisterClassExW(&cls);
+        let registered = RegisterClassExW(&cls) != 0;
+        let release = || {
+            if registered {
+                UnregisterClassW(class, instance);
+            }
+            DestroyIcon(main);
+            DestroyIcon(small);
+            CloseHandle(mutex);
+        };
+        if !registered {
+            release();
+            return;
+        }
         let title = if offline {
             w!("NetBruh — Offline Preview")
         } else {
@@ -1175,7 +1225,7 @@ pub fn run<D: Driver>(mut driver: D) {
             null(),
         );
         if window.is_null() {
-            CloseHandle(mutex);
+            release();
             return;
         }
         let edges = MARGINS {
@@ -1205,9 +1255,7 @@ pub fn run<D: Driver>(mut driver: D) {
                 MessageBoxW(window,w!("Windows session events are unavailable. Recovery did not start. Reopen NetBruh after sign-in is complete."),w!("NetBruh"),MB_ICONWARNING);
             }
             DestroyWindow(window);
-            DestroyIcon(main);
-            DestroyIcon(small);
-            CloseHandle(mutex);
+            release();
             return;
         }
         let initial = driver.begin(window as isize, startup);
@@ -1251,8 +1299,6 @@ pub fn run<D: Driver>(mut driver: D) {
         DISPLAY.with(|cell| cell.replace(None));
         app.stop_motion();
         drop(app);
-        DestroyIcon(main);
-        DestroyIcon(small);
-        CloseHandle(mutex);
+        release();
     }
 }

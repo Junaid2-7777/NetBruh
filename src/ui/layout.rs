@@ -3,6 +3,7 @@
 mod shell;
 use super::paint::*;
 use crate::{book::*, engine::*, model::*, view::*};
+use std::fmt::{self, Write};
 use windows_sys::Win32::Graphics::Gdi::{
     DT_CENTER, DT_RIGHT, DT_SINGLELINE, DT_VCENTER, DT_WORDBREAK,
 };
@@ -21,9 +22,10 @@ impl BlockArt {
     // separate child window for each number, word or typographic treatment.
     fn readout(&mut self, start: usize, bounds: Bounds, label: String) {
         let count = self.art.len() - start;
-        self.art.insert(start, Art::Readout(bounds, label, count));
+        self.art
+            .insert(start, Art::Readout(bounds, label.into(), count));
     }
-    fn text(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
+    fn text(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<Caption>) {
         self.art.push(Art::Text(
             b,
             font,
@@ -33,7 +35,7 @@ impl BlockArt {
             DT_SINGLELINE | DT_VCENTER,
         ));
     }
-    fn right(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
+    fn right(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<Caption>) {
         self.art.push(Art::Text(
             b,
             font,
@@ -43,7 +45,7 @@ impl BlockArt {
             DT_SINGLELINE | DT_VCENTER | DT_RIGHT,
         ));
     }
-    fn mid(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<String>) {
+    fn mid(&mut self, b: Bounds, font: Font, size: i32, c: Color, s: impl Into<Caption>) {
         self.art.push(Art::Text(
             b,
             font,
@@ -53,7 +55,7 @@ impl BlockArt {
             DT_SINGLELINE | DT_VCENTER | DT_CENTER,
         ));
     }
-    fn para(&mut self, b: Bounds, size: i32, c: Color, s: impl Into<String>) {
+    fn para(&mut self, b: Bounds, size: i32, c: Color, s: impl Into<Caption>) {
         self.art
             .push(Art::Text(b, Normal, size, c, s.into(), DT_WORDBREAK));
     }
@@ -87,15 +89,16 @@ pub enum Page {
 
 #[derive(Clone)]
 pub struct Dialog {
-    pub title: String,
-    pub body: String,
-    pub label: String,
+    pub title: Caption,
+    pub body: Caption,
+    pub label: Caption,
     pub danger: bool,
     pub action: Click,
 }
 #[derive(Clone)]
 pub enum Click {
     Go(Page),
+    NetworkRow(Id, usize),
     Navigate(Page),
     Discard(Page),
     Fullscreen,
@@ -111,12 +114,12 @@ pub enum Click {
     Quit,
     Reject,
     Confirm(Box<Dialog>),
-    Apply(Action, Option<Page>),
+    Apply(Box<Action>, Option<Page>),
     AskArm,
     Save,
     Move(usize, i32),
     Jump(usize),
-    Fail(Choice),
+    Fail(Id),
     Sample(usize),
     Reset,
     ConfigHosts,
@@ -127,10 +130,14 @@ pub enum Click {
     FlipWelcome,
 }
 
+pub(super) fn apply(action: Action, page: Option<Page>) -> Click {
+    Apply(Box::new(action), page)
+}
+
 fn confirm(
-    title: impl Into<String>,
-    body: impl Into<String>,
-    label: &str,
+    title: impl Into<Caption>,
+    body: impl Into<Caption>,
+    label: &'static str,
     danger: bool,
     action: Click,
 ) -> Click {
@@ -170,17 +177,30 @@ impl Style {
 
 pub struct Item {
     pub rect: Bounds,
-    pub name: String,
+    pub name: Caption,
     pub style: Style,
     pub click: Click,
-    pub body: BlockArt,
-    pub drag: Option<usize>,
+    pub start: usize,
+}
+
+impl Item {
+    pub fn slot(&self) -> Option<usize> {
+        match self.click {
+            NetworkRow(_, slot) => Some(slot),
+            _ => None,
+        }
+    }
 }
 #[derive(Default)]
 pub struct Scene {
     pub base: BlockArt,
     pub items: Vec<Item>,
+    // All control artwork is contiguous, in item order. This also covers
+    // controls with no drawn content (native text fields).
+    pub controls: BlockArt,
     pub pages: Option<(usize, usize, usize)>,
+    // Milliseconds until a visible label can change. Zero means no timer.
+    pub next_label: u32,
     // Indices at which the scrolling content begins in the two draw lists.
     pub body_start: (usize, usize),
 }
@@ -195,14 +215,23 @@ pub struct State {
     // Escape or lost capture can discard this without changing the draft.
     pub dragging: Option<Vec<Id>>,
     pub revision: u64,
-    pub frozen: Option<View>,
-    pub failed: Vec<Choice>,
+    pub frozen: Option<Box<View>>,
+    // Only attempts appended past this boundary belong to the rehearsal.
+    pub tried_before: usize,
     pub startup_on: bool,
     pub note: Option<String>,
     trail: Vec<Page>,
     pub onboarded: bool,
     pub collapsed: bool,
     pub saved: super::profiles::Search,
+}
+
+pub(super) fn move_row(rows: &mut [Id], from: usize, to: usize) {
+    if from < to {
+        rows[from..=to].rotate_left(1);
+    } else if from > to {
+        rows[to..=from].rotate_right(1);
+    }
 }
 
 impl State {
@@ -217,7 +246,7 @@ impl State {
             dragging: None,
             revision: 0,
             frozen: None,
-            failed: Vec::new(),
+            tried_before: 0,
             startup_on: true,
             note: None,
             trail: Vec::new(),
@@ -227,9 +256,18 @@ impl State {
         }
     }
     pub fn edit(&self, c: Change, go: Option<Page>) -> Click {
-        Apply(Action::Edit(self.view.book.policy.revision, c), go)
+        apply(Action::Edit(self.view.book.policy.revision, c), go)
     }
-    pub fn update(&mut self, mut v: View) {
+    pub fn update(&mut self, v: View) {
+        let profiles_changed = self.page == Add
+            && (v.book.policy.revision != self.view.book.policy.revision
+                || v.facts.current != self.view.facts.current
+                || v.facts.profiles != self.view.facts.profiles);
+        self.view = v;
+        self.sync_view(profiles_changed);
+    }
+    pub fn sync_view(&mut self, profiles_changed: bool) {
+        let v = &mut self.view;
         if !self.onboarded && (v.book.policy.adapter.is_some() || v.status == Status::Store) {
             self.page = Dash;
             self.onboarded = true;
@@ -243,14 +281,9 @@ impl State {
         if let Some(n) = v.note.take() {
             self.note = Some(n.into());
         }
-        if self.page == Add
-            && (v.book.policy.revision != self.view.book.policy.revision
-                || v.facts.current != self.view.facts.current
-                || v.facts.profiles != self.view.facts.profiles)
-        {
-            self.saved.refresh(&v, false);
+        if self.page == Add && profiles_changed {
+            self.saved.refresh(v, false);
         }
-        self.view = v;
     }
     pub fn order_dirty(&self) -> bool {
         let policy = &self.view.book.policy;
@@ -302,8 +335,8 @@ impl State {
             self.revision = self.view.book.policy.revision;
         }
         if matches!(page, Rehearse | Export) {
-            self.frozen = Some(self.view.clone());
-            self.failed.clear();
+            self.frozen = Some(Box::new(self.view.clone()));
+            self.tried_before = self.view.tried.len();
         } else {
             self.frozen = None;
         }
@@ -315,8 +348,8 @@ impl State {
         if self.page != Order || i >= self.draft.len() || j >= self.draft.len() {
             return;
         }
-        let id = self.draft.remove(i);
-        self.draft.insert(j, id);
+        let id = self.draft[i];
+        move_row(&mut self.draft, i, j);
         if !(self.offset..self.offset + ORDER_PAGE).contains(&j) {
             self.offset = (j / ORDER_PAGE) * ORDER_PAGE;
         }
@@ -341,12 +374,39 @@ impl State {
         }
     }
     pub fn display<D: super::Driver>(&self, canvas: &Canvas, rail: i32) -> Scene {
-        let mut frame = Scene::default();
+        let mut scene = Scene::default();
+        self.layout_at::<D>(canvas, rail, &mut scene);
+        scene
+    }
+    pub(super) fn layout_at<D: super::Driver>(
+        &self,
+        canvas: &Canvas,
+        rail: i32,
+        scene: &mut Scene,
+    ) {
+        // During sidebar motion only the geometry changes. Reuse the three
+        // display lists while rebuilding labels and positions for this width.
+        scene.base.art.clear();
+        scene.items.clear();
+        scene.controls.art.clear();
+        scene.pages = None;
+        scene.next_label = 0;
+        // Reserve for the common layouts. Larger pages grow on demand.
+        let (base, items, controls) = match self.page {
+            Dash => (44, 24, 60),
+            Order => (22, 34, 70),
+            History | Export => (50, 20, 36),
+            About | Rehearse => (44, 18, 32),
+            _ => (30, 24, 48),
+        };
+        scene.base.art.reserve_exact(base);
+        scene.items.reserve_exact(items);
+        scene.controls.art.reserve_exact(controls);
         let width = (canvas.width - rail).min(1184);
         let left = rail + (canvas.width - rail - width) / 2;
         let top = (canvas.height - H) / 2;
-        frame.frame(self, canvas, rail);
-        let mut scene = Scene::default();
+        scene.frame(self, canvas, rail);
+        scene.body_start = (scene.base.art.len(), scene.items.len());
         let mut form = true;
         if let Some(d) = &self.dialog {
             form = false;
@@ -378,32 +438,69 @@ impl State {
                 }
             }
         }
+        if !D::OFFLINE && self.dialog.is_none() {
+            // These pages show the eligibility of approved networks. Losing
+            // scan evidence or a calibration can change a row or a count.
+            let v = &self.view;
+            let p = &v.book.policy;
+            if matches!(self.page, Dash | Add | Order | Details(_) | Arm)
+                && v.facts.fresh(v.time.awake)
+            {
+                if let Some(at) = v.facts.scanned {
+                    scene.refresh_in(Facts::FRESH_FOR - (v.time.awake - at));
+                }
+            }
+            if p.hosts.is_some() && matches!(self.page, Dash | Order | Details(_) | Arm) {
+                for row in &p.rows {
+                    if !row.calibrated(v.time.utc) {
+                        continue;
+                    }
+                    let left = row.expires() - v.time.utc;
+                    if self.page == Arm || self.page == Details(row.id) {
+                        // "Retest in Nd" rounds up.
+                        scene.refresh_in(1 + (left - 1) % DAY);
+                    } else if row.enabled && !row.retired && matches!(self.page, Dash | Order) {
+                        scene.refresh_in(left);
+                    }
+                }
+            }
+        }
         if form {
             scene.fit_form(width);
         }
-        frame.body_start = (frame.base.art.len(), frame.items.len());
-        frame.place(scene, left, top);
-        frame
+        scene.place(left, top);
     }
 }
 
-pub fn clock(at: u64) -> String {
-    format!("{:02}:{:02}", (at / 3600) % 24, (at / 60) % 60)
-}
-fn age(sec: u64) -> String {
-    if sec < 2 {
-        "just now".into()
-    } else if sec < 60 {
-        format!("{sec}s ago")
-    } else if sec < 3600 {
-        format!("{}m ago", sec / 60)
-    } else if sec < DAY {
-        format!("{}h ago", sec / 3600)
-    } else {
-        format!("{}d ago", sec / DAY)
+// Counters and two-digit ranks are shared by labels, tiles and the live
+// dashboard. Borrow their digits for the common case.
+fn number(n: usize, padded: bool) -> Caption {
+    const PAIRS: &str = concat!(
+        "0001020304050607080910111213141516171819",
+        "2021222324252627282930313233343536373839",
+        "4041424344454647484950515253545556575859",
+        "6061626364656667686970717273747576777879",
+        "8081828384858687888990919293949596979899",
+    );
+    if n >= 100 {
+        return n.to_string().into();
     }
+    let first = n * 2 + usize::from(n < 10 && !padded);
+    PAIRS[first..n * 2 + 2].into()
 }
-fn expiry(row: &crate::model::Row, utc: u64) -> String {
+fn clock(at: u64) -> impl fmt::Display {
+    fmt::from_fn(move |f| write!(f, "{:02}:{:02}", (at / 3600) % 24, (at / 60) % 60))
+}
+fn age(sec: u64) -> impl fmt::Display {
+    fmt::from_fn(move |f| match sec {
+        0..2 => f.write_str("just now"),
+        2..60 => write!(f, "{sec}s ago"),
+        60..3600 => write!(f, "{}m ago", sec / 60),
+        3600..DAY => write!(f, "{}h ago", sec / 3600),
+        _ => write!(f, "{}d ago", sec / DAY),
+    })
+}
+fn expiry(row: &crate::model::Row, utc: u64) -> Caption {
     if !row.calibrated(utc) {
         if row.expires() > 0 {
             "Test expired".into()
@@ -411,11 +508,11 @@ fn expiry(row: &crate::model::Row, utc: u64) -> String {
             "Needs a test".into()
         }
     } else {
-        format!("Retest in {}d", (row.expires() - utc).div_ceil(DAY))
+        format!("Retest in {}d", (row.expires() - utc).div_ceil(DAY)).into()
     }
 }
 fn review_request() -> Click {
-    confirm("Has Windows settled?","First connect in Windows and confirm no previous request is still running. This clears the hold and keeps recovery paused.","Acknowledge",false,Apply(Action::Acknowledge,Some(Dash)))
+    confirm("Has Windows settled?","First connect in Windows and confirm no previous request is still running. This clears the hold and keeps recovery paused.","Acknowledge",false,apply(Action::Acknowledge,Some(Dash)))
 }
 
 fn wifi_label(v: &View) -> &'static str {
@@ -425,12 +522,12 @@ fn wifi_label(v: &View) -> &'static str {
         "Wi-Fi settings"
     }
 }
-fn label(f: &Facts) -> String {
+fn label(f: &Facts) -> Caption {
     match f.link {
         Link::Joined => f
             .current
             .as_ref()
-            .map(|r| r.choice.label())
+            .map(|r| r.choice.label().into())
             .unwrap_or_else(|| "Connected".into()),
         Link::Down => "Disconnected".into(),
         Link::RadioOff => "Wi-Fi off".into(),
@@ -453,44 +550,100 @@ fn row_state(q: &Queue<'_>, r: &crate::model::Row) -> &'static str {
     }
     q.backup(r).err().map_or("Ready", Block::label)
 }
-fn incident_time(e: &Entry, utc: u64) -> String {
-    let days = (utc / DAY).saturating_sub(e.at / DAY);
-    if days > 0 {
-        format!("-{days}d {}", clock(e.at))
-    } else {
-        clock(e.at)
-    }
+fn incident_time(e: &Entry, utc: u64) -> impl fmt::Display + '_ {
+    fmt::from_fn(move |f| {
+        let days = (utc / DAY).saturating_sub(e.at / DAY);
+        if days > 0 {
+            write!(f, "-{days}d ")?;
+        }
+        write!(f, "{}", clock(e.at))
+    })
 }
-fn rank_text(e: &Entry) -> String {
-    if e.rank == 0 {
-        "System".into()
-    } else {
-        format!("Choice {:02}", e.rank)
-    }
+fn rank_text(e: &Entry) -> impl fmt::Display + '_ {
+    fmt::from_fn(move |f| {
+        if e.rank == 0 {
+            f.write_str("System")
+        } else {
+            write!(f, "Choice {:02}", e.rank)
+        }
+    })
 }
 pub fn redacted(view: &View) -> String {
-    let mut out = if view.demo {
+    let mut out = String::with_capacity(36 + view.book.history.len() * 60);
+    out.push_str(if view.demo {
         "NetBruh / OFFLINE SAMPLE / UTC\r\n"
     } else {
         "NetBruh / Wi-Fi history / UTC\r\n"
-    }
-    .to_owned();
+    });
     for e in view.book.history.iter().rev() {
-        out.push_str(&format!(
+        let _ = write!(
+            out,
             "{}  {}  {}\r\n",
             incident_time(e, view.time.utc),
             rank_text(e),
             e.event.text()
-        ));
+        );
     }
     out
 }
 
 impl Scene {
+    fn refresh_in(&mut self, seconds: u64) {
+        if seconds == 0 {
+            return;
+        }
+        // Win32 caps SetTimer at a signed 32-bit interval. Very long
+        // calibrations are re-evaluated at that boundary.
+        let delay = seconds.saturating_mul(1000).min(i32::MAX as u64) as u32;
+        if self.next_label == 0 || delay < self.next_label {
+            self.next_label = delay;
+        }
+    }
+
+    pub fn content(&self, i: usize) -> std::ops::Range<usize> {
+        let end = self
+            .items
+            .get(i + 1)
+            .map_or(self.controls.art.len(), |item| item.start);
+        self.items[i].start..end
+    }
+    // Geometry and styles have already been checked by render(). A clock
+    // update or a new search result generally changes just one or two spots.
+    // Fall back to one composed frame for effects or a larger layout change.
+    pub fn damage<'a>(&self, old: &Scene, areas: &'a mut [Bounds]) -> Option<&'a [Bounds]> {
+        if self.base.art.len() != old.base.art.len() {
+            return None;
+        }
+        let mut n = 0;
+        for (a, b) in self.base.art.iter().zip(&old.base.art) {
+            if a == b {
+                continue;
+            }
+            match (a, b) {
+                (Art::Readout(..), Art::Readout(..)) => continue,
+                (Art::Text(r, ..), Art::Text(prev, ..)) if r == prev => {
+                    *areas.get_mut(n)? = *r;
+                    n += 1;
+                }
+                _ => return None,
+            }
+        }
+        for (i, (a, b)) in self.items.iter().zip(&old.items).enumerate() {
+            if a.slot() != b.slot() {
+                return None;
+            }
+            if self.controls.art[self.content(i)] != old.controls.art[old.content(i)] {
+                *areas.get_mut(n)? = a.rect;
+                n += 1;
+            }
+        }
+        Some(&areas[..n])
+    }
+
     fn item(
         &mut self,
         rect: Bounds,
-        name: impl Into<String>,
+        name: impl Into<Caption>,
         style: Style,
         click: Click,
     ) -> &mut BlockArt {
@@ -499,18 +652,18 @@ impl Scene {
             name: name.into(),
             style,
             click,
-            body: BlockArt::default(),
-            drag: None,
+            start: self.controls.art.len(),
         });
-        &mut self.items.last_mut().unwrap().body
+        &mut self.controls
     }
-    fn button(&mut self, rect: Bounds, label: &str, style: Style, click: Click) {
+    fn button(&mut self, rect: Bounds, label: impl Into<Caption>, style: Style, click: Click) {
+        let label = label.into();
         let color = match style {
             Primary | Danger => INK,
             Flat => YELLOW,
             _ => TEXT,
         };
-        self.item(rect, label, style, click).mid(
+        self.item(rect, label.clone(), style, click).mid(
             [5, 0, rect[2] - 10, rect[3]],
             Bold,
             15,
@@ -518,7 +671,14 @@ impl Scene {
             label,
         );
     }
-    fn icon(&mut self, rect: Bounds, name: &str, icon: Mark, style: Style, click: Click) {
+    fn icon(
+        &mut self,
+        rect: Bounds,
+        name: impl Into<Caption>,
+        icon: Mark,
+        style: Style,
+        click: Click,
+    ) {
         let c = if style == Flat { DIM } else { TEXT };
         self.item(rect, name, style, click).icon(
             (rect[2] - 18) / 2,
@@ -528,17 +688,25 @@ impl Scene {
             c,
         );
     }
-    fn labeled(&mut self, b: Bounds, icon: Mark, label: &str, style: Style, click: Click) {
+    fn labeled(
+        &mut self,
+        b: Bounds,
+        icon: Mark,
+        label: impl Into<Caption>,
+        style: Style,
+        click: Click,
+    ) {
         let c = match style {
             Primary | Danger => INK,
             Flat => YELLOW,
             _ => TEXT,
         };
-        let body = self.item(b, label, style, click);
+        let label = label.into();
+        let body = self.item(b, label.clone(), style, click);
         body.icon(13, (b[3] - 17) / 2, 17, icon, c);
         body.text([40, 0, b[2] - 46, b[3]], Bold, 15, c, label);
     }
-    fn heading(&mut self, title: &str, subtitle: impl Into<String>) {
+    fn heading(&mut self, title: impl Into<Caption>, subtitle: impl Into<Caption>) {
         self.icon([23, 76, 35, 35], "Back", Mark::Back, Outline, Return);
         self.base.text([72, 68, 460, 48], Heavy, 28, TEXT, title);
         self.base
@@ -606,19 +774,33 @@ impl Scene {
         self.base
             .art
             .push(Art::Hashes([x + w - 92, y + 35, 62, 9], LINE));
+        self.base.text(
+            [x + 30, y + 61, w - 60, 45],
+            Heavy,
+            27,
+            TEXT,
+            d.title.clone(),
+        );
         self.base
-            .text([x + 30, y + 61, w - 60, 45], Heavy, 27, TEXT, &d.title);
-        self.base
-            .para([x + 32, y + 124, w - 64, h - 220], 16, TEXT, &d.body);
+            .para([x + 32, y + 124, w - 64, h - 220], 16, TEXT, d.body.clone());
         self.button([x + 32, y + h - 76, 143, 44], "Cancel", Outline, Reject);
         self.button(
             [x + w - 254, y + h - 76, 222, 44],
-            &d.label,
+            d.label.clone(),
             if d.danger { Danger } else { Primary },
             d.action.clone(),
         );
     }
-    fn hero(&mut self, bounds: Bounds, kicker: &str, title: &str, subtitle: &str, mark: Mark) {
+    fn hero(
+        &mut self,
+        bounds: Bounds,
+        kicker: impl Into<Caption>,
+        title: impl Into<Caption>,
+        subtitle: impl Into<Caption>,
+        mark: Mark,
+    ) {
+        let (kicker, title, subtitle) = (kicker.into(), title.into(), subtitle.into());
+        let readout = [&*title, ". ", &*kicker, ". ", &*subtitle].concat();
         let [x, y, w, h] = bounds;
         let start = self.base.art.len();
         self.base.art.push(Art::Hero(bounds));
@@ -639,8 +821,7 @@ impl Scene {
         );
         self.base
             .text([x + 28, y + h - 58, w - 333, 36], Bold, 16, INK, subtitle);
-        self.base
-            .readout(start, bounds, format!("{title}. {kicker}. {subtitle}"));
+        self.base.readout(start, bounds, readout);
     }
     fn dashboard(&mut self, s: &State, width: i32) {
         let v = &s.view;
@@ -649,8 +830,8 @@ impl Scene {
         let q = v.queue();
         let active = f.link == Link::Joined;
         let pending = v.book.ledger.pending.and_then(|id| p.row(id));
-        let status = if let Some(row) = pending.filter(|_| v.status == Status::Joining) {
-            format!("Trying {}", row.name())
+        let status: Caption = if let Some(row) = pending.filter(|_| v.status == Status::Joining) {
+            format!("Trying {}", row.name()).into()
         } else if v.status == Status::Unresolved {
             "Previous request still unresolved".into()
         } else if f.link == Link::Unavailable {
@@ -667,22 +848,24 @@ impl Scene {
             .checked
             .filter(|(when, _)| active && v.time.awake.saturating_sub(*when) <= 132)
         {
-            format!(
-                "{}   ·   {}",
-                k.text(),
-                age(v.time.awake.saturating_sub(when))
-            )
+            let elapsed = v.time.awake.saturating_sub(when);
+            self.refresh_in(if elapsed < 60 {
+                5.min(60 - elapsed)
+            } else {
+                (60 - elapsed % 60).min(133 - elapsed)
+            });
+            format!("{}   ·   {}", k.text(), age(elapsed)).into()
         } else if active {
             "Wi-Fi connected   ·   Internet unchecked".into()
         } else {
             v.status.text().into()
         };
-        let kick = match f.link {
+        let kick: Caption = match f.link {
             Link::Joined => {
                 let cost = f.current.as_ref().map(|k| f.cost(k)).unwrap_or_default();
                 match cost {
-                    Cost::Free => format!("CONNECTED   /   {}% SIGNAL", f.signal),
-                    _ => format!("CONNECTED   /   {}", cost.label().to_uppercase()),
+                    Cost::Free => format!("CONNECTED   /   {}% SIGNAL", f.signal).into(),
+                    _ => format!("CONNECTED   /   {}", cost.label().to_ascii_uppercase()).into(),
                 }
             }
             Link::Changing => "WI-FI   /   JOINING".into(),
@@ -710,9 +893,9 @@ impl Scene {
         }
         self.hero(
             [24, 78, width - 48, 204],
-            &kick,
-            &label(f),
-            &status,
+            kick,
+            label(f),
+            status,
             if active { Mark::Wifi } else { Mark::Alert },
         );
         let right = width - 24;
@@ -738,8 +921,13 @@ impl Scene {
                 } else {
                     24
                 };
-                self.base
-                    .text([x + 20, 282, 49, 60], Code, 22, TEXT, counts[i].to_string());
+                self.base.text(
+                    [x + 20, 282, 49, 60],
+                    Code,
+                    22,
+                    TEXT,
+                    number(counts[i], false),
+                );
                 self.base
                     .text([x + 20 + offset, 282, 88, 60], Normal, 14, DIM, *name);
             }
@@ -849,6 +1037,7 @@ impl Scene {
             let name = row.name();
             let signal = if f.fresh(v.time.awake) {
                 f.nearby
+                    .for_ssid(&row.key.choice.ssid)
                     .iter()
                     .find(|n| n.choice == row.key.choice)
                     .map_or(0, |n| n.signal)
@@ -867,7 +1056,7 @@ impl Scene {
                 Code,
                 14,
                 if current { YELLOW } else { DIM },
-                format!("{:02}", i + 1),
+                number(i + 1, true),
             );
             body.icon(
                 52,
@@ -877,7 +1066,7 @@ impl Scene {
                 ink,
             );
             let extra = if list >= 565 { 124 } else { 0 };
-            body.text([86, 0, list - 292 - extra, 56], Bold, 16, TEXT, &name);
+            body.text([86, 0, list - 292 - extra, 56], Bold, 16, TEXT, name);
             if extra != 0 {
                 body.text(
                     [list - 318, 0, 116, 56],
@@ -935,6 +1124,9 @@ impl Scene {
     fn refresh_button(&mut self, v: &View, r: Bounds) {
         let left = v.scan_after.saturating_sub(v.time.awake);
         if left > 0 || v.scanning {
+            if !v.scanning {
+                self.refresh_in(left.min(5));
+            }
             self.base.right(
                 r,
                 Mono,
@@ -948,25 +1140,20 @@ impl Scene {
             );
         } else {
             let title = if let Some(at) = v.facts.scanned.filter(|_| v.facts.fresh(v.time.awake)) {
+                self.refresh_in(5);
                 format!("Refresh · {}", age(v.time.awake.saturating_sub(at)))
             } else {
                 "Refresh nearby".into()
             };
-            self.labeled(
-                r,
-                Mark::Refresh,
-                &title,
-                Muted,
-                Apply(Action::Refresh, None),
-            );
+            self.labeled(r, Mark::Refresh, title, Muted, apply(Action::Refresh, None));
         }
     }
     fn recovery(&mut self, s: &State, x: i32, width: i32) {
         let v = &s.view;
         let p = &v.book.policy;
         let q = v.queue();
-        let count = q.counts().1;
-        let ready = if !v.facts.fresh(v.time.awake) {
+        let (_, count, backup) = q.summary();
+        let ready: Caption = if !v.facts.fresh(v.time.awake) {
             "Backup count unknown".into()
         } else if p.hosts.is_some()
             && !p.rows.iter().any(|r| {
@@ -985,7 +1172,7 @@ impl Scene {
             match count {
                 0 => "No backups ready".into(),
                 1 => "1 backup ready".into(),
-                _ => format!("{count} backups ready"),
+                _ => format!("{count} backups ready").into(),
             }
         };
         let armed = p.armed;
@@ -1005,7 +1192,7 @@ impl Scene {
         self.base
             .text([x + 51, 382, width - 110, 36], Bold, 20, TEXT, heading);
         let outside = v.facts.link == Link::Joined && p.current(&v.facts).is_none();
-        let right = if v.status == Status::Unresolved {
+        let right: Caption = if v.status == Status::Unresolved {
             "Request unresolved".into()
         } else if outside && !armed {
             "Outside your order".into()
@@ -1014,11 +1201,12 @@ impl Scene {
                 Status::Healthy | Status::Idle | Status::Limited => ready,
                 Status::Joining => v.book.ledger.pending.map_or_else(
                     || v.status.text().into(),
-                    |id| format!("Choice {} of {}", p.rank(id), p.rows.len()),
+                    |id| format!("Choice {} of {}", p.rank(id), p.rows.len()).into(),
                 ),
-                Status::Waiting => q.next().map_or("Waiting for Windows".into(), |r| {
-                    format!("Next up   →   {}", r.name())
-                }),
+                Status::Waiting => backup.map_or_else(
+                    || "Waiting for Windows".into(),
+                    |r| format!("Next up   →   {}", r.name()).into(),
+                ),
                 Status::Portal => "Waiting for you".into(),
                 Status::Unavailable => "Recovery on hold".into(),
                 Status::NeedConsent => "Needs your approval".into(),
@@ -1032,14 +1220,14 @@ impl Scene {
         } else {
             ready
         };
-        let next = if v.status == Status::Unresolved {
+        let next: Caption = if v.status == Status::Unresolved {
             "Check Windows Wi-Fi".into()
         } else if v.status == Status::Outside || (outside && !armed) {
             "Observing only".into()
         } else if !armed {
-            q.next().map_or_else(
+            backup.map_or_else(
                 || "Review your order".into(),
-                |r| format!("Would try   →   {}", r.name()),
+                |r| format!("Would try   →   {}", r.name()).into(),
             )
         } else if let Some(due) = v.until.filter(|_| {
             matches!(
@@ -1053,8 +1241,10 @@ impl Scene {
                     | Status::Late
             )
         }) {
-            format!("Recheck in {}s", due.saturating_sub(v.time.awake))
-        } else if let Some(r) = q.next() {
+            let left = due.saturating_sub(v.time.awake);
+            self.refresh_in(left.min(1));
+            format!("Recheck in {left}s").into()
+        } else if let Some(r) = backup {
             format!(
                 "{}   →   {}",
                 if v.status == Status::Portal {
@@ -1064,6 +1254,7 @@ impl Scene {
                 },
                 r.name()
             )
+            .into()
         } else if p.rows.len() == 1 && p.current(&v.facts).is_some() {
             "Reconnect on return".into()
         } else if !v.facts.fresh(v.time.awake) {
@@ -1071,7 +1262,7 @@ impl Scene {
         } else {
             "Nothing to try yet".into()
         };
-        let summary = format!("{heading}. {right}. {next}");
+        let summary = [heading, ". ", &right, ". ", &next].concat();
         self.base
             .para([x + 22, 426, width - 44, 44], 15, DIM, right);
         self.base
@@ -1092,13 +1283,7 @@ impl Scene {
         } else {
             self.labeled(primary, Mark::Play, "Turn on recovery", Primary, AskArm);
         }
-        if let Some(offer) = v
-            .offer
-            .filter(|o| q.next().is_some_and(|r| r.id == o.target))
-        {
-            let Some(target) = p.row(offer.target) else {
-                return;
-            };
+        if let Some((offer, target)) = v.offer.zip(backup).filter(|(o, r)| o.target == r.id) {
             let name = target.name();
             let note = if v.demo {
                 "This changes the sample connection only. Your Windows connection stays untouched."
@@ -1107,7 +1292,7 @@ impl Scene {
             };
             self.button(
                 other,
-                &format!("Try {name} now"),
+                format!("Try {name} now"),
                 Outline,
                 confirm(
                     format!("Try {name} once?"),
@@ -1119,7 +1304,7 @@ impl Scene {
                     ),
                     "Try once",
                     false,
-                    Apply(Action::Try(offer), Some(Dash)),
+                    apply(Action::Try(offer), Some(Dash)),
                 ),
             );
         } else if v.status == Status::Ambiguous {
@@ -1179,7 +1364,7 @@ impl Scene {
                 [24, 162 + 75 * i as i32, 708, 70],
                 format!("{name}. {note}. Use this sample."),
                 class,
-                Apply(Action::SampleJoin(i), Some(Dash)),
+                apply(Action::SampleJoin(i), Some(Dash)),
             );
             body.icon(16, 25, 20, Mark::Wifi, if current { YELLOW } else { TEXT });
             body.text([54, 0, 356, 69], Bold, 17, TEXT, name);
@@ -1235,7 +1420,7 @@ impl Scene {
         .iter()
         .enumerate()
         {
-            self.jump(154 + 68 * i as i32, title, note, Sample(i));
+            self.jump(154 + 68 * i as i32, title, *note, Sample(i));
         }
     }
     fn welcome(&mut self, s: &State) {
@@ -1309,12 +1494,12 @@ impl Scene {
             };
             let body = self.item(
                 [24, 223 + (i - start) as i32 * 58, 708, 55],
-                &d.name,
+                d.name.clone(),
                 if selected { Accent } else { Tile },
                 click,
             );
             body.icon(20, 17, 21, Mark::Wifi, YELLOW);
-            body.text([59, 0, 545, 54], Bold, 16, TEXT, &d.name);
+            body.text([59, 0, 545, 54], Bold, 16, TEXT, d.name.clone());
             body.right(
                 [597, 0, 91, 54],
                 Code,
@@ -1347,7 +1532,7 @@ impl Scene {
             Mark::Refresh,
             "Refresh",
             Primary,
-            Apply(Action::Discover, None),
+            apply(Action::Discover, None),
         );
     }
     fn add(&mut self, s: &State, width: i32) {
@@ -1419,7 +1604,7 @@ impl Scene {
             Code,
             14,
             YELLOW,
-            format!("{:02}", rows.len()),
+            number(rows.len(), true),
         );
         self.base.readout(
             start,
@@ -1435,7 +1620,12 @@ impl Scene {
             Muted,
             FindProfiles,
         );
-        self.item([x + 40, 314, 254, 23], &s.saved.text, Search, FindProfiles);
+        self.item(
+            [x + 40, 314, 254, 23],
+            s.saved.text.clone(),
+            Search,
+            FindProfiles,
+        );
         if !s.saved.text.is_empty() {
             self.icon(
                 [right - 39, 304, 39, 42],
@@ -1462,7 +1652,7 @@ impl Scene {
         // the labels and the first eligible backup instead of cloning keys.
         let order = s.dragging.as_ref().unwrap_or(&s.draft);
         let mut rows = order.iter().filter_map(|id| policy.row(*id));
-        let total = rows.clone().count();
+        let total = order.len();
         self.heading(
             "Recovery order",
             if total == 0 {
@@ -1513,31 +1703,21 @@ impl Scene {
         for (i, r) in rows.clone().enumerate().skip(start).take(ORDER_PAGE) {
             let y = 160 + 59 * (i - start) as i32;
             let reason = row_state(&q, r);
-            let label = format!("{}, position {} of {}, {}", r.name(), i + 1, total, reason);
-            let body = self.item([24, y, 592, 54], label, Tile, Go(Details(r.id)));
+            let name = r.name();
+            let label = format!("{name}, position {} of {total}, {reason}", i + 1);
+            let up = (i > 0).then(|| format!("Move {name} up"));
+            let down = (i + 1 < total).then(|| format!("Move {name} down"));
+            let body = self.item([24, y, 592, 54], label, Tile, NetworkRow(r.id, i));
             body.icon(13, 19, 16, Mark::Grip, DIM);
-            body.text([48, 0, 38, 53], Code, 16, YELLOW, format!("{:02}", i + 1));
-            body.text([92, 0, 272, 53], Bold, 17, TEXT, r.name());
+            body.text([48, 0, 38, 53], Code, 16, YELLOW, number(i + 1, true));
+            body.text([92, 0, 272, 53], Bold, 17, TEXT, name);
             body.right([373, 0, 190, 53], Normal, 15, DIM, reason);
             body.icon(568, 20, 14, Mark::Forward, DIM);
-            self.items.last_mut().unwrap().drag = Some(i);
-            if i > 0 {
-                self.icon(
-                    [623, y, 51, 54],
-                    &format!("Move {} up", r.name()),
-                    Mark::Up,
-                    Outline,
-                    Move(i, -1),
-                );
+            if let Some(label) = up {
+                self.icon([623, y, 51, 54], label, Mark::Up, Outline, Move(i, -1));
             }
-            if i + 1 < total {
-                self.icon(
-                    [681, y, 51, 54],
-                    &format!("Move {} down", r.name()),
-                    Mark::Down,
-                    Outline,
-                    Move(i, 1),
-                );
+            if let Some(label) = down {
+                self.icon([681, y, 51, 54], label, Mark::Down, Outline, Move(i, 1));
             }
         }
         self.base.text(
@@ -1545,10 +1725,10 @@ impl Scene {
             Bold,
             15,
             YELLOW,
-            rows.find(|row| q.backup(row).is_ok())
-                .map_or("No eligible backup in this snapshot".into(), |r| {
-                    format!("Next eligible backup   →   {}", r.name())
-                }),
+            rows.find(|row| q.backup(row).is_ok()).map_or_else(
+                || "No eligible backup in this snapshot".into(),
+                |r| format!("Next eligible backup   →   {}", r.name()),
+            ),
         );
         self.button([24, 510, 121, 44], "Cancel", Outline, Go(Dash));
         self.labeled(
@@ -1560,7 +1740,15 @@ impl Scene {
         );
         self.button([529, 510, 203, 44], "Save order", Primary, Save);
     }
-    fn toggle(&mut self, y: i32, title: &str, note: &str, on: bool, click: Click) {
+    fn toggle(
+        &mut self,
+        y: i32,
+        title: &'static str,
+        note: impl Into<Caption>,
+        on: bool,
+        click: Click,
+    ) {
+        let note = note.into();
         let body = self.item(
             [24, y, 708, 68],
             format!("{title}, {}. {note}", if on { "on" } else { "off" }),
@@ -1571,7 +1759,8 @@ impl Scene {
         body.text([3, 31, 623, 27], Normal, 14, DIM, note);
         body.art.push(Art::Switch(665, 23, on));
     }
-    fn jump(&mut self, y: i32, title: &str, note: &str, click: Click) {
+    fn jump(&mut self, y: i32, title: &'static str, note: impl Into<Caption>, click: Click) {
+        let note = note.into();
         let body = self.item(
             [24, y, 708, 68],
             format!("{title}. {note}"),
@@ -1596,13 +1785,21 @@ impl Scene {
         } else {
             format!("    /    {reason}")
         };
+        let elapsed = v.time.utc.saturating_sub(r.witnessed);
+        let unit = match elapsed {
+            0..60 => 30,
+            60..3600 => 60,
+            3600..DAY => 3600,
+            _ => DAY,
+        };
+        self.refresh_in(unit - elapsed % unit);
         self.heading(
-            &r.name(),
+            r.name(),
             format!(
                 "{}    /    {}    /    Approved {}{suffix}",
                 r.key.choice.security(),
                 cost.label(),
-                age(v.time.utc.saturating_sub(r.witnessed))
+                age(elapsed)
             ),
         );
         self.base.text(
@@ -1665,13 +1862,9 @@ impl Scene {
         }
     }
     fn preview(&mut self, s: &State) {
-        let v = s.frozen.as_ref().unwrap_or(&s.view);
-        let mut tried = v.tried.clone();
-        tried.extend_from_slice(&s.failed);
-        let q = Queue {
-            tried: &tried,
-            ..v.queue()
-        };
+        let v = s.frozen.as_deref().unwrap_or(&s.view);
+        let failed = v.tried.get(s.tried_before..).unwrap_or_default();
+        let q = v.queue();
         self.heading("Preview an outage",format!("Offline simulation   /   Snapshot at {} UTC   /   Your connection stays untouched.",clock(v.time.utc)));
         self.base.fill([24, 158, 708, 85], YELLOW);
         self.base.icon(602, 175, 52, Mark::Pulse, INK);
@@ -1684,7 +1877,7 @@ impl Scene {
             Code,
             13,
             INK,
-            if s.failed.is_empty() {
+            if failed.is_empty() {
                 "IF THE CURRENT CONNECTION FAILS"
             } else {
                 "IF THAT BACKUP ALSO FAILS"
@@ -1704,7 +1897,7 @@ impl Scene {
         let start = self.pager(s.offset, q.policy.rows.len(), 5, 584, 78);
         for (i, r) in q.policy.rows.iter().enumerate().skip(start).take(5) {
             let y = 253 + 46 * (i - start) as i32;
-            let (meaning, col) = if s.failed.contains(&r.key.choice) {
+            let (meaning, col) = if failed.contains(&r.key.choice) {
                 ("Simulated failure", RED)
             } else if Some(r.id) == next.map(|n| n.id) {
                 ("Try next", YELLOW)
@@ -1716,21 +1909,21 @@ impl Scene {
                 }
             };
             self.base
-                .text([31, y, 48, 46], Code, 15, DIM, format!("{:02}", i + 1));
+                .text([31, y, 48, 46], Code, 15, DIM, number(i + 1, true));
             self.base.text([82, y, 333, 46], Bold, 16, TEXT, r.name());
             self.base.right([421, y, 293, 46], Bold, 15, col, meaning);
             self.base.fill([24, y + 45, 708, 1], LINE);
         }
         self.button([24, 508, 134, 44], "Close", Outline, Return);
-        if !s.failed.is_empty() {
+        if !failed.is_empty() {
             self.button([175, 508, 164, 44], "Start over", Outline, Reset);
         }
         if let Some(r) = next {
             self.button(
                 [419, 508, 313, 44],
-                &format!("What if {} fails?", r.name()),
+                format!("What if {} fails?", r.name()),
                 Primary,
-                Fail(r.key.choice.clone()),
+                Fail(r.id),
             );
         }
     }
@@ -1738,7 +1931,7 @@ impl Scene {
     fn history(&mut self, s: &State) {
         let export = s.page == Export;
         let v = if export {
-            s.frozen.as_ref().unwrap_or(&s.view)
+            s.frozen.as_deref().unwrap_or(&s.view)
         } else {
             &s.view
         };
@@ -1751,6 +1944,9 @@ impl Scene {
             },
         );
         let list = &v.book.history;
+        if !export && !list.is_empty() {
+            self.refresh_in(DAY - v.time.utc % DAY);
+        }
         let start = self.pager(s.offset, list.len(), 7, 584, 75);
         if list.is_empty() {
             self.base
@@ -1765,14 +1961,19 @@ impl Scene {
         }
         for (i, e) in list.iter().rev().enumerate().skip(start).take(7) {
             let y = 156 + 47 * (i - start) as i32;
-            self.base
-                .text([29, y, 90, 47], Mono, 15, DIM, incident_time(e, v.time.utc));
+            self.base.text(
+                [29, y, 90, 47],
+                Mono,
+                15,
+                DIM,
+                incident_time(e, v.time.utc).to_string(),
+            );
             self.base.text(
                 [123, y, 107, 47],
                 Code,
                 14,
                 if e.rank == 0 { DIM } else { YELLOW },
-                rank_text(e),
+                rank_text(e).to_string(),
             );
             let (symbol, color) = match e.event {
                 Event::Lost
@@ -1862,7 +2063,7 @@ impl Scene {
                         "Launch quietly in the system tray. This does not arm recovery."
                     },
                     on,
-                    Apply(Action::Startup(!on), None),
+                    apply(Action::Startup(!on), None),
                 );
             } else {
                 self.base.text(
@@ -1935,7 +2136,7 @@ impl Scene {
             self.base.fill([190, y, 539, 44], PANEL2);
             self.item(
                 [203, y + 10, 512, 25],
-                p.hosts.as_ref().map_or("", |h| h[i].as_str()),
+                p.hosts.as_ref().map(|h| h[i].clone()).unwrap_or_default(),
                 Field,
                 Reject,
             );
@@ -1992,6 +2193,7 @@ impl Scene {
         if let Some(label) = hold {
             self.base.right(b, Bold, 15, DIM, label);
         } else if v.test_after > v.time.awake {
+            self.refresh_in((v.test_after - v.time.awake).min(5));
             self.base.right(
                 b,
                 Mono,
@@ -2017,7 +2219,7 @@ impl Scene {
                     format!("{}\n{}\n\n{detail}", hosts[0], hosts[1]),
                     "Check both hosts",
                     false,
-                    Apply(Action::Check(id, v.book.policy.revision), None),
+                    apply(Action::Check(id, v.book.policy.revision), None),
                 ),
             );
         }
@@ -2027,7 +2229,7 @@ impl Scene {
         let v = &s.view;
         let p = &v.book.policy;
         let q = v.queue();
-        let (here, ready) = q.counts();
+        let (here, ready, _) = q.summary();
         self.heading(
             "Turn on recovery",
             if v.demo {

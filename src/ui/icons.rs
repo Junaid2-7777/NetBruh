@@ -62,6 +62,10 @@ impl Mark {
 
 impl Canvas {
     pub(super) unsafe fn mark(&self, dc: HDC, x: i32, y: i32, d: i32, m: Mark, color: Color) {
+        // DT_NOCLIP permits a little overhang for font bearings.
+        if RectVisible(dc, &self.rect([x - 3, y - 3, d + 6, d + 6])) == 0 {
+            return;
+        }
         let (lucide, system) = m.glyph();
         let old = SelectObject(dc, self.font(Font::Glyph, d));
         let glyph = if self.use_lucide() { lucide } else { system };

@@ -1,6 +1,7 @@
 //! Single-writer recovery state. Effects are proposals. The worker re-reads
 //! Windows state and durably reserves each action before it can leave the process.
 use crate::{book::*, model::*};
+use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Check {
@@ -147,7 +148,7 @@ struct Incident {
     since: Option<u64>,
     stable: Option<u64>,
     attention: bool,
-    tried: Vec<Choice>,
+    tried: Tried,
     backoff: usize,
     retry_at: u64,
     failed_at: Option<u64>,
@@ -182,7 +183,7 @@ pub struct Engine {
     next_slot: u64,
     next_check: u64,
     observed: bool,
-    last_key: Option<Binding>,
+    last_key: Option<Arc<Binding>>,
 }
 
 impl Engine {
@@ -238,7 +239,7 @@ impl Engine {
         }
     }
 
-    pub fn tried(&self) -> &[Choice] {
+    pub fn tried(&self) -> &Tried {
         &self.incident.tried
     }
 
@@ -319,7 +320,8 @@ impl Engine {
                 {
                     self.incident = Incident::default();
                     self.dropped = Some((r.key.choice.clone(), now));
-                    b.log(t.utc, Event::Lost, Some(r.id));
+                    let id = r.id;
+                    b.log(t.utc, Event::Lost, Some(id));
                 }
             } else if f.link == Link::Joined {
                 self.dropped = None;
@@ -344,7 +346,8 @@ impl Engine {
             self.invalidate();
             self.checked = Some((now, ResultKind::Captive));
             if b.policy.armed {
-                b.log(t.utc, Event::Portal, b.policy.current(f).map(|r| r.id));
+                let current = b.policy.current(f).map(|r| r.id);
+                b.log(t.utc, Event::Portal, current);
             }
         }
         if let Some(r) = b.policy.current(f) {
@@ -391,10 +394,12 @@ impl Engine {
                 b.ledger.pending = Some(id);
                 self.join_times.retain(|s| t.awake < *s + 120);
                 self.join_times.push(t.awake);
-                b.ledger.joins.push(t.utc);
-                if b.ledger.joins.len() > 3 {
-                    b.ledger.joins.remove(0);
-                }
+                let previous = &b.ledger.joins;
+                b.ledger.joins = previous[previous.len().saturating_sub(2)..]
+                    .iter()
+                    .copied()
+                    .chain(std::iter::once(t.utc))
+                    .collect();
                 // A durable reservation keeps a crash from refunding a token.
                 // Only the Windows call site can report an actual request.
             }
@@ -461,11 +466,12 @@ impl Engine {
 
     pub fn complete(&mut self, b: &mut Book, id: Id, kind: Check, result: Outcome, t: Time) {
         self.probing = false;
-        let Some(row) = b.policy.rows.iter_mut().find(|r| r.id == id) else {
+        let Some(index) = b.policy.rows.iter().position(|r| r.id == id) else {
             return;
         };
-        let calibrated = row.calibrated(t.utc);
-        if calibrated || result.echoes == [true, true] {
+        let calibrated = b.policy.rows[index].calibrated(t.utc);
+        if (calibrated && result.echoes.contains(&true)) || result.echoes == [true, true] {
+            let row = &mut b.policy_mut().rows[index];
             for (stamp, ok) in row.echoes.iter_mut().zip(result.echoes) {
                 if ok {
                     *stamp = t.utc;
@@ -545,10 +551,16 @@ impl Engine {
     pub fn arm_offline(&mut self) {
         self.explicit_start = true;
     }
-    pub fn fresh_list(&mut self, previous: &[Visible], q: &Queue<'_>) {
-        self.scanning = None;
+    pub fn backing_off(&self, now: u64) -> bool {
+        self.incident.retry_at > now
+    }
+    pub fn fresh_list(&mut self, previous: &Nearby, q: &Queue<'_>) {
         if let Some(row) = q.next() {
-            if !previous.iter().any(|v| v.choice == row.key.choice) {
+            if !previous
+                .for_ssid(&row.key.choice.ssid)
+                .iter()
+                .any(|v| v.choice == row.key.choice)
+            {
                 self.incident.retry_at = 0;
             }
         }
@@ -605,7 +617,8 @@ impl Engine {
                         .is_some_and(|(at, k)| k.positive() && now <= at + 132))
             {
                 self.incident = Incident::default();
-                b.log(t.utc, Event::Stable, b.policy.current(f).map(|r| r.id));
+                let current = b.policy.current(f).map(|r| r.id);
+                b.log(t.utc, Event::Stable, current);
             } else if !self.incident.attention
                 && self.incident.stable.is_none()
                 && now >= since + 900
@@ -776,7 +789,7 @@ impl Engine {
                     if !f.fresh(now) || f.scanned.is_none_or(|s| s < *at) {
                         return self.scan(now);
                     }
-                    let present = f.nearby.iter().any(|n| n.choice.ssid == lost.ssid);
+                    let present = !f.nearby.for_ssid(&lost.ssid).is_empty();
                     if present && !b.policy.retry_ambiguous {
                         self.ambiguous = true;
                         b.log(t.utc, Event::Ambiguous, None);
@@ -839,7 +852,7 @@ impl Engine {
             [30, 60, 120, 300][self.incident.backoff]
         };
         self.incident.backoff = (self.incident.backoff + 1).min(3);
-        self.incident.tried.clear();
+        self.incident.tried.truncate(0);
         self.incident.retry_at = now + wait;
         self.wait(
             if self.incident.attention {
@@ -851,15 +864,20 @@ impl Engine {
         )
     }
 
-    pub fn wake_in(&self, now: u64) -> u64 {
+    pub fn wake_in(&self, now: u64, checks: bool) -> u64 {
         let mut delay = 120;
         for when in [
             self.until,
-            self.scanning,
-            self.incident.since.map(|s| s + 900),
-            self.incident.stable.map(|s| s + 240),
-            self.paid_at.map(|s| s + 1800),
-            Some(self.next_check),
+            self.incident
+                .since
+                .filter(|_| !self.incident.attention && self.incident.stable.is_none())
+                .map(|s| s + 900),
+            self.incident
+                .stable
+                .filter(|_| self.incident.since.is_some())
+                .map(|s| s + 240),
+            self.paid_at.filter(|_| !self.reminded).map(|s| s + 1800),
+            checks.then_some(self.next_check),
         ]
         .into_iter()
         .flatten()

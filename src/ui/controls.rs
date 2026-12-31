@@ -33,7 +33,7 @@ unsafe fn child(parent: HWND, class: *const u16, value: &str, flags: u32, id: us
     CreateWindowExW(
         0,
         class,
-        wide(value).as_ptr(),
+        paint::terminated(value, &mut [0; 257]).as_ptr(),
         WS_CHILD | flags,
         0,
         0,
@@ -54,16 +54,25 @@ impl<D: Driver> App<D> {
             if i < resume {
                 continue;
             }
-            let usage;
-            let (bounds, text) = match art {
+            let mut usage;
+            let (bounds, text): (&_, &str) = match art {
                 Art::Text(bounds, _, _, _, text, _) => (bounds, text),
                 Art::Readout(bounds, text, count) => {
                     resume = i + 1 + count;
                     (bounds, text)
                 }
                 Art::Meters(bounds) => {
-                    usage = self.canvas.usage.get().label();
-                    (bounds, &usage)
+                    // A kept meter is updated by its own sampler.
+                    let retained = self.labels.get(pos).is_some_and(|(old, _)| {
+                        matches!(self.scene.base.art.get(*old), Some(Art::Meters(_)))
+                    });
+                    let text = if retained {
+                        ""
+                    } else {
+                        usage = [0; 96];
+                        self.canvas.usage.get().label(&mut usage)
+                    };
+                    (bounds, text)
                 }
                 _ => continue,
             };
@@ -72,7 +81,7 @@ impl<D: Driver> App<D> {
                 if !matches!((previous, art), (Some(Art::Meters(_)), Art::Meters(_)))
                     && !matches!(previous, Some(Art::Text(_,_,_,_,value,_) | Art::Readout(_,value,_)) if value == text)
                 {
-                    SetWindowTextW(*h, wide(text).as_ptr());
+                    SetWindowTextW(*h, paint::terminated(text, &mut [0; 257]).as_ptr());
                 }
                 if moved
                     || !matches!(previous, Some(Art::Text(old,..) | Art::Readout(old,..) | Art::Meters(old)) if old == bounds)
@@ -106,7 +115,7 @@ impl<D: Driver> App<D> {
         for (i, item) in next.items.iter().enumerate() {
             let old = self.scene.items.get(i);
             let edit = item.style.is_edit();
-            let mut value = &item.name;
+            let mut value: &str = &item.name;
             if item.style == Style::Field {
                 if let Some(data) = &self.fields {
                     value = &data[field];
@@ -117,11 +126,19 @@ impl<D: Driver> App<D> {
             // Preserve the sidebar across pages. A control whose action can
             // change gets a fresh HWND so an old queued click cannot invoke it.
             let same = old.is_some_and(|prev| {
-                matches!((prev.style, item.style), (Style::Brand, Style::Brand))
-                    || (prev.style == Style::Search && item.style == Style::Search)
-                    || (matches!((prev.style, item.style), (Style::Nav(_), Style::Nav(_)))
-                        && prev.name == item.name)
-                    || (reflow && prev.style == item.style && prev.name == item.name)
+                use Click::*;
+                match (&prev.click, &item.click) {
+                    (Sidebar, Sidebar)
+                    | (Credit, Credit)
+                    | (Minimize, Minimize)
+                    | (Fullscreen, Fullscreen)
+                    | (Hide, Hide) => true,
+                    (Navigate(a), Navigate(b)) => a == b,
+                    _ => {
+                        (prev.style == Style::Search && item.style == Style::Search)
+                            || (reflow && prev.style == item.style && prev.name == item.name)
+                    }
+                }
             });
             if rebuild && !same {
                 if h == HOVER.get() {
@@ -156,7 +173,7 @@ impl<D: Driver> App<D> {
                     SetWindowSubclass(h, Some(button), 1, 0);
                 }
             } else if !edit && old.is_some_and(|prev| prev.name != item.name) {
-                SetWindowTextW(h, wide(value).as_ptr());
+                SetWindowTextW(h, paint::terminated(value, &mut [0; 257]).as_ptr());
             }
             if edit && (create || reflow) {
                 SendMessageW(
@@ -173,7 +190,7 @@ impl<D: Driver> App<D> {
             if create || reflow || old.is_some_and(|prev| prev.rect != item.rect) {
                 place(h, self.canvas.rect(item.rect));
             }
-            if item.drag.is_some() && item.drag == self.focus {
+            if item.slot().is_some() && item.slot() == self.focus {
                 wanted = Some(i);
             }
         }

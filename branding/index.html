@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; script-src 'unsafe-inline'">
-<title>NetBruh // Visual identity</title>
+<title>NetBruh · Visual identity</title>
 <style>
   :root {--ink:#0e0e11; --muted:#ababb5; --panel:#1c1c21; --rule:#39393f; --yellow:#ffe019; --red:#ff5047; --paper:#f5f5f4}
   *{box-sizing:border-box}
@@ -12,8 +12,8 @@
   main{width:min(1300px,94%);margin:0 auto;padding:clamp(14px,3vh,40px) 0 4rem}
   .bar,.right,.source,.strip,.meta{display:flex;align-items:center;justify-content:space-between;gap:1rem}
   .bar{padding:0 0 1.1rem;border-bottom:1px solid var(--rule)}
-  h1{margin:0;font:italic 1000 clamp(1.6rem,3.4vw,3.1rem)/1 "Arial Black",sans-serif;letter-spacing:-.065em;color:var(--yellow);transform:skewX(-4deg)}
-  h1 b{color:var(--red);margin-left:.22em;letter-spacing:-.01em}
+  h1{display:flex;align-items:center;gap:.32em;margin:0;font:italic 1000 clamp(1.6rem,3.4vw,3.1rem)/1 "Arial Black",sans-serif;letter-spacing:-.065em;color:var(--yellow);transform:skewX(-4deg)}
+  h1 img{display:block;width:1.18em;height:1.18em;object-fit:contain;transform:skewX(4deg)}
   .mono,small,.number,.meta,.strip a{font:600 13px/1.3 Consolas,monospace;letter-spacing:.045em;text-transform:uppercase}
   .mono{color:var(--muted)}
   button,a{color:inherit;cursor:pointer}
@@ -62,7 +62,7 @@
 </style>
 <main>
   <header class="bar">
-    <h1>NETBRUH<b>//</b></h1>
+    <h1><img src="NetBruh-compact.png" width="56" height="56" alt="">NetBruh</h1>
     <span class="mono">Current pair &nbsp; / &nbsp; 5 studies</span>
     <div class="right" role="group" aria-label="Background for the logo gallery">
       <span class="mono">Background</span>
@@ -88,14 +88,14 @@
   <section class="strip">
     <span class="mono" id="sizesLabel">Windows icon &nbsp; / &nbsp; px</span>
     <div class="sizes"></div>
-    <a href="../docs/product/desktop-preview.jpeg">Actual Windows preview ↗</a>
+    <a href="../docs/product/desktop-preview.png">Windows preview ↗</a>
   </section>
   <noscript>Open the <a href="NetBruh-portrait.png">portrait</a>, <a href="NetBruh-compact.png">Windows icon</a> or the five numbered PNGs in this folder to compare them without JavaScript.</noscript>
 </main>
 <script>
 const designs=[
- ["NetBruh-portrait","Current pair","The Big NetBruh Head wears a swept-back signal and a red J earring. The Small NetBruh Head puts three bold arcs above the grin for taskbar, tray and file icons."],
- ["01-signal-fade","Signal Fade","A spiky fade, patchy stubble and one raised eyebrow. The Wi-Fi cut stays readable in the header and the red streaks echo the wordmark."],
+ ["NetBruh-portrait","Current pair","The Big NetBruh Head wears a swept-back signal and a red J earring. The Small NetBruh Head puts three bold arcs above the grin for the sidebar, taskbar, tray and file icons."],
+ ["01-signal-fade","Signal Fade","A spiky fade, patchy stubble and one raised eyebrow. The Wi-Fi cut stays readable in the header and red streaks run through the shades."],
  ["02-hot-head","Hot Head","The signal takes over the entire haircut. A flat stare and a single red bandage give this compact mark its deadpan expression."],
  ["03-lag-spike","Lag Spike","A stepped mohawk and blocky red glasses take the face in an arcade direction. The strongest silhouette for a pixel-art treatment."],
  ["04-dead-zone","Dead Zone","Three huge arcs sweep back from the earring. The grin and lightning reflections make this the loudest option for a sticker or splash image."],

@@ -3,7 +3,6 @@ use crate::{book::*, engine::*, model::*, view::*};
 use std::sync::Arc;
 
 pub fn sample(t: Time) -> View {
-    let device = [1; 16];
     let mut view = View {
         demo: true,
         time: t,
@@ -12,22 +11,50 @@ pub fn sample(t: Time) -> View {
         startup: Some(true),
         ..View::default()
     };
-    let f = &mut view.facts;
-    f.adapter = Some(device);
-    f.devices = Arc::from([Device {
-        id: device,
-        name: "Sample Wi-Fi 6 adapter".into(),
-    }]);
-    f.link = Link::Joined;
-    f.addressed = true;
-    f.scanned = Some(t.awake.saturating_sub(12));
+    let book = &mut view.book;
+    let policy = book.policy_mut();
+    policy.armed = true;
+    policy.hosts = Some(Arc::new([
+        "cedar.example.net".into(),
+        "annex.example.org".into(),
+    ]));
+    view.facts = sample_facts(t, Some(policy));
+    policy.adapter = view.facts.adapter;
+    book.history_mut().reserve_exact(6);
+    for (ago, event, id) in [
+        (20520, Event::Armed, None),
+        (3700, Event::Lost, Some(2)),
+        (3640, Event::Request, Some(1)),
+        (3638, Event::Joined, Some(1)),
+        (3630, Event::Verified, Some(1)),
+        (3390, Event::Stable, Some(1)),
+    ] {
+        book.log(t.utc - ago, event, id);
+    }
+    view
+}
+
+fn sample_name(name: &str) -> Box<[u16]> {
+    let mut result = Vec::with_capacity(name.encode_utf16().count());
+    result.extend(name.encode_utf16());
+    result.into_boxed_slice()
+}
+
+fn sample_facts(t: Time, mut policy: Option<&mut Policy>) -> Facts {
+    let device = [1; 16];
+    let mut f = Facts {
+        adapter: Some(device),
+        devices: Arc::from([Device {
+            id: device,
+            name: "Sample Wi-Fi 6 adapter".into(),
+        }]),
+        link: Link::Joined,
+        addressed: true,
+        scanned: Some(t.awake.saturating_sub(12)),
+        ..Facts::default()
+    };
     let mut nearby = Vec::with_capacity(7);
     let mut profiles = Vec::with_capacity(20);
-    let book = Arc::make_mut(&mut view.book);
-    let p = &mut book.policy;
-    p.armed = true;
-    p.adapter = Some(device);
-    p.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
     for (n, (name, auth, signal)) in [
         ("Cedar", 9, 92),
         ("Annex", 7, 68),
@@ -41,43 +68,50 @@ pub fn sample(t: Time) -> View {
     .enumerate()
     {
         let choice = Choice {
-            ssid: name.as_bytes().to_vec(),
+            ssid: name.as_bytes().into(),
             auth,
             cipher: if auth == 1 { 0 } else { 4 },
             secured: auth != 1,
         };
-        let profile = if n < 4 {
-            name.encode_utf16().collect()
-        } else {
-            Vec::new()
-        };
+        if n >= 4 {
+            nearby.push(Visible {
+                choice,
+                profile: Box::default(),
+                signal,
+                possible: true,
+            });
+            continue;
+        }
+        let profile = sample_name(name);
         nearby.push(Visible {
             choice: choice.clone(),
             profile: profile.clone(),
             signal,
             possible: true,
         });
-        if n >= 4 {
-            continue;
-        }
         profiles.push(Profile {
             name: profile.clone(),
             scope: 2,
             cost: if n == 2 { Cost::Metered } else { Cost::Free },
         });
-        let key = Binding {
+        if n != 0 && policy.is_none() {
+            continue;
+        }
+        let key = Arc::new(Binding {
             adapter: device,
             profile,
             scope: 2,
             choice,
-        };
+        });
         if n == 0 {
-            f.current = Some(key.clone());
+            f.current = Some(Arc::clone(&key));
             f.signal = signal;
         }
-        let mut row = Row::new(n as u64 + 1, key, t.utc - 3 * DAY);
-        row.echoes = [t.utc - DAY, t.utc - 2 * DAY];
-        p.rows.push(row);
+        if let Some(p) = policy.as_deref_mut() {
+            let mut row = Row::new(n as u64 + 1, key, t.utc - 3 * DAY);
+            row.echoes = [t.utc - DAY, t.utc - 2 * DAY];
+            p.rows.push(row);
+        }
     }
     // Saved outside the sample's current range. These give the preview a
     // scrollable list without representing any real profiles or credentials.
@@ -100,7 +134,7 @@ pub fn sample(t: Time) -> View {
         "Workshop",
     ] {
         profiles.push(Profile {
-            name: name.encode_utf16().collect(),
+            name: sample_name(name),
             scope: if matches!(name, "Campus lab" | "North Campus") {
                 1
             } else {
@@ -111,23 +145,13 @@ pub fn sample(t: Time) -> View {
     }
     f.nearby = nearby.into();
     f.profiles = profiles.into();
-    for (ago, event, id) in [
-        (20520, Event::Armed, None),
-        (3700, Event::Lost, Some(2)),
-        (3640, Event::Request, Some(1)),
-        (3638, Event::Joined, Some(1)),
-        (3630, Event::Verified, Some(1)),
-        (3390, Event::Stable, Some(1)),
-    ] {
-        book.log(t.utc - ago, event, id);
-    }
-    view
+    f
 }
 
 fn sample_join(v: &mut View, index: usize, requested: bool) {
     // Rebuild only the fixture's radio observations. The user's in-memory
     // approvals, order, grants and event log survive a sample handoff.
-    let mut f = sample(v.time).facts;
+    let mut f = sample_facts(v.time, None);
     let Some(profile) = f.profiles.get(index) else {
         return;
     };
@@ -135,17 +159,17 @@ fn sample_join(v: &mut View, index: usize, requested: bool) {
         return;
     };
     f.signal = network.signal;
-    f.current = Some(Binding {
+    f.current = Some(Arc::new(Binding {
         adapter: [1; 16],
         profile: profile.name.clone(),
         scope: profile.scope,
         choice: network.choice.clone(),
-    });
+    }));
     f.scanned = Some(v.time.awake);
     v.facts = f;
     v.checked = None;
     v.until = None;
-    let book = Arc::make_mut(&mut v.book);
+    let book = &mut v.book;
     let id = book.policy.current(&v.facts).map(|r| r.id);
     if requested {
         book.log(v.time.utc, Event::Request, id);
@@ -171,11 +195,11 @@ pub fn change(v: &mut View, a: Action) {
             *v = sample(v.time);
             match i {
                 1 | 2 => {
-                    v.book = Arc::default();
+                    v.book = Book::default();
                     v.checked = None;
                     v.startup = Some(false);
                     if i == 2 {
-                        Arc::make_mut(&mut v.book).policy.adapter = v.facts.adapter;
+                        v.book.policy_mut().adapter = v.facts.adapter;
                     } else {
                         v.facts = Facts {
                             devices: v.facts.devices.clone(),
@@ -195,9 +219,10 @@ pub fn change(v: &mut View, a: Action) {
                         .facts
                         .nearby
                         .iter()
-                        .filter(|n| n.choice.ssid != b"Cedar")
+                        .filter(|n| n.choice.ssid.as_ref() != b"Cedar")
                         .cloned()
-                        .collect();
+                        .collect::<Vec<_>>()
+                        .into();
                     v.checked = None;
                     v.status = Status::Waiting;
                     v.until = Some(v.time.awake + 8);
@@ -218,7 +243,7 @@ pub fn change(v: &mut View, a: Action) {
                     v.facts.current = None;
                     v.facts.link = Link::Unavailable;
                     v.facts.scanned = None;
-                    v.facts.nearby = Arc::default();
+                    v.facts.nearby = Nearby::default();
                     v.facts.profiles = Arc::default();
                     v.facts.issue = Some(
                         "Windows blocked nearby access. Review Location permissions, then retry.",
@@ -246,7 +271,7 @@ pub fn change(v: &mut View, a: Action) {
         Action::SampleJoin(i) => sample_join(v, i, false),
         Action::SampleAccess => {
             if v.book.policy.adapter.is_some() {
-                v.facts = sample(v.time).facts;
+                v.facts = sample_facts(v.time, None);
                 v.note = Some("Sample location access restored. Windows settings are unchanged.");
             } else {
                 v.note = Some("Sample access is available. Choose an adapter to continue.");
@@ -254,13 +279,13 @@ pub fn change(v: &mut View, a: Action) {
         }
         Action::Edit(rev, c) => {
             let select = matches!(c, Change::Use(_));
-            let mut book = (*v.book).clone();
+            let mut book = v.book.clone();
             match edit(&mut book, &v.facts, v.time, rev, c, 100 + rev) {
                 Err(e) => v.note = Some(e),
                 Ok(()) => {
-                    v.book = Arc::new(book);
+                    v.book = book;
                     if select {
-                        v.facts = sample(v.time).facts;
+                        v.facts = sample_facts(v.time, None);
                     }
                     if !v.book.policy.armed {
                         v.checked = None;
@@ -291,8 +316,8 @@ pub fn change(v: &mut View, a: Action) {
                 v.note = Some("Review the connection and its data permissions before checking.");
                 return;
             }
-            let book = Arc::make_mut(&mut v.book);
-            if let Some(row) = book.policy.rows.iter_mut().find(|r| r.id == id) {
+            let book = &mut v.book;
+            if let Some(row) = book.policy_mut().rows.iter_mut().find(|r| r.id == id) {
                 row.echoes = [v.time.utc; 2];
                 v.checked = Some((v.time.awake, ResultKind::Good));
                 book.log(v.time.utc, Event::Calibrated, Some(id));
@@ -336,7 +361,7 @@ pub fn change(v: &mut View, a: Action) {
             if v.checked.is_none() {
                 v.checked = Some((v.time.awake, ResultKind::Good));
                 let id = r.id;
-                Arc::make_mut(&mut v.book).log(v.time.utc, Event::Verified, Some(id));
+                v.book.log(v.time.utc, Event::Verified, Some(id));
             }
             Status::Healthy
         }

@@ -1,5 +1,6 @@
 use crate::model::*;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 // Only closed categories can reach the incident log or the clipboard.
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,7 +78,7 @@ pub struct Entry {
 #[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Ledger {
     pub pending: Option<Id>,
-    pub joins: Vec<u64>,
+    pub joins: Arc<[u64]>,
     pub scan: Option<u64>,
     pub test: Option<u64>,
     pub slot: Option<u64>,
@@ -88,38 +89,60 @@ pub struct Ledger {
 
 #[derive(Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Book {
-    pub policy: Policy,
+    // Reserving a scan, join or check changes only the ledger. Keep
+    // approvals and incident history shared with the last durable view.
+    pub policy: Arc<Policy>,
     pub ledger: Ledger,
-    pub history: Vec<Entry>,
+    pub history: Arc<Vec<Entry>>,
 }
 
 impl Book {
+    pub fn policy_mut(&mut self) -> &mut Policy {
+        Arc::make_mut(&mut self.policy)
+    }
+    pub fn history_mut(&mut self) -> &mut Vec<Entry> {
+        Arc::make_mut(&mut self.history)
+    }
+
     pub fn valid(&self) -> bool {
         self.policy.valid()
             && self.history.len() <= 256
             && self.ledger.joins.len() <= 3
             && self.ledger.phase < 120
     }
+    // Appends prune future entries first, so the oldest/newest timestamps
+    // bound the whole log. No full history pass on routine wakeups.
+    pub fn prune_due(&self, utc: u64) -> bool {
+        self.history
+            .first()
+            .is_some_and(|e| utc.saturating_sub(e.at) >= 7 * DAY)
+            || self.history.last().is_some_and(|e| e.at > utc)
+    }
     pub fn prune(&mut self, utc: u64) {
-        self.history.retain(|e| e.at <= utc && utc - e.at < 7 * DAY);
+        self.history_mut()
+            .retain(|e| e.at <= utc && utc - e.at < 7 * DAY);
     }
     pub fn log(&mut self, utc: u64, event: Event, id: Option<Id>) {
-        self.prune(utc);
-        if self.history.len() == 256 {
-            self.history.remove(0);
+        if self.prune_due(utc) {
+            self.prune(utc);
         }
-        self.history.push(Entry {
+        let rank = id.map_or(0, |id| self.policy.rank(id));
+        let history = self.history_mut();
+        if history.len() == 256 {
+            history.remove(0);
+        }
+        history.push(Entry {
             at: utc - utc % 60,
             event,
-            rank: id.map_or(0, |id| self.policy.rank(id)),
+            rank,
         });
     }
     pub fn revise(&mut self) {
-        self.policy.revision = self.policy.revision.saturating_add(1);
+        self.policy_mut().revision = self.policy.revision.saturating_add(1);
     }
     pub fn retire(&mut self, id: Id, utc: u64) {
         if let Some(row) = self
-            .policy
+            .policy_mut()
             .rows
             .iter_mut()
             .find(|r| r.id == id && !r.retired)

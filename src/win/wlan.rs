@@ -7,7 +7,7 @@ use std::{
     mem::{offset_of, size_of},
     ptr::{self, null, null_mut},
     slice,
-    sync::OnceLock,
+    sync::{Arc, OnceLock},
 };
 use windows_sys::{
     core::GUID,
@@ -23,9 +23,9 @@ pub enum Notice {
     Route,
     Scan(Guid, bool),
     Changed(Guid),
-    Profiles(Guid, Option<Vec<u16>>),
+    Profiles(Guid, Option<Box<[u16]>>),
     Intent(Guid),
-    Done(Guid, Vec<u16>, Vec<u8>, u32),
+    Done(Guid, Box<[u16]>, Box<[u8]>, u32),
 }
 
 static NOTIFY: OnceLock<fn(Notice)> = OnceLock::new();
@@ -43,8 +43,19 @@ fn bytes(g: GUID) -> Guid {
 fn guid(b: Guid) -> GUID {
     unsafe { std::mem::transmute::<Guid, GUID>(b) }
 }
-fn trim(s: &[u16]) -> Vec<u16> {
-    s[..s.iter().position(|v| *v == 0).unwrap_or(s.len())].to_vec()
+fn units(s: &[u16]) -> &[u16] {
+    &s[..s.iter().position(|v| *v == 0).unwrap_or(s.len())]
+}
+fn trim(s: &[u16]) -> Box<[u16]> {
+    units(s).into()
+}
+fn nul_name(name: &[u16]) -> Option<[u16; 256]> {
+    if name.is_empty() || name.len() >= 256 || name.contains(&0) {
+        return None;
+    }
+    let mut out = [0; 256];
+    out[..name.len()].copy_from_slice(name);
+    Some(out)
 }
 
 unsafe extern "system" fn notify(p: *mut L2_NOTIFICATION_DATA, _: *mut c_void) {
@@ -82,7 +93,7 @@ unsafe extern "system" fn notify(p: *mut L2_NOTIFICATION_DATA, _: *mut c_void) {
                 s.iter()
                     .position(|v| *v == 0)
                     .filter(|n| *n > 0)
-                    .map(|n| s[..n].to_vec())
+                    .map(|n| s[..n].into())
             } else {
                 None
             };
@@ -107,7 +118,7 @@ unsafe extern "system" fn notify(p: *mut L2_NOTIFICATION_DATA, _: *mut c_void) {
                     let profile = ptr::addr_of!((*c).strProfileName).read_unaligned();
                     let ssid = ptr::addr_of!((*c).dot11Ssid).read_unaligned();
                     if let Some(s) = ssid.ucSSID.get(..ssid.uSSIDLength as usize) {
-                        send(Notice::Done(id, trim(&profile), s.to_vec(), reason));
+                        send(Notice::Done(id, trim(&profile), s.into(), reason));
                         return;
                     }
                 }
@@ -219,7 +230,7 @@ impl Client {
             Ok(client)
         }
     }
-    fn devices(&self) -> Result<Vec<(Device, u32, i32)>, u32> {
+    fn devices(&self, facts: &mut Facts, previous: &Facts) -> Result<Option<(u32, i32)>, u32> {
         let mut buf = Buffer::<WLAN_INTERFACE_INFO_LIST>(null_mut());
         unsafe {
             ok(WlanEnumInterfaces(self.handle, null(), &mut buf.0))?;
@@ -231,8 +242,12 @@ impl Client {
                 ptr::addr_of!((*buf.0).InterfaceInfo).cast::<WLAN_INTERFACE_INFO>(),
                 n as usize,
             );
-            let mut devices = Vec::new();
-            for i in list {
+            // Recheck every interface and index. Only the display list
+            // can be reused, and only when order, IDs and names all match.
+            let mut physical = [0u8; 128];
+            let mut count = 0;
+            let mut selected = None;
+            for (pos, i) in list.iter().enumerate() {
                 let mut row = MIB_IF_ROW2::default();
                 if ConvertInterfaceGuidToLuid(&i.InterfaceGuid, &mut row.InterfaceLuid) != 0
                     || GetIfEntry2(&mut row) != 0
@@ -246,16 +261,28 @@ impl Client {
                 {
                     continue;
                 }
-                devices.push((
-                    Device {
-                        id: bytes(i.InterfaceGuid),
-                        name: clean(&String::from_utf16_lossy(&trim(&i.strInterfaceDescription))),
-                    },
-                    row.InterfaceIndex,
-                    i.isState,
-                ));
+                physical[count] = pos as u8;
+                count += 1;
+                if selected.is_none() && facts.adapter == Some(bytes(i.InterfaceGuid)) {
+                    selected = Some((row.InterfaceIndex, i.isState));
+                }
             }
-            Ok(devices)
+            let devices = physical[..count].iter().map(|&pos| &list[pos as usize]);
+            facts.devices = if count == previous.devices.len()
+                && devices.clone().zip(&*previous.devices).all(|(raw, old)| {
+                    bytes(raw.InterfaceGuid) == old.id
+                        && display_chars(units(&raw.strInterfaceDescription)).eq(old.name.chars())
+                }) {
+                Arc::clone(&previous.devices)
+            } else {
+                devices
+                    .map(|i| Device {
+                        id: bytes(i.InterfaceGuid),
+                        name: clean_wide(units(&i.strInterfaceDescription)),
+                    })
+                    .collect()
+            };
+            Ok(selected)
         }
     }
 
@@ -298,7 +325,7 @@ impl Client {
         }
     }
 
-    fn profiles(&self, id: &GUID) -> Result<Vec<Profile>, u32> {
+    fn profiles(&self, id: &GUID, previous: &Arc<[Profile]>) -> Result<Arc<[Profile]>, u32> {
         unsafe {
             let mut buf = Buffer::<WLAN_PROFILE_INFO_LIST>(null_mut());
             ok(WlanGetProfileList(self.handle, id, null(), &mut buf.0))?;
@@ -310,11 +337,22 @@ impl Client {
                 ptr::addr_of!((*buf.0).ProfileInfo).cast::<WLAN_PROFILE_INFO>(),
                 n as usize,
             );
+            let scope =
+                |p: &WLAN_PROFILE_INFO| p.dwFlags & (WLAN_PROFILE_USER | WLAN_PROFILE_GROUP_POLICY);
+            // Always validate against the new Windows list, including its
+            // order and scope. Stable snapshots need no per-name allocations.
+            if list.len() == previous.len()
+                && list.iter().zip(previous.iter()).all(|(raw, old)| {
+                    scope(raw) == old.scope && units(&raw.strProfileName) == old.name.as_ref()
+                })
+            {
+                return Ok(Arc::clone(previous));
+            }
             Ok(list
                 .iter()
                 .map(|p| Profile {
                     name: trim(&p.strProfileName),
-                    scope: p.dwFlags & (WLAN_PROFILE_USER | WLAN_PROFILE_GROUP_POLICY),
+                    scope: scope(p),
                     cost: Cost::Unknown,
                 })
                 .collect())
@@ -339,7 +377,7 @@ impl Client {
                 ptr::addr_of!((*buf.0).Network).cast::<WLAN_AVAILABLE_NETWORK>(),
                 n as usize,
             );
-            let mut rows = Vec::new();
+            let mut rows = Vec::with_capacity(list.len());
             for v in list {
                 if v.dot11BssType != dot11_BSS_type_infrastructure || v.uNumberOfBssids == 0 {
                     continue;
@@ -352,7 +390,7 @@ impl Client {
                 }
                 rows.push(Visible {
                     choice: Choice {
-                        ssid: ssid.to_vec(),
+                        ssid: ssid.into(),
                         auth: v.dot11DefaultAuthAlgorithm,
                         cipher: v.dot11DefaultCipherAlgorithm,
                         secured: v.bSecurityEnabled != 0,
@@ -360,7 +398,7 @@ impl Client {
                     profile: if v.dwFlags & WLAN_AVAILABLE_NETWORK_HAS_PROFILE != 0 {
                         trim(&v.strProfileName)
                     } else {
-                        Vec::new()
+                        Box::default()
                     },
                     possible: v.bNetworkConnectable != 0,
                     signal: v.wlanSignalQuality.min(100),
@@ -370,28 +408,32 @@ impl Client {
         }
     }
 
-    pub fn snapshot(&self, p: &Policy, scanned: Option<u64>) -> Result<Facts, u32> {
-        let devices = self.devices()?;
+    pub fn snapshot(
+        &self,
+        p: &Policy,
+        scanned: Option<u64>,
+        previous: &Facts,
+    ) -> Result<Facts, u32> {
         let mut f = Facts {
-            devices: devices.iter().map(|d| d.0.clone()).collect(),
             adapter: p.adapter,
             ..Facts::default()
         };
+        let selected = self.devices(&mut f, previous)?;
         let Some(active) = p.adapter else {
             return Ok(f);
         };
-        let Some((_, index, state)) = devices.iter().find(|d| d.0.id == active) else {
+        let Some((index, state)) = selected else {
             f.issue = Some("Selected Wi-Fi adapter missing. Reconnect it or choose another.");
             return Ok(f);
         };
         let id = guid(active);
-        f.index = *index;
-        if *state == wlan_interface_state_not_ready || !self.radio(&id)? {
+        f.index = index;
+        if state == wlan_interface_state_not_ready || !self.radio(&id)? {
             f.link = Link::RadioOff;
             return Ok(f);
         }
-        f.profiles = self.profiles(&id)?.into();
-        f.link = match *state {
+        f.profiles = self.profiles(&id, &previous.profiles)?;
+        f.link = match state {
             wlan_interface_state_connected => Link::Joined,
             wlan_interface_state_disconnected => Link::Down,
             _ => Link::Changing,
@@ -408,14 +450,20 @@ impl Client {
                 || a.dot11BssType != dot11_BSS_type_infrastructure
             {
                 f.link = Link::Changing;
+                // No cost observation belongs to this transitional link.
+                if f.profiles.iter().any(|p| p.cost != Cost::Unknown) {
+                    for p in Arc::make_mut(&mut f.profiles) {
+                        p.cost = Cost::Unknown;
+                    }
+                }
                 return Ok(f);
             }
-            let name = trim(&c.strProfileName);
+            let name = units(&c.strProfileName);
             let scope = f
                 .profiles
                 .iter()
                 .find(|p| {
-                    p.name == name
+                    p.name.as_ref() == name
                         && s.bOneXEnabled == 0
                         && matches!(
                             c.wlanConnectionMode,
@@ -429,34 +477,64 @@ impl Client {
                 .get(..a.dot11Ssid.uSSIDLength as usize)
                 .ok_or(ERROR_INVALID_DATA)?;
             f.signal = a.wlanSignalQuality.min(100);
-            f.addressed = p.hosts.is_none() || addressed(*index);
-            f.current = Some(Binding {
-                adapter: active,
-                profile: name,
-                scope,
-                choice: Choice {
-                    ssid: ssid.to_vec(),
-                    auth: s.dot11AuthAlgorithm,
-                    cipher: s.dot11CipherAlgorithm,
-                    secured: s.bSecurityEnabled != 0,
-                },
-            });
+            f.addressed = p.hosts.is_none() || addressed(index);
+            let (auth, cipher, secured) = (
+                s.dot11AuthAlgorithm,
+                s.dot11CipherAlgorithm,
+                s.bSecurityEnabled != 0,
+            );
+            // Share an identity only after checking every field returned by
+            // Windows. Signal, addressing and effective costs are always new.
+            f.current = previous
+                .current
+                .as_ref()
+                .filter(|k| {
+                    k.adapter == active
+                        && k.scope == scope
+                        && k.profile.as_ref() == name
+                        && k.choice.ssid.as_ref() == ssid
+                        && k.choice.auth == auth
+                        && k.choice.cipher == cipher
+                        && k.choice.secured == secured
+                })
+                .cloned()
+                .or_else(|| {
+                    Some(Arc::new(Binding {
+                        adapter: active,
+                        profile: name.into(),
+                        scope,
+                        choice: Choice {
+                            ssid: ssid.into(),
+                            auth,
+                            cipher,
+                            secured,
+                        },
+                    }))
+                });
         }
         // Restrict WCM calls to approved profiles and the associated profile.
-        for profile in std::sync::Arc::make_mut(&mut f.profiles) {
+        for i in 0..f.profiles.len() {
+            let profile = &f.profiles[i];
             let current = f
                 .current
                 .as_ref()
                 .is_some_and(|k| k.profile == profile.name);
+            let mut value = Cost::Unknown;
             if current || p.rows.iter().any(|r| r.key.profile == profile.name) {
-                profile.cost = cost(&id, &profile.name);
+                value = cost(&id, &profile.name);
                 if current {
-                    (profile.cost, f.portal) = live_cost(*index, profile.cost);
+                    (value, f.portal) = live_cost(index, value);
                 }
             }
+            if value != profile.cost {
+                Arc::make_mut(&mut f.profiles)[i].cost = value;
+            }
         }
-        // A cache read must never move the evidence timestamp forward.
-        f.nearby = self.visible(&id)?.into();
+        // A cache read cannot create fresh evidence. Query Windows when
+        // there is a valid scan stamp, including on connection preflight.
+        if scanned.is_some() {
+            f.nearby = self.visible(&id)?.into();
+        }
         f.scanned = scanned;
         Ok(f)
     }
@@ -469,8 +547,7 @@ impl Client {
         if !key.valid() {
             return Err(ERROR_INVALID_DATA);
         }
-        let mut profile = key.profile.clone();
-        profile.push(0);
+        let profile = nul_name(&key.profile).ok_or(ERROR_INVALID_DATA)?;
         let mut ssid = DOT11_SSID {
             uSSIDLength: key.choice.ssid.len() as u32,
             ..Default::default()
@@ -582,8 +659,9 @@ pub fn allowed_now(index: u32, row: &Row, original: Cost) -> bool {
 }
 
 fn cost(id: &GUID, profile: &[u16]) -> Cost {
-    let mut name = profile.to_vec();
-    name.push(0);
+    let Some(name) = nul_name(profile) else {
+        return Cost::Unknown;
+    };
     unsafe {
         let mut buf = null_mut();
         let mut n = 0;

@@ -68,8 +68,17 @@ impl<D: Driver> App<D> {
             }
             motion.rail = rail;
             // Only a width change needs to reflow the responsive columns.
-            let page = self.state.display::<D>(&self.canvas, rail);
-            self.present(Rc::new(page), None);
+            // The displayed intermediate page is disposable. Never change
+            // the final layout or a page an in-progress paint still borrows.
+            let page = DISPLAY.with(|slot| {
+                let mut displayed = slot.borrow_mut();
+                let (_, scene) = displayed.as_mut()?;
+                self.state
+                    .layout_at::<D>(&self.canvas, rail, Rc::get_mut(scene)?);
+                Some(Rc::clone(scene))
+            });
+            let page = page.unwrap_or_else(|| Rc::new(self.state.display::<D>(&self.canvas, rail)));
+            self.present(page, None);
         } else {
             // Every frame borrows the same labels, icons and actions.
             let entry = Entrance {

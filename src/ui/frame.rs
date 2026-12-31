@@ -12,6 +12,10 @@ thread_local! {
     static HINT_PENDING: Cell<bool> = const { Cell::new(false) };
 }
 
+pub(super) fn showing_hint() -> bool {
+    HINT.get().is_some()
+}
+
 pub(super) unsafe fn motion_enabled() -> bool {
     let mut enabled = 1i32;
     SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut enabled).cast(), 0);
@@ -203,7 +207,8 @@ pub(super) unsafe fn changed(h: HWND) {
 impl Canvas {
     unsafe fn hint_bounds(&self, dc: HDC, item: &Item) -> paint::Bounds {
         let [x, y, w, h] = item.rect;
-        let label = wide(&item.name);
+        let mut buf = [0; 257];
+        let label = paint::terminated(&item.name, &mut buf);
         let old = SelectObject(dc, self.font(Font::Bold, 14));
         let mut measure = RECT::default();
         let n = (label.len() - 1) as i32;
@@ -231,7 +236,8 @@ impl Canvas {
 
     unsafe fn tooltip(&self, dc: HDC, item: &Item) {
         let [left, top, width, height] = self.hint_bounds(dc, item);
-        let label = wide(&item.name);
+        let mut buf = [0; 257];
+        let label = paint::terminated(&item.name, &mut buf);
         let old = SelectObject(dc, self.font(Font::Bold, 14));
         let flags = DT_NOPREFIX | DT_SINGLELINE;
         let n = (label.len() - 1) as i32;
@@ -266,7 +272,7 @@ impl Canvas {
             } else {
                 self.rect(item.rect)
             };
-            if let (Some(lift), Some(slot)) = (lift, item.drag) {
+            if let (Some(lift), Some(slot)) = (lift, item.slot()) {
                 if slot == lift.slot {
                     if !floating {
                         // The empty, inset slot is the landing position.
@@ -296,6 +302,7 @@ impl Canvas {
             self.control(
                 dc,
                 item,
+                &s.controls.art[s.content(i)],
                 floating || hovered == Some(i),
                 pressed == Some(i) && hovered == Some(i),
                 focus == Some(i),
@@ -339,7 +346,7 @@ impl Canvas {
                 .items
                 .iter()
                 .enumerate()
-                .find(|(_, item)| item.drag == Some(pick.slot))
+                .find(|(_, item)| item.slot() == Some(pick.slot))
             {
                 control(i, item, true);
             }
@@ -363,23 +370,31 @@ pub(super) unsafe fn paint(dc: HDC, damage: RECT, c: &Canvas, s: &Scene) {
         let r = c.animated_rect(item.rect);
         ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom);
     }
-    let Some(buffer) = Surface::new(dc, w, height) else {
+    // Bound the temporary compatible bitmap even on large work areas.
+    // Horizontal bands preserve the source of the intro's horizontal shifts.
+    const MAX_PIXELS: i32 = 192 * 1024; // 768 KiB at 32 bits per pixel
+    let rows = (MAX_PIXELS / w).max(1);
+    let bands = (height + rows - 1) / rows;
+    let rows = (height + bands - 1) / bands;
+    let Some(buffer) = Surface::new(dc, w, rows) else {
         SetBkMode(dc, TRANSPARENT as i32);
         c.compose(dc, s, Some(damage));
         return;
     };
-    SetViewportOrgEx(buffer.dc, -damage.left, -damage.top, null_mut());
-    c.compose(buffer.dc, s, Some(damage));
-    SetViewportOrgEx(buffer.dc, 0, 0, null_mut());
-    BitBlt(
-        dc,
-        damage.left,
-        damage.top,
-        w,
-        height,
-        buffer.dc,
-        0,
-        0,
-        SRCCOPY,
-    );
+    // Keep one decoded illustration across the bands, never between
+    // unrelated repaints. All coordinates stay relative to the full window.
+    let temporary = bands > 1 && !c.animating.replace(true);
+    let mut y = damage.top;
+    while y < damage.bottom {
+        let h = rows.min(damage.bottom - y);
+        SetViewportOrgEx(buffer.dc, -damage.left, -y, null_mut());
+        c.compose(buffer.dc, s, Some(damage));
+        SetViewportOrgEx(buffer.dc, 0, 0, null_mut());
+        BitBlt(dc, damage.left, y, w, h, buffer.dc, 0, 0, SRCCOPY);
+        y += h;
+    }
+    if temporary {
+        c.animating.set(false);
+        c.discard_illustration();
+    }
 }

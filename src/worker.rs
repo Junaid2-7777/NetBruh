@@ -91,8 +91,8 @@ impl crate::ui::Driver for Live {
         self.handle = Some(thread::spawn(move || {
             let mut owner = Owner::new(tray);
             let mut input = None;
+            let mut batch = Vec::new();
             loop {
-                let mut batch = Vec::new();
                 batch.extend(input.take());
                 // Route and association notifications often arrive in a burst.
                 // Stop collecting immediately for a control, intent or terminal result.
@@ -113,7 +113,11 @@ impl crate::ui::Driver for Live {
                 }
                 let generation = GENERATION.load(SeqCst);
                 batch.extend(rx.try_iter().take(65 - batch.len()));
-                owner.step(batch, generation);
+                owner.step(&mut batch, generation);
+                if batch.capacity() > 8 {
+                    // Keep the common small batch. Release exceptional bursts.
+                    batch = Vec::new();
+                }
                 if EXIT.load(SeqCst) {
                     break;
                 }
@@ -131,28 +135,15 @@ impl crate::ui::Driver for Live {
                         PostMessageW(window as _, crate::ui::UPDATE, 0, 0);
                     }
                 }
-                let mut delay = owner.engine.wake_in(now.awake);
-                if !valid(generation) {
-                    delay = 1;
-                }
-                if owner.reopen > now.awake {
-                    delay = delay.min(owner.reopen - now.awake);
-                }
-                if owner.engine.probing {
-                    delay = delay.min(13);
-                }
-                if owner.engine.attempt.is_some() {
-                    delay = delay.min(3);
-                }
-                if owner.terminal.is_some() {
-                    delay = delay.min(1);
-                }
-                input = rx.recv_timeout(Duration::from_secs(delay.max(1))).ok();
+                input = match owner.next_wait(now, generation) {
+                    Some(delay) => rx.recv_timeout(delay).ok(),
+                    None => rx.recv().ok(),
+                };
             }
         }));
         View::default()
     }
-    fn action(&mut self, a: Action) -> Option<View> {
+    fn action(&mut self, a: Action, _: &mut View) {
         if matches!(a, Action::Edit(_, Change::Pause)) {
             STOP.store(true, SeqCst);
         }
@@ -160,7 +151,6 @@ impl crate::ui::Driver for Live {
             EXIT.store(true, SeqCst);
         }
         push(Input::Action(a));
-        None
     }
     fn read(&self) -> Option<View> {
         LATEST.lock().unwrap().take()
@@ -178,8 +168,10 @@ impl Drop for Live {
 
 struct Owner {
     store: Option<Store>,
+    // Separate inline ledgers keep rollback independent. Book shares its
+    // variable-size data until a particular part is actually edited.
     book: Book,
-    saved: Arc<Book>,
+    saved: Book,
     bad: bool,
     channel: Option<Client>,
     discover: bool,
@@ -194,7 +186,7 @@ struct Owner {
     quiet: u64,
     // Ephemeral binding of the one request accepted by Windows. It allows
     // attribution after an edit without keeping a removed profile on disk.
-    submitted: Option<Binding>,
+    submitted: Option<Arc<Binding>>,
     terminal: Option<(Id, bool, bool, u64)>,
     boot_offline: bool,
     probe_since: u64,
@@ -214,7 +206,7 @@ impl Owner {
         Self {
             store,
             engine: Engine::new(&b, t),
-            saved: Arc::new(b.clone()),
+            saved: b.clone(),
             bad,
             channel: None,
             discover: b.policy.adapter.is_some(),
@@ -239,15 +231,45 @@ impl Owner {
             denied: false,
         }
     }
+    fn next_wait(&self, t: Time, generation: u64) -> Option<Duration> {
+        if !valid(generation) {
+            return Some(Duration::from_secs(1));
+        }
+        // The command channel also carries resume, retry, and shutdown.
+        // Do not poll for changes that require an explicit action.
+        if self.bad || self.sleeping {
+            return None;
+        }
+        let now = t.awake;
+        let mut delay = u64::MAX;
+        if self.discover && !self.denied {
+            // Reconcile subscribed adapters even if Windows drops a notice.
+            let checks = self.book.policy.armed
+                && self.book.policy.hosts.is_some()
+                && self.facts.link == Link::Joined
+                && !self.facts.portal;
+            delay = self.engine.wake_in(now, checks);
+            if self.channel.is_none() && self.reopen > now {
+                delay = delay.min(self.reopen - now);
+            }
+        }
+        if let Some(at) = self.engine.scanning {
+            delay = delay.min(at.saturating_sub(now));
+        }
+        if self.engine.probing {
+            delay = delay.min((self.probe_since + 13).saturating_sub(now));
+        }
+        if self.owner && self.engine.attempt.is_some() {
+            delay = delay.min(if self.terminal.is_some() { 1 } else { 3 });
+        }
+        if let Some(first) = self.book.history.first() {
+            delay = delay.min(first.at.saturating_add(7 * DAY).saturating_sub(t.utc));
+        }
+        (delay != u64::MAX).then(|| Duration::from_secs(delay.max(1)))
+    }
     fn view(&mut self, t: Time) -> View {
         View {
-            // Normally the durable revision already contains the exact policy,
-            // ledger and history on screen. Keep unsaved changes separate.
-            book: if *self.saved == self.book {
-                Arc::clone(&self.saved)
-            } else {
-                Arc::new(self.book.clone())
-            },
+            book: self.book.clone(),
             facts: self.facts.clone(),
             time: t,
             status: self.engine.status,
@@ -258,7 +280,7 @@ impl Owner {
             scan_after: self.engine.scan_after,
             test_after: self.engine.test_after,
             offer: self.engine.offer,
-            tried: self.engine.tried().to_vec(),
+            tried: self.engine.tried().clone(),
             startup: self.startup,
             demo: false,
             note: self.note.take(),
@@ -268,7 +290,7 @@ impl Owner {
         if self.bad {
             return false;
         }
-        if *self.saved == self.book && !arm {
+        if !arm && self.saved == self.book {
             return true;
         }
         self.book.ledger.last_write = t.utc;
@@ -282,12 +304,14 @@ impl Owner {
                 let _ = s.stop();
             }
             self.engine.invalidate();
-            self.book = (*self.saved).clone();
-            self.book.policy.armed = false;
+            self.book = self.saved.clone();
+            if self.book.policy.armed {
+                self.book.policy_mut().armed = false;
+            }
             self.note = Some("Couldn’t save settings. Recovery stopped.");
             return false;
         }
-        self.saved = Arc::new(self.book.clone());
+        self.saved = self.book.clone();
         true
     }
 
@@ -298,15 +322,39 @@ impl Owner {
         self.boot_offline = false;
         self.engine.reset(t.awake, false);
         if self.book.policy.armed {
-            self.book.policy.armed = false;
-            self.book.revise();
-            self.book.log(t.utc, Event::Paused, None);
+            let book = &mut self.book;
+            book.policy_mut().armed = false;
+            book.revise();
+            book.log(t.utc, Event::Paused, None);
         }
         self.persist(t, false);
     }
-    fn refresh(&mut self, t: Time, stamp: Option<u64>) {
+    // Also used when WlanScan itself is denied. Windows may allow
+    // profile reads while withholding permission for nearby networks.
+    fn unavailable(&mut self, t: Time, code: u32) {
+        let devices = std::mem::take(&mut self.facts.devices);
+        self.denied = code == ERROR_ACCESS_DENIED;
+        let issue = if self.denied {
+            "Windows blocked nearby access. Review Location permissions, then retry."
+        } else {
+            "Wi-Fi information unavailable. Waiting for Windows."
+        };
+        self.facts = Facts {
+            adapter: self.book.policy.adapter,
+            devices,
+            issue: Some(issue),
+            ..Default::default()
+        };
+        self.channel = None;
+        self.reopen = t.awake + 15;
+        self.engine.reset(t.awake, false);
+        self.boot_offline = false;
+    }
+    // False means the association changed or a fresh snapshot was
+    // unavailable. A proposed operation must then be abandoned.
+    fn refresh(&mut self, t: Time, stamp: Option<u64>) -> bool {
         if !self.discover || self.sleeping || !self.owner || self.denied || self.bad {
-            return;
+            return false;
         }
         if self.channel.is_none() && t.awake >= self.reopen {
             self.channel = Client::open(notify).ok();
@@ -319,51 +367,40 @@ impl Owner {
                 self.engine.invalidate();
             }
         }
-        let Some(client) = &self.channel else { return };
-        let mut f = match client.snapshot(&self.book.policy, stamp) {
+        let Some(client) = &self.channel else {
+            return false;
+        };
+        let stamp = stamp.filter(|&at| Facts::recent(at, t.awake));
+        let mut f = match client.snapshot(&self.book.policy, stamp, &self.facts) {
             Ok(f) => f,
             Err(code) => {
-                let devices = std::mem::take(&mut self.facts.devices);
-                self.denied = code == ERROR_ACCESS_DENIED;
-                let issue = if self.denied {
-                    "Windows blocked nearby access. Review Location permissions, then retry."
-                } else {
-                    "Wi-Fi information unavailable. Waiting for Windows."
-                };
-                self.facts = Facts {
-                    adapter: self.book.policy.adapter,
-                    devices,
-                    issue: Some(issue),
-                    ..Default::default()
-                };
-                self.channel = None;
-                self.reopen = t.awake + 15;
-                self.engine.reset(t.awake, false);
-                self.boot_offline = false;
-                return;
+                self.unavailable(t, code);
+                return false;
             }
         };
-        if self.facts.current != f.current || f.link == Link::Changing {
+        let same = self.facts.current == f.current && f.link != Link::Changing;
+        if !same {
             f.scanned = None;
         }
         if matches!(f.link, Link::Joined | Link::Down) {
             let mut retire = Vec::new();
             for row in &self.book.policy.rows {
+                if row.retired {
+                    continue;
+                }
                 let k = &row.key;
                 let mismatch = f.current.as_ref().is_some_and(|key| {
                     key.profile == k.profile && key.choice.ssid == k.choice.ssid && key != k
                 });
-                let changed = f.fresh(t.awake)
-                    && f.nearby.iter().any(|n| {
-                        n.profile == k.profile
-                            && n.choice.ssid == k.choice.ssid
-                            && n.choice != k.choice
-                    })
-                    && !f
-                        .nearby
-                        .iter()
-                        .any(|n| n.profile == k.profile && n.choice == k.choice);
-                if !row.retired && (f.profile(k).is_none() || mismatch || changed) {
+                let changed = f.fresh(t.awake) && {
+                    let seen = f.nearby.for_ssid(&k.choice.ssid);
+                    seen.iter()
+                        .any(|n| n.profile == k.profile && n.choice != k.choice)
+                        && !seen
+                            .iter()
+                            .any(|n| n.profile == k.profile && n.choice == k.choice)
+                };
+                if f.profile(k).is_none() || mismatch || changed {
                     retire.push(row.id);
                 }
             }
@@ -389,12 +426,22 @@ impl Owner {
                 self.engine.arm_offline();
             }
         }
+        // Stale scan rows cannot authorize a join. Only an outstanding
+        // backoff needs the previous list to recognize a returning choice.
+        if f.scanned.is_none() {
+            if !self.engine.backing_off(t.awake) {
+                f.nearby = Nearby::default();
+            } else if stamp.is_none() && f.adapter == self.facts.adapter {
+                f.nearby = std::mem::take(&mut self.facts.nearby);
+            }
+        }
         self.facts = f;
+        same
     }
 
-    fn change_notice(&mut self, n: Notice, t: Time, stamp: &mut Option<u64>) {
+    fn change_notice(&mut self, n: &Notice, t: Time, stamp: &mut Option<u64>) {
         let selected = self.book.policy.adapter;
-        match n {
+        match *n {
             Notice::Route => self.engine.invalidate(),
             Notice::Scan(id, success) if selected == Some(id) => {
                 // ACM has no application request ID. After a timeout, a late
@@ -413,7 +460,7 @@ impl Owner {
                     self.note = Some("Nearby scan failed. Try again later.");
                 }
             }
-            Notice::Profiles(id, name) if selected == Some(id) => {
+            Notice::Profiles(id, ref name) if selected == Some(id) => {
                 *stamp = None;
                 self.engine.invalidate();
                 let ids: Vec<_> = self
@@ -438,7 +485,7 @@ impl Owner {
                 self.pause(t);
                 *stamp = None;
             }
-            Notice::Done(id, profile, ssid, reason) if selected == Some(id) => {
+            Notice::Done(id, ref profile, ref ssid, reason) if selected == Some(id) => {
                 self.quiet = t.awake + 5;
                 self.engine.invalidate();
                 *stamp = None;
@@ -446,7 +493,7 @@ impl Owner {
                     if self
                         .submitted
                         .as_ref()
-                        .is_some_and(|r| r.profile == profile && r.choice.ssid == ssid)
+                        .is_some_and(|r| &r.profile == profile && &r.choice.ssid == ssid)
                     {
                         self.terminal = Some((a.id, reason == 0, wlan::denied(reason), t.awake));
                     }
@@ -476,17 +523,18 @@ impl Owner {
         }
     }
 
-    fn step(&mut self, inputs: Vec<Input>, g: u64) {
+    fn step(&mut self, inputs: &mut Vec<Input>, g: u64) {
         let t = win::now();
-        self.book.prune(t.utc);
+        if self.book.prune_due(t.utc) {
+            self.book.prune(t.utc);
+        }
         if self.book.ledger.last_write > t.utc + 5 {
             self.bad = true;
         }
-        let mut requests = Vec::new();
-        let mut results = Vec::new();
+        // Only one probe round may be in flight. Keep its result inline.
+        let mut result = None;
         let mut stamp = self.facts.scanned;
         let old_stamp = stamp;
-        let previous = Arc::clone(&self.facts.nearby);
         let overflow = DIRTY.swap(false, SeqCst);
         let mut stop = STOP.swap(false, SeqCst) || overflow;
         if stop {
@@ -506,10 +554,12 @@ impl Owner {
             stamp = None;
             self.boot_offline = false;
         }
-        for input in inputs {
+        // Process notices first and keep only user requests in the same
+        // buffer, preserving order across the snapshot and consent checks.
+        inputs.retain_mut(|input| {
             match input {
                 Input::Changed(n) => {
-                    if matches!(n,Notice::Intent(id) if Some(id)==self.book.policy.adapter) {
+                    if matches!(n,Notice::Intent(id) if Some(*id)==self.book.policy.adapter) {
                         stop = true;
                     }
                     self.change_notice(n, t, &mut stamp);
@@ -527,7 +577,7 @@ impl Owner {
                     stamp = None;
                 }
                 Input::Action(Action::Session(locked)) => {
-                    self.locked = locked;
+                    self.locked = *locked;
                     self.engine.epoch = self.engine.epoch.wrapping_add(1);
                     self.engine.offer = None;
                 }
@@ -535,9 +585,10 @@ impl Owner {
                     self.discover = true;
                     self.denied = false;
                     self.reopen = 0;
-                    requests.push(Action::Refresh);
+                    *input = Input::Action(Action::Refresh);
+                    return true;
                 }
-                Input::Action(a) => requests.push(a),
+                Input::Action(_) => return true,
                 Input::Result {
                     run,
                     id,
@@ -548,14 +599,14 @@ impl Owner {
                 } => {
                     // A worker may finish after its time budget. Never let an
                     // old callback stop a different round or replace its result.
-                    if !self.engine.probing || run != self.probe_run {
-                        continue;
+                    if self.engine.probing && *run == self.probe_run {
+                        self.engine.probing = false;
+                        result = Some((*id, *epoch, *generation, *kind, *outcome));
                     }
-                    self.engine.probing = false;
-                    results.push((id, epoch, generation, kind, outcome));
                 }
             }
-        }
+            false
+        });
         if self.engine.scanning.is_some_and(|due| t.awake >= due) {
             self.scan_expired = true;
             stamp = None;
@@ -571,9 +622,11 @@ impl Owner {
             self.persist(t, false);
             return;
         }
+        let previous = (stamp != old_stamp && stamp.is_some() && self.engine.backing_off(t.awake))
+            .then(|| self.facts.nearby.clone());
         self.refresh(t, stamp);
         self.reconcile(t);
-        if stamp != old_stamp && stamp.is_some() {
+        if let Some(previous) = previous {
             let q = Queue {
                 policy: &self.book.policy,
                 facts: &self.facts,
@@ -582,7 +635,7 @@ impl Owner {
             };
             self.engine.fresh_list(&previous, &q);
         }
-        for (id, epoch, generation, kind, outcome) in results {
+        if let Some((id, epoch, generation, kind, outcome)) = result {
             if self.engine.epoch == epoch
                 && valid(generation)
                 && self.probe_allowed(id, t, kind)
@@ -602,7 +655,8 @@ impl Owner {
         }
         let mut user = None;
         let mut paused = false;
-        for a in requests {
+        for request in inputs.drain(..) {
+            let Input::Action(a) = request else { continue };
             if matches!(a, Action::Edit(_, Change::Pause)) {
                 paused = true;
                 user = None;
@@ -624,7 +678,10 @@ impl Owner {
         self.persist(t, false);
         if self.bad {
             self.engine.status = Status::Store;
-            self.book.policy.armed = false;
+            self.channel = None;
+            if self.book.policy.armed {
+                self.book.policy_mut().armed = false;
+            }
             return;
         }
         if !self.owner || self.sleeping {
@@ -657,7 +714,11 @@ impl Owner {
                 let use_adapter = matches!(c, Change::Use(_));
                 let changed = !matches!(c, Change::Clear);
                 let mut book = self.book.clone();
-                let id = u64::from_le_bytes(win::random().unwrap_or_default());
+                let id = if matches!(c, Change::Add(_)) {
+                    u64::from_le_bytes(win::random().unwrap_or_default())
+                } else {
+                    0
+                };
                 if let Err(reason) = edit(&mut book, &self.facts, t, rev, c, id) {
                     self.note = Some(reason);
                     return None;
@@ -772,12 +833,10 @@ impl Owner {
         {
             return;
         }
-        let previous = self.facts.current.clone();
         let rev = self.book.policy.revision;
         let offered = self.engine.offer;
-        self.refresh(t, self.facts.scanned);
-        if rev != self.book.policy.revision
-            || self.facts.current != previous
+        if !self.refresh(t, self.facts.scanned)
+            || rev != self.book.policy.revision
             || !matches!(self.facts.link, Link::Down | Link::Joined)
             || !valid(g)
             || !win::console_owner()
@@ -812,7 +871,9 @@ impl Owner {
             Effect::Probe(target, kind) if !self.probe_allowed(target, t, kind) => return,
             _ => (),
         }
-        let already_tried = self.engine.tried().to_vec();
+        // Reservation can append the selected choice. The final snapshot
+        // must evaluate against exactly the prefix preceding that charge.
+        let tried_before = self.engine.tried().len();
         self.engine.reserve(&mut self.book, &mut self.facts, e, t);
         if !self.persist(t, false) {
             return;
@@ -832,23 +893,31 @@ impl Owner {
         match e {
             Effect::Scan => {
                 self.scan_expired = false;
-                if client.scan(id).is_err() {
+                if let Err(code) = client.scan(id) {
                     self.engine.scanning = None;
-                    self.note = Some("Nearby scan unavailable. Windows may need location access.");
+                    if code == ERROR_ACCESS_DENIED {
+                        self.unavailable(t, code);
+                    } else {
+                        self.note =
+                            Some("Nearby scan unavailable. Windows may need location access.");
+                    }
                 }
             }
             Effect::Connect(target, mode) => {
                 let Some(r) = self.book.policy.row(target) else {
                     return;
                 };
-                let snapshot = client.snapshot(&self.book.policy, self.facts.scanned);
+                let snapshot = client.snapshot(&self.book.policy, self.facts.scanned, &self.facts);
                 let now = win::now();
                 let approved = snapshot.is_ok_and(|fresh| {
+                    let Some(tried) = self.engine.tried().get(..tried_before) else {
+                        return false;
+                    };
                     let q = Queue {
                         policy: &self.book.policy,
                         facts: &fresh,
                         time: now,
-                        tried: &already_tried,
+                        tried,
                     };
                     let first = if mode == Join::Same {
                         q.policy.current(&fresh) == Some(r)
@@ -857,7 +926,7 @@ impl Owner {
                         q.next() == Some(r)
                     };
                     first
-                        && fresh.current == previous
+                        && fresh.current == self.facts.current
                         && fresh.link == self.facts.link
                         && fresh.index == self.facts.index
                         && fresh.portal == self.facts.portal

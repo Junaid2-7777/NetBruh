@@ -7,9 +7,10 @@ use super::{
 use crate::win::wide;
 use std::{
     cell::{Cell, RefCell},
-    collections::HashMap,
     ptr::null_mut,
 };
+use windows_sys::core::w;
+use windows_sys::Win32::UI::WindowsAndMessaging::{DestroyIcon, DrawIconEx, DI_NORMAL, HICON};
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*};
 
 pub const W: i32 = 1048;
@@ -31,6 +32,8 @@ pub const TEXT: Color = 0xF5F5F4;
 pub const INK: Color = 0x101010;
 pub const YELLOW: Color = 0xFFE019;
 pub const RED: Color = 0xFF5047;
+pub(super) const DOTS: Color = 0xCEB318;
+pub(super) const STREAK: Color = 0xFF3428;
 pub const OFF: Color = 0x6D6D74;
 
 // Works with both RGB and COLORREF because all three channels are weighted
@@ -50,7 +53,28 @@ pub fn rgb(hex: Color) -> u32 {
 }
 pub type Bounds = [i32; 4];
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq)]
+// Bounded labels, control text and search input share stack scratch space.
+pub(super) fn units<'a>(s: &str, buf: &'a mut [u16]) -> &'a [u16] {
+    let mut n = 0;
+    for (slot, unit) in buf.iter_mut().zip(s.encode_utf16()) {
+        *slot = unit;
+        n += 1;
+    }
+    &buf[..n]
+}
+
+// Keep short Win32 control labels on the stack. Longer accessibility
+// descriptions are passed in full, including multi-unit Unicode characters.
+pub(super) fn terminated<'a>(s: &str, buf: &'a mut [u16; 257]) -> std::borrow::Cow<'a, [u16]> {
+    if s.len() >= buf.len() {
+        return std::borrow::Cow::Owned(wide(s));
+    }
+    let n = units(s, buf).len();
+    buf[n] = 0;
+    std::borrow::Cow::Borrowed(&buf[..=n])
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Font {
     Normal,
     Bold,
@@ -96,20 +120,30 @@ pub enum Mark {
     Samples,
     Fullscreen(bool),
 }
+pub type Caption = std::borrow::Cow<'static, str>;
+
 #[derive(Clone, PartialEq, Eq)]
 pub enum Art {
     Box(Bounds, Color),
-    Text(Bounds, Font, i32, Color, String, u32),
+    Text(Bounds, Font, i32, Color, Caption, u32),
     // One accessible phrase for the next N fragments of a visual readout.
-    Readout(Bounds, String, usize),
+    Readout(Bounds, Caption, usize),
     Icon(i32, i32, i32, Mark, Color),
     Switch(i32, i32, bool),
     Hero(Bounds),
-    Wordmark(i32, i32, i32),
+    Head(i32, i32),
     Hashes(Bounds, Color),
     Meters(Bounds),
     Profiles(i32, std::rc::Rc<super::profiles::Rows>),
-    Intro(u32),
+    Intro(Cell<u32>),
+}
+
+// A window uses a small fixed repertoire of font/size pairs and two
+// stroke colors. Cache only resources that have actually been selected.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Resource {
+    Face(Font, i32),
+    Pen(Color, i32),
 }
 
 pub struct Canvas {
@@ -121,11 +155,12 @@ pub struct Canvas {
     illustration: RefCell<Option<(i32, i32, Surface)>>,
     pub(super) animating: Cell<bool>,
     icons: Cell<Option<HANDLE>>,
+    head: Cell<HICON>,
     pub contrast: bool,
     pub(super) usage: Cell<super::usage::Reading>,
     pub(super) lift: Cell<Option<super::drag::Lift>>,
     pub(super) entrance: Cell<Option<super::motion::Entrance>>,
-    fonts: RefCell<HashMap<(Font, i32), HFONT>>,
+    objects: RefCell<Vec<(Resource, HGDIOBJ)>>,
 }
 impl Drop for Canvas {
     fn drop(&mut self) {
@@ -146,11 +181,12 @@ impl Canvas {
             illustration: RefCell::default(),
             animating: Cell::new(false),
             icons: Cell::new(None),
+            head: Cell::new(null_mut()),
             contrast,
             usage: Cell::default(),
             lift: Cell::new(None),
             entrance: Cell::new(None),
-            fonts: RefCell::default(),
+            objects: RefCell::default(),
         }
     }
     pub fn px(&self, v: i32) -> i32 {
@@ -197,17 +233,27 @@ impl Canvas {
         !handle.is_null()
     }
 
+    fn cached(&self, key: Resource, create: impl FnOnce() -> HGDIOBJ) -> HGDIOBJ {
+        if let Some(&(_, handle)) = self.objects.borrow().iter().find(|(k, _)| *k == key) {
+            return handle;
+        }
+        let handle = create();
+        if !handle.is_null() {
+            self.objects.borrow_mut().push((key, handle));
+        }
+        handle
+    }
     pub unsafe fn font(&self, f: Font, size: i32) -> HFONT {
-        *self.fonts.borrow_mut().entry((f, size)).or_insert_with(|| {
+        self.cached(Resource::Face(f, size), || {
             let (face, weight) = match f {
-                Normal => ("Segoe UI", 400),
-                Bold => ("Segoe UI", 600),
-                Heavy => ("Segoe UI", 800),
-                Mono => ("Consolas", 400),
-                Code => ("Consolas", 700),
-                Slant => ("Arial Black", 900),
-                Glyph if self.use_lucide() => ("lucide", 400),
-                Glyph => ("Segoe MDL2 Assets", 400),
+                Normal => (w!("Segoe UI"), 400),
+                Bold => (w!("Segoe UI"), 600),
+                Heavy => (w!("Segoe UI"), 800),
+                Mono => (w!("Consolas"), 400),
+                Code => (w!("Consolas"), 700),
+                Slant => (w!("Arial Black"), 900),
+                Glyph if self.use_lucide() => (w!("lucide"), 400),
+                Glyph => (w!("Segoe MDL2 Assets"), 400),
             };
             CreateFontW(
                 -self.px(size),
@@ -227,7 +273,7 @@ impl Canvas {
                     CLEARTYPE_QUALITY
                 } as u32,
                 0,
-                wide(face).as_ptr(),
+                face,
             )
         })
     }
@@ -260,11 +306,12 @@ impl Canvas {
         }
         let col = self.color(color);
         if width > 0 {
-            let pen = CreatePen(PS_SOLID, self.px(width).max(1), col);
+            let pen = self.cached(Resource::Pen(col, width), || {
+                CreatePen(PS_SOLID, self.px(width).max(1), col)
+            });
             let old = SelectObject(dc, pen);
             Polyline(dc, points.as_ptr(), points.len() as i32);
             SelectObject(dc, old);
-            DeleteObject(pen);
         } else {
             let old = SelectObject(dc, GetStockObject(NULL_PEN));
             let b = SelectObject(dc, GetStockObject(DC_BRUSH));
@@ -281,8 +328,12 @@ impl Canvas {
     pub(super) unsafe fn release_artwork(&self) {
         // All child controls have been released or received their new fonts.
         self.discard_illustration();
-        for (_, font) in self.fonts.take() {
-            DeleteObject(font);
+        for (_, object) in self.objects.take() {
+            DeleteObject(object);
+        }
+        let head = self.head.take();
+        if !head.is_null() {
+            DestroyIcon(head);
         }
         if let Some(font) = self.icons.take().filter(|h| !h.is_null()) {
             RemoveFontMemResourceEx(font);
@@ -297,18 +348,33 @@ impl Canvas {
             return;
         }
         let (width, height) = (self.px(w), self.px(h));
+        // Text that touches only the leftmost dots of the masthead does
+        // not need a new backing tile or a 480 px portrait decode.
+        if w != h && !self.animating.get() {
+            let [tx, ty, d] = self.face_area(w, h);
+            let left = self.px(x + w) - width;
+            let top = self.px(y);
+            let head = RECT {
+                left: left + tx,
+                top: top + ty,
+                right: left + tx + d,
+                bottom: top + ty + d,
+            };
+            if RectVisible(dc, &head) == 0 {
+                let save = SaveDC(dc);
+                IntersectClipRect(dc, left, top, left + width, top + height);
+                OffsetViewportOrgEx(dc, left, top, null_mut());
+                self.print_header(dc, w, h);
+                RestoreDC(dc, save);
+                return;
+            }
+        }
         let mut cached = self.illustration.borrow_mut();
         if !matches!(&*cached, Some((a,b,_)) if (*a,*b) == (w,h)) {
             *cached = None;
-            let Some(tile) = Surface::new(dc, width, height) else {
+            let Some(tile) = self.illustration_tile(dc, w, h) else {
                 return;
             };
-            self.fill(tile.dc, [0, 0, w, h], YELLOW);
-            if w == h {
-                self.portrait(tile.dc, 0, 0, h);
-            } else {
-                self.print_header(tile.dc, w, h);
-            }
             *cached = Some((w, h, tile));
         }
         if let Some((_, _, tile)) = &*cached {
@@ -341,19 +407,30 @@ impl Canvas {
         self.illustrate(dc, [x + w - strip, y, strip, h]);
     }
 
-    unsafe fn print_header(&self, dc: HDC, r: i32, h: i32) {
+    pub(super) unsafe fn print_header(&self, dc: HDC, r: i32, h: i32) {
         let bottom = h;
         let y = 0;
         // Printed dots and fragmented stripes follow the same lean as the shades.
         let d = h - 12;
         let head = r - d - 104;
+        let mut clip = RECT::default();
+        GetClipBox(dc, &mut clip);
+        SetDCBrushColor(dc, self.color(DOTS));
+        let dots = GetStockObject(DC_BRUSH);
         for j in (3..h).step_by(6) {
-            for i in (0..d + 205).step_by(6) {
+            if self.px(j + 2) <= clip.top || self.px(j) >= clip.bottom {
+                continue;
+            }
+            for i in (0..d + 194 - j / 2).step_by(6) {
                 let a = r - i;
-                if i + j / 2 < d + 194 {
-                    let size = if i + j / 3 < 196 { 2 } else { 1 };
-                    self.fill(dc, [a, y + j, size, size], 0xCEB318);
+                if self.px(a) >= clip.right {
+                    continue;
                 }
+                let size = if i + j / 3 < 196 { 2 } else { 1 };
+                if self.px(a + size) <= clip.left {
+                    break;
+                }
+                FillRect(dc, &self.rect([a, j, size, size]), dots);
             }
         }
         for (offset, thickness) in [(-52, 57), (7, 10), (24, 4)] {
@@ -388,47 +465,42 @@ impl Canvas {
         for (a, b) in [(head - 13, 28), (head - 41, h - 56), (r - 32, h - 54)] {
             self.mark(dc, a, y + b, 12, Mark::Plus, INK);
         }
-        self.fill(dc, [r - 52, y + 31, 72, 7], 0xFF3428);
-        self.fill(dc, [head - 46, y + 63, 58, 5], 0xFF3428);
-        self.portrait(dc, head, 6, d);
+        self.fill(dc, [r - 52, y + 31, 72, 7], STREAK);
+        self.fill(dc, [head - 46, y + 63, 58, 5], STREAK);
     }
 
-    unsafe fn wordmark(&self, dc: HDC, x: i32, y: i32, rail: i32) {
-        // The red slashes travel with the rail and reveal the letters as it
-        // opens. Never ellipsize a partially visible wordmark.
-        let width = 26 + (rail - RAIL) * 121 / (SIDEBAR - RAIL);
-        let name = if rail == RAIL {
-            windows_sys::core::w!("N")
+    unsafe fn small_head(&self, dc: HDC, x: i32, y: i32) {
+        let r = self.rect([x, y, 40, 40]);
+        if RectVisible(dc, &r) == 0 {
+            return;
+        }
+        // Prefer the native 48 px frame on intermediate scales. One icon
+        // per visible canvas, released with the font and pen cache.
+        let requested = self.px(40);
+        let size = if (49..=56).contains(&requested) {
+            48
         } else {
-            windows_sys::core::w!("NETBRUH")
+            requested
         };
-        let label = if rail == RAIL || rail == SIDEBAR {
-            width + 1
-        } else {
-            width - 4
-        };
-        let old = SelectObject(dc, self.font(Slant, 25));
-        SetTextColor(dc, self.color(YELLOW));
-        DrawTextW(
-            dc,
-            name,
-            -1,
-            &mut self.rect([x, y, label, 40]),
-            DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
-        );
-        SelectObject(dc, old);
-        for a in [width + 5, width + 13] {
-            self.points(
+        let mut head = self.head.get();
+        if head.is_null() {
+            head = super::tray::small_head_at(size);
+            self.head.set(head);
+        }
+        if head.is_null()
+            || DrawIconEx(
                 dc,
-                &[
-                    (x + a, y + 12),
-                    (x + a + 4, y + 12),
-                    (x + a - 1, y + 30),
-                    (x + a - 5, y + 30),
-                ],
-                RED,
+                r.left + (r.right - r.left - size) / 2,
+                r.top + (r.bottom - r.top - size) / 2,
+                head,
+                size,
+                size,
                 0,
-            );
+                null_mut(),
+                DI_NORMAL,
+            ) == 0
+        {
+            self.mark(dc, x, y, 40, Mark::Wifi, YELLOW);
         }
     }
 
@@ -439,17 +511,16 @@ impl Canvas {
                 Art::Box(r, c) => self.fill(dc, *r, *c),
                 Art::Icon(x, y, d, m, c) => self.mark(dc, *x, *y, *d, *m, *c),
                 Art::Text(r, font, size, c, s, flags) => {
+                    let mut rect = self.rect(*r);
+                    if RectVisible(dc, &rect) == 0 {
+                        continue;
+                    }
                     let old = SelectObject(dc, self.font(*font, *size));
                     SetTextColor(dc, self.color(*c));
                     let mut storage = [0u16; 256];
                     let long;
                     let w: &[u16] = if s.len() <= storage.len() {
-                        let mut len = 0;
-                        for unit in s.encode_utf16() {
-                            storage[len] = unit;
-                            len += 1;
-                        }
-                        &storage[..len]
+                        units(s, &mut storage)
                     } else {
                         long = wide(s);
                         &long[..long.len() - 1]
@@ -458,7 +529,7 @@ impl Canvas {
                         dc,
                         w.as_ptr(),
                         w.len() as i32,
-                        &mut self.rect(*r),
+                        &mut rect,
                         *flags | DT_NOPREFIX | DT_END_ELLIPSIS,
                     );
                     SelectObject(dc, old);
@@ -469,22 +540,31 @@ impl Canvas {
                     self.fill(dc, [x + if *on { 22 } else { 3 }, y + 3, 15, 15], INK);
                 }
                 Art::Hero(b) => self.hero(dc, *b),
-                Art::Wordmark(x, y, rail) => self.wordmark(dc, *x, *y, *rail),
+                Art::Head(x, y) => self.small_head(dc, *x, *y),
                 Art::Hashes([x, y, w, h], c) => {
+                    if RectVisible(dc, &self.rect([x - 2, y - 2, w + 4, h + 4])) == 0 {
+                        continue;
+                    }
                     for i in (0..w - h).step_by(6) {
                         self.points(dc, &[(x + i, y + h), (x + i + h, *y)], *c, 2);
                     }
                 }
-                Art::Meters(rect) => self.meters(dc, *rect),
+                Art::Meters(rect) => {
+                    if RectVisible(dc, &self.rect(*rect)) != 0 {
+                        self.meters(dc, *rect);
+                    }
+                }
                 Art::Profiles(width, rows) => self.profile_rows(dc, *width, rows),
-                Art::Intro(ms) => self.intro(dc, *ms),
+                Art::Intro(ms) => self.intro(dc, ms.get()),
             }
         }
     }
 
     pub unsafe fn base(&self, dc: HDC, scene: &Scene) {
         // Cover any fraction of an extra logical pixel on high-DPI monitors.
-        self.fill(dc, [0, 0, self.width + 2, self.height + 2], BG);
+        if !matches!(scene.base.art.as_slice(), [Art::Intro(_)]) {
+            self.fill(dc, [0, 0, self.width + 2, self.height + 2], BG);
+        }
         if let Some(entry) = self.entrance.get() {
             let (fixed, moving) = scene.base.art.split_at(scene.body_start.0);
             self.art(dc, fixed);
@@ -499,7 +579,15 @@ impl Canvas {
             self.outline(dc, [0, 0, self.width, self.height], LINE);
         }
     }
-    pub unsafe fn control(&self, dc: HDC, item: &Item, hover: bool, pressed: bool, focus: bool) {
+    pub unsafe fn control(
+        &self,
+        dc: HDC,
+        item: &Item,
+        body: &[Art],
+        hover: bool,
+        pressed: bool,
+        focus: bool,
+    ) {
         let [_, _, w, h] = item.rect;
         use Style::*;
         let bg = match item.style {
@@ -567,9 +655,9 @@ impl Canvas {
             Primary => self.points(dc, &[(w - 8, h), (w, h - 8), (w, h)], BG, 0),
             _ => (),
         }
-        self.art(dc, &item.body.art);
+        self.art(dc, body);
         if item
-            .drag
+            .slot()
             .is_some_and(|row| self.lift.get().is_some_and(|lift| lift.slot == row))
         {
             self.outline(dc, [0, 0, w, h], YELLOW);
