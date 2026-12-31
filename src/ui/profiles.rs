@@ -81,7 +81,8 @@ pub(super) struct Rows {
     profiles: Arc<[Profile]>,
     // One bit per original index keeps Windows order. Even the largest
     // allowed snapshot (4096 profiles) needs only 512 bytes of result data.
-    matches: Vec<u64>,
+    first: u64,
+    rest: Box<[u64]>,
     count: usize,
     top: Cell<i32>,
     filtered: bool,
@@ -130,7 +131,9 @@ impl Search {
         let f = &view.facts;
         let mut buf = [0; 256];
         let needle = super::paint::units(self.text.trim(), &mut buf);
-        let mut matches = vec![0; f.profiles.len().div_ceil(64)];
+        // An ordinary profile list fits directly in the result object.
+        let mut first = 0;
+        let mut rest = vec![0; f.profiles.len().saturating_sub(64).div_ceil(64)].into_boxed_slice();
         let mut count = 0;
         let mut display = [0; 256];
         for (i, p) in f.profiles.iter().enumerate() {
@@ -145,12 +148,18 @@ impl Search {
             {
                 continue;
             }
-            matches[i / 64] |= 1u64 << (i % 64);
+            let bits = if i < 64 {
+                &mut first
+            } else {
+                &mut rest[i / 64 - 1]
+            };
+            *bits |= 1u64 << (i % 64);
             count += 1;
         }
         let rows = Rows {
             profiles: Arc::clone(&f.profiles),
-            matches,
+            first,
+            rest,
             count,
             top: Cell::new(0),
             filtered: !needle.is_empty(),
@@ -168,8 +177,8 @@ impl Rows {
         self.count
     }
     fn indices(&self, mut skip: usize) -> impl Iterator<Item = usize> + '_ {
-        self.matches
-            .iter()
+        std::iter::once(&self.first)
+            .chain(&self.rest)
             .enumerate()
             .flat_map(move |(block, &word)| {
                 let count = word.count_ones() as usize;
@@ -344,13 +353,24 @@ impl<D: Driver> App<D> {
         }
         let mut buf = [0u16; 257];
         let length = GetWindowTextW(h, buf.as_mut_ptr(), buf.len() as i32) as usize;
-        let query = String::from_utf16_lossy(&buf[..length]);
-        if query == self.state.saved.text {
+        let query = &buf[..length];
+        if self
+            .state
+            .saved
+            .text
+            .encode_utf16()
+            .eq(query.iter().copied())
+        {
             return;
         }
         self.stop_scroll();
         self.state.saved.remainder = 0;
-        self.state.saved.text = query;
+        let text = &mut self.state.saved.text;
+        text.clear();
+        text.extend(
+            char::decode_utf16(query.iter().copied())
+                .map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)),
+        );
         self.state.saved.refresh(&self.state.view, true);
         self.render();
     }

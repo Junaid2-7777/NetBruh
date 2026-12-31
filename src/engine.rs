@@ -278,7 +278,7 @@ impl Engine {
         }
     }
 
-    pub fn observe(&mut self, b: &mut Arc<Book>, f: &Facts, t: Time) {
+    pub fn observe(&mut self, b: &mut Book, f: &Facts, t: Time) {
         if matches!(f.link, Link::Changing) {
             self.invalidate();
             return;
@@ -321,7 +321,7 @@ impl Engine {
                     self.incident = Incident::default();
                     self.dropped = Some((r.key.choice.clone(), now));
                     let id = r.id;
-                    Arc::make_mut(b).log(t.utc, Event::Lost, Some(id));
+                    b.log(t.utc, Event::Lost, Some(id));
                 }
             } else if f.link == Link::Joined {
                 self.dropped = None;
@@ -329,7 +329,7 @@ impl Engine {
                     self.manual_done = false;
                     let current = b.policy.current(f).map(|r| r.id);
                     if b.policy.armed && had_observation {
-                        Arc::make_mut(b).log(
+                        b.log(
                             t.utc,
                             if current.is_some() {
                                 Event::Windows
@@ -347,7 +347,7 @@ impl Engine {
             self.checked = Some((now, ResultKind::Captive));
             if b.policy.armed {
                 let current = b.policy.current(f).map(|r| r.id);
-                Arc::make_mut(b).log(t.utc, Event::Portal, current);
+                b.log(t.utc, Event::Portal, current);
             }
         }
         if let Some(r) = b.policy.current(f) {
@@ -358,7 +358,7 @@ impl Engine {
                 {
                     self.reminded = self.paid_at.is_some();
                     self.paid_at = Some(now);
-                    Arc::make_mut(b).log(t.utc, Event::Paid, Some(id));
+                    b.log(t.utc, Event::Paid, Some(id));
                 }
             } else {
                 self.paid_at = None;
@@ -394,10 +394,12 @@ impl Engine {
                 b.ledger.pending = Some(id);
                 self.join_times.retain(|s| t.awake < *s + 120);
                 self.join_times.push(t.awake);
-                b.ledger.joins.push(t.utc);
-                if b.ledger.joins.len() > 3 {
-                    b.ledger.joins.remove(0);
-                }
+                let previous = &b.ledger.joins;
+                b.ledger.joins = previous[previous.len().saturating_sub(2)..]
+                    .iter()
+                    .copied()
+                    .chain(std::iter::once(t.utc))
+                    .collect();
                 // A durable reservation keeps a crash from refunding a token.
                 // Only the Windows call site can report an actual request.
             }
@@ -558,20 +560,14 @@ impl Engine {
         }
     }
 
-    pub fn decide(
-        &mut self,
-        b: &mut Arc<Book>,
-        f: &Facts,
-        t: Time,
-        unlocked: bool,
-    ) -> Option<Effect> {
+    pub fn decide(&mut self, b: &mut Book, f: &Facts, t: Time, unlocked: bool) -> Option<Effect> {
         self.until = None;
         self.offer = None;
         let now = t.awake;
         if let Some(a) = self.attempt {
             if now >= a.since + 20 {
                 self.attempt = None;
-                Arc::make_mut(b).log(t.utc, Event::Unresolved, Some(a.id));
+                b.log(t.utc, Event::Unresolved, Some(a.id));
             } else {
                 return self.wait(
                     if a.revision == b.policy.revision {
@@ -616,13 +612,13 @@ impl Engine {
             {
                 self.incident = Incident::default();
                 let current = b.policy.current(f).map(|r| r.id);
-                Arc::make_mut(b).log(t.utc, Event::Stable, current);
+                b.log(t.utc, Event::Stable, current);
             } else if !self.incident.attention
                 && self.incident.stable.is_none()
                 && now >= since + 900
             {
                 self.incident.attention = true;
-                Arc::make_mut(b).log(t.utc, Event::Attention, None);
+                b.log(t.utc, Event::Attention, None);
             }
         }
         if f.link == Link::Joined {
@@ -694,7 +690,7 @@ impl Engine {
                 let key = if t.utc >= expiry { 0 } else { expiry };
                 if self.expiry_notified != Some(key) {
                     self.expiry_notified = Some(key);
-                    Arc::make_mut(b).log(t.utc, Event::Expiry, None);
+                    b.log(t.utc, Event::Expiry, None);
                 }
             }
             // Skip missed periods entirely. One complete scheduled result per slot.
@@ -790,7 +786,7 @@ impl Engine {
                     let present = !f.nearby.for_ssid(&lost.ssid).is_empty();
                     if present && !b.policy.retry_ambiguous {
                         self.ambiguous = true;
-                        Arc::make_mut(b).log(t.utc, Event::Ambiguous, None);
+                        b.log(t.utc, Event::Ambiguous, None);
                         return self.hold(Status::Ambiguous);
                     }
                     let until = *at + if present { 30 } else { 8 };

@@ -707,7 +707,7 @@ impl<D: Driver> App<D> {
         let changed = match self.state.page {
             _ if page != Page::Order && self.state.order_dirty() =>
                 Some(("Discard the new order?", "Your saved recovery order will stay the same.")),
-            Page::Checks if self.hostnames().is_some_and(|fields| fields != policy.hosts.clone().unwrap_or_default()) =>
+            Page::Checks if self.hostnames().is_some_and(|fields| policy.hosts.as_deref().map_or_else(|| fields.iter().any(|s| !s.is_empty()), |pair| &fields != pair)) =>
                 Some(("Discard these hostnames?", "These changes have not been saved. Your existing check settings will stay in place.")),
             _ => None,
         };
@@ -916,7 +916,7 @@ impl<D: Driver> App<D> {
                         danger: false,
                         action: self
                             .state
-                            .edit(Change::Hosts(Some(Box::new(pair))), Some(Page::Dash)),
+                            .edit(Change::Hosts(Some(pair.into())), Some(Page::Dash)),
                     });
                 }
             }
@@ -1011,6 +1011,12 @@ impl<D: Driver> App<D> {
             WM_TIMER if msg.hwnd == self.h && w == LIST_TIMER => self.animate_scroll(),
             UPDATE => {
                 if let Some(v) = self.driver.read() {
+                    // The label timer already handles the passage of time.
+                    // A duplicate Windows notice needs no new layout.
+                    self.state.view.time = v.time;
+                    if self.state.view == v {
+                        return true;
+                    }
                     if v.book.policy.revision != self.state.revision {
                         self.cancel_pick();
                     }

@@ -11,10 +11,13 @@ pub fn sample(t: Time) -> View {
         startup: Some(true),
         ..View::default()
     };
-    let book = Arc::make_mut(&mut view.book);
+    let book = &mut view.book;
     let policy = book.policy_mut();
     policy.armed = true;
-    policy.hosts = Some(["cedar.example.net".into(), "annex.example.org".into()]);
+    policy.hosts = Some(Arc::new([
+        "cedar.example.net".into(),
+        "annex.example.org".into(),
+    ]));
     view.facts = sample_facts(t, Some(policy));
     policy.adapter = view.facts.adapter;
     book.history_mut().reserve_exact(6);
@@ -166,7 +169,7 @@ fn sample_join(v: &mut View, index: usize, requested: bool) {
     v.facts = f;
     v.checked = None;
     v.until = None;
-    let book = Arc::make_mut(&mut v.book);
+    let book = &mut v.book;
     let id = book.policy.current(&v.facts).map(|r| r.id);
     if requested {
         book.log(v.time.utc, Event::Request, id);
@@ -192,11 +195,11 @@ pub fn change(v: &mut View, a: Action) {
             *v = sample(v.time);
             match i {
                 1 | 2 => {
-                    v.book = Arc::default();
+                    v.book = Book::default();
                     v.checked = None;
                     v.startup = Some(false);
                     if i == 2 {
-                        Arc::make_mut(&mut v.book).policy_mut().adapter = v.facts.adapter;
+                        v.book.policy_mut().adapter = v.facts.adapter;
                     } else {
                         v.facts = Facts {
                             devices: v.facts.devices.clone(),
@@ -276,11 +279,11 @@ pub fn change(v: &mut View, a: Action) {
         }
         Action::Edit(rev, c) => {
             let select = matches!(c, Change::Use(_));
-            let mut book = (*v.book).clone();
+            let mut book = v.book.clone();
             match edit(&mut book, &v.facts, v.time, rev, c, 100 + rev) {
                 Err(e) => v.note = Some(e),
                 Ok(()) => {
-                    v.book = Arc::new(book);
+                    v.book = book;
                     if select {
                         v.facts = sample_facts(v.time, None);
                     }
@@ -313,7 +316,7 @@ pub fn change(v: &mut View, a: Action) {
                 v.note = Some("Review the connection and its data permissions before checking.");
                 return;
             }
-            let book = Arc::make_mut(&mut v.book);
+            let book = &mut v.book;
             if let Some(row) = book.policy_mut().rows.iter_mut().find(|r| r.id == id) {
                 row.echoes = [v.time.utc; 2];
                 v.checked = Some((v.time.awake, ResultKind::Good));
@@ -358,7 +361,7 @@ pub fn change(v: &mut View, a: Action) {
             if v.checked.is_none() {
                 v.checked = Some((v.time.awake, ResultKind::Good));
                 let id = r.id;
-                Arc::make_mut(&mut v.book).log(v.time.utc, Event::Verified, Some(id));
+                v.book.log(v.time.utc, Event::Verified, Some(id));
             }
             Status::Healthy
         }

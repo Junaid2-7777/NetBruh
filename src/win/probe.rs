@@ -13,7 +13,7 @@ use std::{
     ptr::{self, null, null_mut},
     sync::{
         atomic::{AtomicUsize, Ordering},
-        mpsc,
+        mpsc, Arc,
     },
     thread,
     time::{Duration, Instant},
@@ -28,7 +28,7 @@ const SECOND: Duration = Duration::from_secs(1);
 static DNS_IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
 
 pub struct Plan {
-    pub hosts: [String; 2],
+    pub hosts: Arc<[String; 2]>,
     pub index: u32,
     pub kind: Check,
     pub row: crate::model::Row,
@@ -142,7 +142,7 @@ impl Plan {
             self.race([first, other], finish, end)
         } else {
             // Single-family paths already run off the owner thread. The
-            // socket is deadline-bound, so an extra thread and queue buy nothing.
+            // socket has its own deadline and needs no extra thread or queue.
             if !(self.valid)(self.generation) {
                 return Err(R::Unclear);
             }

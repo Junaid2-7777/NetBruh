@@ -78,7 +78,7 @@ pub struct Entry {
 #[derive(Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Ledger {
     pub pending: Option<Id>,
-    pub joins: Vec<u64>,
+    pub joins: Arc<[u64]>,
     pub scan: Option<u64>,
     pub test: Option<u64>,
     pub slot: Option<u64>,

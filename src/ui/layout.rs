@@ -214,7 +214,7 @@ pub struct State {
     // Escape or lost capture can discard this without changing the draft.
     pub dragging: Option<Vec<Id>>,
     pub revision: u64,
-    pub frozen: Option<View>,
+    pub frozen: Option<Box<View>>,
     // Only attempts appended past this boundary belong to the rehearsal.
     pub tried_before: usize,
     pub startup_on: bool,
@@ -334,7 +334,7 @@ impl State {
             self.revision = self.view.book.policy.revision;
         }
         if matches!(page, Rehearse | Export) {
-            self.frozen = Some(self.view.clone());
+            self.frozen = Some(Box::new(self.view.clone()));
             self.tried_before = self.view.tried.len();
         } else {
             self.frozen = None;
@@ -1830,7 +1830,7 @@ impl Scene {
         }
     }
     fn preview(&mut self, s: &State) {
-        let v = s.frozen.as_ref().unwrap_or(&s.view);
+        let v = s.frozen.as_deref().unwrap_or(&s.view);
         let failed = v.tried.get(s.tried_before..).unwrap_or_default();
         let q = v.queue();
         self.heading("Preview an outage",format!("Offline simulation   /   Snapshot at {} UTC   /   Your connection stays untouched.",clock(v.time.utc)));
@@ -1899,7 +1899,7 @@ impl Scene {
     fn history(&mut self, s: &State) {
         let export = s.page == Export;
         let v = if export {
-            s.frozen.as_ref().unwrap_or(&s.view)
+            s.frozen.as_deref().unwrap_or(&s.view)
         } else {
             &s.view
         };

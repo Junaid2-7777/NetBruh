@@ -168,10 +168,10 @@ impl Drop for Live {
 
 struct Owner {
     store: Option<Store>,
-    // At rest the worker, rollback point and UI share a single allocation.
-    // A mutation detaches the candidate until the durable write succeeds.
-    book: Arc<Book>,
-    saved: Arc<Book>,
+    // Separate inline ledgers keep rollback independent. Book shares its
+    // variable-size data until a particular part is actually edited.
+    book: Book,
+    saved: Book,
     bad: bool,
     channel: Option<Client>,
     discover: bool,
@@ -201,12 +201,12 @@ impl Owner {
         let loaded = store.as_ref().ok_or(()).and_then(Store::load);
         let t = win::now();
         let mut bad = loaded.is_err();
-        let b = Arc::new(loaded.unwrap_or_default());
+        let b = loaded.unwrap_or_default();
         bad |= b.ledger.last_write > t.utc + 5;
         Self {
             store,
             engine: Engine::new(&b, t),
-            saved: Arc::clone(&b),
+            saved: b.clone(),
             bad,
             channel: None,
             discover: b.policy.adapter.is_some(),
@@ -269,7 +269,7 @@ impl Owner {
     }
     fn view(&mut self, t: Time) -> View {
         View {
-            book: Arc::clone(&self.book),
+            book: self.book.clone(),
             facts: self.facts.clone(),
             time: t,
             status: self.engine.status,
@@ -290,16 +290,10 @@ impl Owner {
         if self.bad {
             return false;
         }
-        if !arm {
-            if Arc::ptr_eq(&self.saved, &self.book) {
-                return true;
-            }
-            if self.saved == self.book {
-                self.book = Arc::clone(&self.saved);
-                return true;
-            }
+        if !arm && self.saved == self.book {
+            return true;
         }
-        Arc::make_mut(&mut self.book).ledger.last_write = t.utc;
+        self.book.ledger.last_write = t.utc;
         if self
             .store
             .as_ref()
@@ -310,14 +304,14 @@ impl Owner {
                 let _ = s.stop();
             }
             self.engine.invalidate();
-            self.book = Arc::clone(&self.saved);
+            self.book = self.saved.clone();
             if self.book.policy.armed {
-                Arc::make_mut(&mut self.book).policy_mut().armed = false;
+                self.book.policy_mut().armed = false;
             }
             self.note = Some("Couldn’t save settings. Recovery stopped.");
             return false;
         }
-        self.saved = Arc::clone(&self.book);
+        self.saved = self.book.clone();
         true
     }
 
@@ -328,7 +322,7 @@ impl Owner {
         self.boot_offline = false;
         self.engine.reset(t.awake, false);
         if self.book.policy.armed {
-            let book = Arc::make_mut(&mut self.book);
+            let book = &mut self.book;
             book.policy_mut().armed = false;
             book.revise();
             book.log(t.utc, Event::Paused, None);
@@ -411,7 +405,7 @@ impl Owner {
                 }
             }
             for id in retire {
-                Arc::make_mut(&mut self.book).retire(id, t.utc);
+                self.book.retire(id, t.utc);
                 self.engine.invalidate();
             }
         }
@@ -469,7 +463,7 @@ impl Owner {
                     .map(|r| r.id)
                     .collect();
                 for id in ids {
-                    Arc::make_mut(&mut self.book).retire(id, t.utc);
+                    self.book.retire(id, t.utc);
                 }
             }
             Notice::Changed(id) if selected == Some(id) => {
@@ -514,8 +508,7 @@ impl Owner {
             .as_ref()
             .is_some_and(|key| Some(key) == self.facts.current.as_ref());
         if (success && matched) || (!success && stable && !matched && t.awake > at) {
-            self.engine
-                .finish_join(Arc::make_mut(&mut self.book), t, success, denied);
+            self.engine.finish_join(&mut self.book, t, success, denied);
             self.submitted = None;
             self.terminal = None;
         }
@@ -524,7 +517,7 @@ impl Owner {
     fn step(&mut self, inputs: &mut Vec<Input>, g: u64) {
         let t = win::now();
         if self.book.prune_due(t.utc) {
-            Arc::make_mut(&mut self.book).prune(t.utc);
+            self.book.prune(t.utc);
         }
         if self.book.ledger.last_write > t.utc + 5 {
             self.bad = true;
@@ -638,8 +631,7 @@ impl Owner {
                 && self.probe_allowed(id, t, kind)
                 && t.awake <= self.probe_since + 12
             {
-                self.engine
-                    .complete(Arc::make_mut(&mut self.book), id, kind, outcome, t);
+                self.engine.complete(&mut self.book, id, kind, outcome, t);
                 if kind == Check::Enroll {
                     self.note = Some(if outcome.echoes == [true, true] {
                         "Both destinations passed."
@@ -678,7 +670,7 @@ impl Owner {
             self.engine.status = Status::Store;
             self.channel = None;
             if self.book.policy.armed {
-                Arc::make_mut(&mut self.book).policy_mut().armed = false;
+                self.book.policy_mut().armed = false;
             }
             return;
         }
@@ -711,7 +703,7 @@ impl Owner {
                 let arm = matches!(c, Change::Arm(_));
                 let use_adapter = matches!(c, Change::Use(_));
                 let changed = !matches!(c, Change::Clear);
-                let mut book = (*self.book).clone();
+                let mut book = self.book.clone();
                 let id = if matches!(c, Change::Add(_)) {
                     u64::from_le_bytes(win::random().unwrap_or_default())
                 } else {
@@ -726,7 +718,7 @@ impl Owner {
                         let _ = store.stop();
                     }
                 }
-                self.book = Arc::new(book);
+                self.book = book;
                 if !self.persist(t, arm) {
                     return None;
                 }
@@ -791,7 +783,7 @@ impl Owner {
                     && self.facts.current.is_some()
                 {
                     self.pause(t);
-                    Arc::make_mut(&mut self.book).ledger.pending = None;
+                    self.book.ledger.pending = None;
                     self.note =
                         Some("Windows connection acknowledged. Review your order before resuming.");
                 } else {
@@ -872,8 +864,7 @@ impl Owner {
         // Reservation can append the selected choice. The final snapshot
         // must evaluate against exactly the prefix preceding that charge.
         let tried_before = self.engine.tried().len();
-        self.engine
-            .reserve(Arc::make_mut(&mut self.book), &mut self.facts, e, t);
+        self.engine.reserve(&mut self.book, &mut self.facts, e, t);
         if !self.persist(t, false) {
             return;
         }
@@ -882,7 +873,7 @@ impl Owner {
         if !valid(g) || !win::console_owner() {
             self.engine.scanning = None;
             self.engine.probing = false;
-            self.engine.withdraw(Arc::make_mut(&mut self.book), t);
+            self.engine.withdraw(&mut self.book, t);
             self.persist(t, false);
             return;
         }
@@ -934,19 +925,15 @@ impl Owner {
                         && q.standing(r).is_ok()
                 });
                 if !approved || !valid(g) || !win::console_owner() {
-                    self.engine.withdraw(Arc::make_mut(&mut self.book), now);
+                    self.engine.withdraw(&mut self.book, now);
                 } else if let Err(code) = client.request(&r.key) {
-                    self.engine.finish_join(
-                        Arc::make_mut(&mut self.book),
-                        t,
-                        false,
-                        wlan::denied(code),
-                    );
+                    self.engine
+                        .finish_join(&mut self.book, t, false, wlan::denied(code));
                     self.engine.status = Status::Backoff;
                     self.engine.until = Some(t.awake + 1);
                 } else {
                     self.submitted = Some(r.key.clone());
-                    Arc::make_mut(&mut self.book).log(now.utc, Event::Request, Some(target));
+                    self.book.log(now.utc, Event::Request, Some(target));
                     self.engine.status = Status::Joining;
                     self.engine.until = Some(t.awake + 20);
                 }

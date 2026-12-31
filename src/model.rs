@@ -8,7 +8,7 @@ pub type Guid = [u8; 16];
 pub const DAY: u64 = 86_400;
 pub const MAX_ROWS: usize = 32;
 
-#[derive(Clone, Copy, Default, Debug)]
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub struct Time {
     /// Monotonic seconds excluding sleep. Only meaningful during this run.
     pub awake: u64,
@@ -191,7 +191,7 @@ pub struct Policy {
     pub start_offline: bool,
     pub retry_alone: bool,
     // None is explicit link-only mode. No fallback to unrelated public sites.
-    pub hosts: Option<[String; 2]>,
+    pub hosts: Option<Arc<[String; 2]>>,
 }
 
 pub fn valid_hosts(pair: &[String; 2]) -> bool {
@@ -236,7 +236,7 @@ impl Policy {
                     && r.id != 0
                     && !self.rows[..i].iter().any(|prev| prev.id == r.id)
             })
-            && self.hosts.as_ref().is_none_or(valid_hosts)
+            && self.hosts.as_deref().is_none_or(valid_hosts)
     }
     pub fn row(&self, id: Id) -> Option<&Row> {
         self.rows.iter().find(|r| r.id == id)
@@ -314,7 +314,7 @@ pub enum Link {
 
 // Each observation owns the lists once. The UI, pending update, previous
 // scan and frozen preview can keep an immutable reference to the same data.
-#[derive(Default, Clone)]
+#[derive(Default, Clone, PartialEq, Eq)]
 pub struct Facts {
     pub devices: Arc<[Device]>,
     pub adapter: Option<Guid>,

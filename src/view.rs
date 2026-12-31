@@ -20,7 +20,7 @@ pub enum Change {
     Order(Vec<Id>),
     Forget(Id),
     Set(OptionKey, bool),
-    Hosts(Option<Box<[String; 2]>>),
+    Hosts(Option<Arc<[String; 2]>>),
     Arm(Option<Arc<Binding>>),
     Pause,
     Clear,
@@ -44,9 +44,9 @@ pub enum Action {
     Quit,
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct View {
-    pub book: Arc<Book>,
+    pub book: Book,
     pub facts: Facts,
     pub time: Time,
     pub status: Status,
@@ -66,7 +66,7 @@ pub struct View {
 impl Default for View {
     fn default() -> Self {
         Self {
-            book: Arc::default(),
+            book: Book::default(),
             facts: Facts::default(),
             time: Time::default(),
             status: Status::Setup,
@@ -203,7 +203,6 @@ pub fn edit(
             }
         },
         Change::Hosts(pair) => {
-            let pair = pair.map(|hosts| *hosts);
             if pair.as_ref().is_some_and(|h| !valid_hosts(h)) {
                 return Err("Use two different public hostnames without https:// or paths.");
             }
