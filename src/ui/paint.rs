@@ -32,6 +32,8 @@ pub const TEXT: Color = 0xF5F5F4;
 pub const INK: Color = 0x101010;
 pub const YELLOW: Color = 0xFFE019;
 pub const RED: Color = 0xFF5047;
+pub(super) const DOTS: Color = 0xCEB318;
+pub(super) const STREAK: Color = 0xFF3428;
 pub const OFF: Color = 0x6D6D74;
 
 // Works with both RGB and COLORREF because all three channels are weighted
@@ -349,12 +351,17 @@ impl Canvas {
         // Text that touches only the leftmost dots of the masthead does
         // not need a new backing tile or a 480 px portrait decode.
         if w != h && !self.animating.get() {
-            let d = h - 12;
-            let head = self.rect([x + w - d - 104, y + 6, d, d]);
+            let [tx, ty, d] = self.face_area(w, h);
+            let left = self.px(x + w) - width;
+            let top = self.px(y);
+            let head = RECT {
+                left: left + tx,
+                top: top + ty,
+                right: left + tx + d,
+                bottom: top + ty + d,
+            };
             if RectVisible(dc, &head) == 0 {
                 let save = SaveDC(dc);
-                let left = self.px(x + w) - width;
-                let top = self.px(y);
                 IntersectClipRect(dc, left, top, left + width, top + height);
                 OffsetViewportOrgEx(dc, left, top, null_mut());
                 self.print_header(dc, w, h);
@@ -365,15 +372,9 @@ impl Canvas {
         let mut cached = self.illustration.borrow_mut();
         if !matches!(&*cached, Some((a,b,_)) if (*a,*b) == (w,h)) {
             *cached = None;
-            let Some(tile) = Surface::new(dc, width, height) else {
+            let Some(tile) = self.illustration_tile(dc, w, h) else {
                 return;
             };
-            self.fill(tile.dc, [0, 0, w, h], YELLOW);
-            if w == h {
-                self.portrait(tile.dc, 0, 0, h);
-            } else {
-                self.print_header(tile.dc, w, h);
-            }
             *cached = Some((w, h, tile));
         }
         if let Some((_, _, tile)) = &*cached {
@@ -406,7 +407,7 @@ impl Canvas {
         self.illustrate(dc, [x + w - strip, y, strip, h]);
     }
 
-    unsafe fn print_header(&self, dc: HDC, r: i32, h: i32) {
+    pub(super) unsafe fn print_header(&self, dc: HDC, r: i32, h: i32) {
         let bottom = h;
         let y = 0;
         // Printed dots and fragmented stripes follow the same lean as the shades.
@@ -414,7 +415,7 @@ impl Canvas {
         let head = r - d - 104;
         let mut clip = RECT::default();
         GetClipBox(dc, &mut clip);
-        SetDCBrushColor(dc, self.color(0xCEB318));
+        SetDCBrushColor(dc, self.color(DOTS));
         let dots = GetStockObject(DC_BRUSH);
         for j in (3..h).step_by(6) {
             if self.px(j + 2) <= clip.top || self.px(j) >= clip.bottom {
@@ -464,11 +465,8 @@ impl Canvas {
         for (a, b) in [(head - 13, 28), (head - 41, h - 56), (r - 32, h - 54)] {
             self.mark(dc, a, y + b, 12, Mark::Plus, INK);
         }
-        self.fill(dc, [r - 52, y + 31, 72, 7], 0xFF3428);
-        self.fill(dc, [head - 46, y + 63, 58, 5], 0xFF3428);
-        if RectVisible(dc, &self.rect([head, 6, d, d])) != 0 {
-            self.portrait(dc, head, 6, d);
-        }
+        self.fill(dc, [r - 52, y + 31, 72, 7], STREAK);
+        self.fill(dc, [head - 46, y + 63, 58, 5], STREAK);
     }
 
     unsafe fn small_head(&self, dc: HDC, x: i32, y: i32) {
