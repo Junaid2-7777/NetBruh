@@ -280,6 +280,17 @@
   },
   "release_boundary": {
     "v0_1": "Priority-list reconnection and verification only. No portal login or stored portal credentials.",
-    "later_v0_x": "Vellore hostel connector required including before sign-in."
+    "later_v0_x": "Vellore hostel connector required including before sign-in.",
+    "general_after_v0_1": "Reusable builder for enrolled sites with one or more mapped fields. Visible first, staged automatic use, optional headless Chromium later. The Vellore boot connector has a separate grant."
+  },
+  "owner_builder": {
+    "notes": [
+      "form-behavior.md",
+      "browser-runtime.md",
+      "local-vault.md"
+    ],
+    "vault": "Encrypted per-portal record scoped to the owner",
+    "training": "Explicit review of origin, fields, completion control and result. No unknown page replay.",
+    "attempt": "Reserve before interacting with account data. A page can act on entry."
   }
 }

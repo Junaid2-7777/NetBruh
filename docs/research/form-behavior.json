@@ -1,0 +1,412 @@
+{
+  "title": "NetBruh owner-approved portal interaction",
+  "reviewed_utc": "2026-12-31",
+  "scope": "After v0.1. General sign-in mapping, distinct from machine enrollment.",
+  "status": "Desk research and proposed interaction. No browser runs, live portals, accounts or test results.",
+  "notes": "form-behavior.md",
+  "concept_flow": [
+    "select_approved_profile_and_verified_origin",
+    "map_fields_by_user_order",
+    "confirm_named_action_and_outcome",
+    "authorize_one_visible_attempt",
+    "verify_site_and_network_result",
+    "offer_scoped_automatic_use"
+  ],
+  "essential_checks": [
+    "operator_permission",
+    "owner_consent_before_any_sensitive_input",
+    "stable_account_and_network",
+    "verified_destination",
+    "unique_current_fields",
+    "unique_approved_action",
+    "no_interactive_challenge",
+    "no_unresolved_attempt"
+  ],
+  "excluded_data": [
+    "credentials",
+    "field contents",
+    "one-time codes",
+    "session identifiers",
+    "cookies",
+    "screenshots",
+    "raw DOM",
+    "request bodies",
+    "query strings",
+    "real network identifiers"
+  ],
+  "mapping_requirements": {
+    "minimum_owner_fields": 1,
+    "order": "user_map_order_not_DOM_position",
+    "recommended_cues": [
+      "verified_frame_path",
+      "actual_form_owner",
+      "native_type",
+      "owner_confirmed_purpose",
+      "accessible_name_or_associated_label",
+      "group_context",
+      "stable_operator_identifier_if_available",
+      "approved_locale_variant"
+    ],
+    "weak_only": [
+      "placeholder",
+      "button_text",
+      "visual_position",
+      "keyboard_hint",
+      "autocomplete"
+    ],
+    "conflict_response": "Review with the owner before releasing another value.",
+    "eligible_actions": [
+      "confirmed_native_submitter",
+      "confirmed_enter_on_specific_field",
+      "reviewed_site_action"
+    ],
+    "check_effective_properties": [
+      "approved_origin_and_target",
+      "method",
+      "encoding",
+      "validation",
+      "browsing_context",
+      "submitter_intent"
+    ],
+    "permitted_automatic_actions": "One confirmed workflow per authorized incident, never blind retries or alternate buttons."
+  },
+  "outcomes": {
+    "ready_for_review": "One unambiguous suggestion. No values released.",
+    "ready_for_supervised_attempt": "All relevant checks and explicit one-time confirmation are present.",
+    "review_required": "Page differs, cannot be interpreted safely, or needs the person. No automatic submission.",
+    "manual_required": "Unsupported or interactive challenge. Stop automation.",
+    "unresolved": "The operation might have happened. No automatic retry, including after restart.",
+    "rejected": "Explicit failure or validation issue. No automatic retry.",
+    "site_positive_only": "Page indicates success. Same-path internet remains unavailable or uncertain.",
+    "internet_only": "Path is usable. Stop recovery. Mapping remains unverified.",
+    "verified": "Fresh approved positive state and independent access on the same path. Offer scoped consent separately."
+  },
+  "safety_invariants": [
+    "No live values during mapping or preview.",
+    "Never select a target just by position or English wording.",
+    "Observe before entry, including automatic completion.",
+    "Validate every action and state transition in its current document and network context.",
+    "Do not weaken browser isolation, validation, sandbox or challenge requirements.",
+    "No second submit gesture after an automatic transition or uncertain delivery.",
+    "No stored screenshots, page text, traces or secrets in the mapping.",
+    "Active use requires explicit authorization. No automatic extension to pre-sign-in access."
+  ],
+  "source_groups": {
+    "field_identity": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label",
+      "https://www.w3.org/WAI/tutorials/forms/grouping/",
+      "https://www.w3.org/TR/html-aam-1.0/",
+      "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "https://www.w3.org/TR/html-aria/",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/disabled",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/form",
+      "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#constructing-the-entry-list",
+      "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html",
+      "https://playwright.dev/docs/emulation"
+    ],
+    "activation": [
+      "https://html.spec.whatwg.org/multipage/form-elements.html",
+      "https://html.spec.whatwg.org/multipage/input.html",
+      "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/button_role",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button",
+      "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit",
+      "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit",
+      "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit_event",
+      "https://developer.mozilla.org/en-US/docs/Web/API/SubmitEvent/submitter",
+      "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/checkValidity",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/enterkeyhint",
+      "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation"
+    ],
+    "dynamic_controls": [
+      "https://playwright.dev/docs/input",
+      "https://playwright.dev/docs/actionability",
+      "https://playwright.dev/docs/locators",
+      "https://playwright.dev/docs/navigations",
+      "https://www.w3.org/TR/webdriver2/",
+      "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver",
+      "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event"
+    ],
+    "boundaries": [
+      "https://playwright.dev/docs/frames",
+      "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+      "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe",
+      "https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot/mode"
+    ],
+    "outcome": [
+      "https://playwright.dev/docs/network",
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.8",
+      "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "https://developer.mozilla.org/en-US/docs/Web/API/History/pushState",
+      "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "https://playwright.dev/docs/api/class-page",
+      "https://playwright.dev/docs/test-assertions",
+      "https://html.spec.whatwg.org/multipage/browsing-the-web.html",
+      "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+      "https://fetch.spec.whatwg.org/#http-redirect-fetch"
+    ]
+  },
+  "synthetic_scope": "Unrun local fictional fixture ideas. Where an action is mentioned, assume owner approval and operator permission for exactly that interaction. Expected outcomes do not imply real browser coverage.",
+  "counting_rule": "Count only explicit final activation gestures initiated by NetBruh in this step. Entry itself can already cause a page action. Zero additional gestures can still mean a request was sent. The application cannot guarantee how often a remote page processes it.",
+  "synthetic_cases": [
+    {
+      "id": "FORM-01",
+      "source_group": "field_identity",
+      "fixture": "One input has an explicit label, the second is wrapped by its label, and a third belongs to a named group.",
+      "expected": "ready_for_review",
+      "max_explicit_final_gestures": 0,
+      "check": "The owner can inspect all three proposed rows without releasing a value."
+    },
+    {
+      "id": "FORM-02",
+      "source_group": "field_identity",
+      "fixture": "Password control has an associated label but lacks a textbox role.",
+      "expected": "ready_for_review",
+      "max_explicit_final_gestures": 0,
+      "check": "Label, native type and owner identify the control without requiring the textbox role."
+    },
+    {
+      "id": "FORM-03",
+      "source_group": "field_identity",
+      "fixture": "Two controls share a placeholder and neither has a distinct label, group or stable identifier.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "No first-match choice."
+    },
+    {
+      "id": "FORM-04",
+      "source_group": "field_identity",
+      "fixture": "A visible field and a hidden page-managed field coexist.",
+      "expected": "ready_for_review",
+      "max_explicit_final_gestures": 0,
+      "check": "Only the intended editable field is offered. No hidden value is copied."
+    },
+    {
+      "id": "FORM-05",
+      "source_group": "field_identity",
+      "fixture": "A previously visible control is now disabled, read-only or already populated unexpectedly.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Never overwrite, unlock or silently clear it."
+    },
+    {
+      "id": "FORM-06",
+      "source_group": "field_identity",
+      "fixture": "A page switches to an unconfirmed translation or right-to-left layout and changes the effective label.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Display the new label to the owner. The translation alone grants no authority."
+    },
+    {
+      "id": "FORM-07",
+      "source_group": "field_identity",
+      "fixture": "A one-time challenge or a new credential requirement appears.",
+      "expected": "manual_required",
+      "max_explicit_final_gestures": 0,
+      "check": "The owner handles the new step. No reusable mapping for the challenge."
+    },
+    {
+      "id": "FORM-08",
+      "source_group": "activation",
+      "fixture": "A clearly marked submitter lives outside its associated form.",
+      "expected": "ready_for_review",
+      "max_explicit_final_gestures": 0,
+      "check": "Confirm the true owner and effective destination."
+    },
+    {
+      "id": "FORM-09",
+      "source_group": "activation",
+      "fixture": "Two buttons with the same label invoke different actions.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Require explicit disambiguation. Do not try the other action."
+    },
+    {
+      "id": "FORM-10",
+      "source_group": "activation",
+      "fixture": "An approved control now overrides the destination, method, target window or validation.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Invalidate the interaction before disclosure."
+    },
+    {
+      "id": "FORM-11",
+      "source_group": "activation",
+      "fixture": "A form with no method would encode a secret in a URL.",
+      "expected": "manual_required",
+      "max_explicit_final_gestures": 0,
+      "check": "No automatic disclosure. Explain why the workflow cannot proceed."
+    },
+    {
+      "id": "FORM-12",
+      "source_group": "activation",
+      "fixture": "A button closes a dialog and has no approved submission behavior.",
+      "expected": "manual_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Closing a panel cannot establish success."
+    },
+    {
+      "id": "FORM-13",
+      "source_group": "activation",
+      "fixture": "A Done hint is present with a disabled default submitter and an enabled second button.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Never substitute the second button or assume the Enter hint submits."
+    },
+    {
+      "id": "FORM-14",
+      "source_group": "activation",
+      "fixture": "An approved buttonless form has one qualifying field, one confirmed Enter behavior and a known positive outcome.",
+      "expected": "verified",
+      "max_explicit_final_gestures": 1,
+      "check": "One Enter gesture in the approved field. Fresh site and same-path success required."
+    },
+    {
+      "id": "FORM-15",
+      "source_group": "activation",
+      "fixture": "Several qualifying text inputs are present without an approved action.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Do not guess an Enter target."
+    },
+    {
+      "id": "FORM-16",
+      "source_group": "activation",
+      "fixture": "An explicitly approved click encounters native validation failure.",
+      "expected": "rejected",
+      "max_explicit_final_gestures": 1,
+      "check": "Leave validation intact. No alternate method or repeated click."
+    },
+    {
+      "id": "FORM-17",
+      "source_group": "dynamic_controls",
+      "fixture": "Delayed hydration replaces the initially visible placeholder form before any entry.",
+      "expected": "ready_for_supervised_attempt",
+      "max_explicit_final_gestures": 0,
+      "check": "Only the final ready state qualifies after unique resolution and confirmation."
+    },
+    {
+      "id": "FORM-18",
+      "source_group": "dynamic_controls",
+      "fixture": "A selected control disappears and reappears after receiving input. No reliable result is known.",
+      "expected": "unresolved",
+      "max_explicit_final_gestures": 0,
+      "check": "Do not re-enter data merely because a replacement control is empty."
+    },
+    {
+      "id": "FORM-19",
+      "source_group": "dynamic_controls",
+      "fixture": "The last approved field triggers automatic completion before a button action.",
+      "expected": "verified",
+      "max_explicit_final_gestures": 0,
+      "check": "No Enter or click. Require a fresh positive outcome and same-path connectivity."
+    },
+    {
+      "id": "FORM-20",
+      "source_group": "boundaries",
+      "fixture": "Two similar forms appear in different frames, one outside the approved origin.",
+      "expected": "review_required",
+      "max_explicit_final_gestures": 0,
+      "check": "No secret release on an ambiguous target."
+    },
+    {
+      "id": "FORM-21",
+      "source_group": "boundaries",
+      "fixture": "A previously approved frame navigates or becomes sandboxed without form permission.",
+      "expected": "manual_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Stop without weakening the sandbox."
+    },
+    {
+      "id": "FORM-22",
+      "source_group": "boundaries",
+      "fixture": "An open shadow component has one approved host, field and action.",
+      "expected": "ready_for_review",
+      "max_explicit_final_gestures": 0,
+      "check": "Retain component context and confirm unique identity."
+    },
+    {
+      "id": "FORM-23",
+      "source_group": "boundaries",
+      "fixture": "The component changes to a closed root or unsupported custom widget.",
+      "expected": "manual_required",
+      "max_explicit_final_gestures": 0,
+      "check": "Offer the intended manual flow."
+    },
+    {
+      "id": "FORM-24",
+      "source_group": "outcome",
+      "fixture": "The same URL reloads into a new document with a fresh expected signed-in state and independently verified access.",
+      "expected": "verified",
+      "max_explicit_final_gestures": 1,
+      "check": "No manual refresh or second gesture."
+    },
+    {
+      "id": "FORM-25",
+      "source_group": "outcome",
+      "fixture": "A single-page app exposes the approved new state while background requests continue. The approved path works.",
+      "expected": "verified",
+      "max_explicit_final_gestures": 1,
+      "check": "Specific fresh state wins over waiting for quiet traffic."
+    },
+    {
+      "id": "FORM-26",
+      "source_group": "outcome",
+      "fixture": "A URL changes or a spinner disappears while the app remains silent through the observation window.",
+      "expected": "unresolved",
+      "max_explicit_final_gestures": 1,
+      "check": "No success from a changed address or missing form."
+    },
+    {
+      "id": "FORM-27",
+      "source_group": "outcome",
+      "fixture": "The portal reports a fresh positive outcome, but Wi-Fi reachability still fails.",
+      "expected": "site_positive_only",
+      "max_explicit_final_gestures": 1,
+      "check": "Explain both facts. Do not submit again."
+    },
+    {
+      "id": "FORM-28",
+      "source_group": "outcome",
+      "fixture": "Internet access returns without clear evidence that the page accepted the action.",
+      "expected": "internet_only",
+      "max_explicit_final_gestures": 1,
+      "check": "Stop recovery and keep automatic enrollment off."
+    },
+    {
+      "id": "FORM-29",
+      "source_group": "outcome",
+      "fixture": "A denial, explicit refusal or rate limit follows the approved action.",
+      "expected": "rejected",
+      "max_explicit_final_gestures": 1,
+      "check": "No automatic retry or alternate submission."
+    },
+    {
+      "id": "FORM-30",
+      "source_group": "outcome",
+      "fixture": "A new CAPTCHA, consent, payment or secondary verification step appears.",
+      "expected": "manual_required",
+      "max_explicit_final_gestures": 1,
+      "check": "Stop after the original action and hand over."
+    },
+    {
+      "id": "FORM-31",
+      "source_group": "outcome",
+      "fixture": "The browser closes or the network changes after possible submission and the worker restarts.",
+      "expected": "unresolved",
+      "max_explicit_final_gestures": 1,
+      "check": "Retain the prior attempt boundary. No retry on restart or switch."
+    },
+    {
+      "id": "FORM-32",
+      "source_group": "outcome",
+      "fixture": "A previous positive message was already visible before the action and remains unchanged.",
+      "expected": "unresolved",
+      "max_explicit_final_gestures": 1,
+      "check": "A stale message cannot prove a fresh result."
+    }
+  ]
+}

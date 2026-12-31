@@ -112,6 +112,33 @@
       "rationale": "Evaluate resumption, a second path or operator participation only where simpler controls fail.",
       "revisit": "Drop a pilot on unsafe switching, unreliable evidence or weak demand.",
       "source": "../research/future-networks.md"
+    },
+    {
+      "id": "D13",
+      "status": "owner",
+      "horizon": "after v0.1",
+      "decision": "General sign-in builder, visible first",
+      "rationale": "Choose a network. Map fields 1 through N, identify the completion action, submit once and inspect the resulting page. Work toward optional headless Chromium.",
+      "revisit": "Keep manual completion for uncertain pages. Vellore before login has separate authority.",
+      "source": "../research/form-behavior.md"
+    },
+    {
+      "id": "D14",
+      "status": "proposed",
+      "horizon": "after v0.1",
+      "decision": "Encrypt recoverable values in a removable owner record",
+      "rationale": "Hashes cannot fill a field. Disclose the exact record location, who receives the values and how to delete them. Keep current-user and boot grants separate.",
+      "revisit": "Change the store if deletion, rotation, cold boot or isolation fails.",
+      "source": "../research/local-vault.md"
+    },
+    {
+      "id": "D15",
+      "status": "proposed",
+      "horizon": "after v0.1",
+      "decision": "Close the whole browser helper between uses",
+      "rationale": "In-memory synthetic form launches used hundreds of MiB. Leaving even the driver resident would consume more than the idle budget.",
+      "revisit": "Measure startup, memory, cleanup and behavior with the shipping build on target hardware.",
+      "source": "../research/browser-runtime.md"
     }
   ]
 }

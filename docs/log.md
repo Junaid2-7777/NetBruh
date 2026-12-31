@@ -104,3 +104,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - Added a task and dependency map, conditional estimates, release tests and machine budgets. The service feasibility study can run independently of the first installer.
 - Recorded the owner’s general field-by-field sign-in requirement in the brief. It extends the later sign-in plans. v0.1 remains limited to recovery inside the order.
 - An independent pass identified stale scans, backup expiry, ambiguous drops, profile aliases and restart continuity as gaps to close in the v0.1 examples.
+
+### 00:45 · Test browser cost and clarify how future sign-in works
+
+- Compared form semantics, submitter overrides and deletion behavior. The decision log now includes the general field builder, proposed owner-scoped encrypted files and a disposable browser helper.
+- An exact wrapped Group label timed out on the fictional form. After changing to a labeled selection control and a verified role, five recorded tests per installed Chromium channel passed. Median child private commit was 352.9 MiB in Chrome and 469.0 MiB in Edge, with a driver still present until the final teardown.
+- All inputs were fictional. No login, portal, adapter or customer account was tested. The targeted research continues on competitor setup, profile replacement and DNS failure.

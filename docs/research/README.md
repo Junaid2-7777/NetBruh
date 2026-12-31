@@ -15,6 +15,8 @@ A person leaves a laptop running and returns to a dead transfer. Sometimes the W
 | When should a backup be tried? | [Attributing a check to Wi-Fi](connectivity.md) · [Timing sensitivity](timing.md) | [Cases and timelines](connectivity.json) · [Delay and correlation model](timing.json) |
 | Who runs the checks? | [Hosting, capacity and metadata](probe-hosting.md) | [Price assumptions and demand scenarios](probe-hosting.json) |
 | How does real sign-in differ from Wi-Fi association? | [Captive access](portals.md) · [Vellore hostel boot access](vellore.md) | [Portal matrix](portals.json) · [Vellore qualification](vellore.json) |
+| How can an owner teach NetBruh a sign-in page? | [Field and action behavior](form-behavior.md) · [Choosing a browser](browser-runtime.md) | [32 proposed cases](form-behavior.json) · [Ten measured launches](lab/browser-results.json) · [Experiment source](lab/browser.md) |
+| How can an owner remember and delete the values? | [Local storage and its limits](local-vault.md) | [13 proposed lifecycle checks](local-vault.json) |
 | How does a remote owner know the job survived? | [Power, boot and remote access](remote-readiness.md) | [Trial worksheet](remote-readiness.json) |
 | Is C materially lighter? | [Five-worker experiment](language.md) | [Measurements](lab/results.json) · [Reproduction sources](lab/sources.md) |
 | What might eventually go beyond reconnecting? | [Roaming, multiple links and continuity](future-networks.md) | [Longer-range experiments](future-networks.json) |
@@ -41,5 +43,5 @@ The study is a deliberately broad, purposive sample. Search ranking, language, p
 | The strongest Wi-Fi should win | A user ranks a slower, unlimited connection above a paid hotspot. | Filter for eligibility and honor the first usable entry. |
 | A failed request means the adapter needs a reset | A proxy filters that host, the laptop has local-only work, or both test sites share the same resolver. | Separate path failure, local device fault, cost and deliberate holds. |
 | A green outside status means remote access works | A check-in can take Ethernet while the Wi-Fi is broken. Login itself can start the workload being checked. | Validate the path, receiver and work independently before first login. |
-| A login page is just a URL and two fields | A valid but unrelated site can be advertised. A reboot may have no user desktop. | Use a separately enrolled, versioned operator integration for the named pilot. |
+| A login page is just a URL and two fields | A valid but unrelated site can be advertised. A reboot may have no user desktop. | Teach a verified page visibly for an unlocked owner. Enroll the named boot pilot separately. |
 | A tiny executable guarantees low overhead | All five worker types could sleep quietly. The network schedule varied by 24× between five seconds and two minutes. | Budget memory, CPU, wakeups, bytes and user-visible interruption separately. |

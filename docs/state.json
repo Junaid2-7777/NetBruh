@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T00:42Z",
+  "updated_utc": "2026-12-31T00:45Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -75,16 +75,19 @@
     {
       "commit": "23d79fc",
       "work": "Bound machine authority and design the Vellore pre-sign-in transaction"
+    },
+    {
+      "commit": "18f9183",
+      "work": "Sequence the installer, dorm watchdog and pilot behind measurable release gates"
     }
   ],
   "progress": [
-    "Research, design, machine architecture, commissioning and Vellore plan recorded.",
-    "Initial work estimates and release gates specified. The owner's generic form requirement is in follow-up research."
+    "Machine architecture and initial release gates pushed. General portal evidence, storage and browser cost measured or documented. Classroom and device qualification remain future work."
   ],
   "open_work": [
-    "Reconcile v0.1 review and replay boundary cases.",
-    "Complete staged portal workflow and browser measurements.",
-    "Add a local rehearsal, navigation and independent validation."
+    "General portal workflow and release map",
+    "Close v0.1 review and run policy checks",
+    "Rehearsal and final index, integrity checks and push"
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -129,5 +132,12 @@
     "scope": "General user-configured profile. Map ordered fields 1..N, infer and confirm completion control, submit once, inspect refresh and result. Step from visible to optional headless Chromium.",
     "vault": "Show the exact local storage location and deletion controls. Use OS-protected reversible encryption for values that must be supplied. Do not promise immunity to local compromise.",
     "applies_to": "Networks the owner is authorized to use. Do not collect real passwords during research."
+  },
+  "browser_experiment": {
+    "result": "docs/research/lab/browser-results.json",
+    "reproduction": "docs/research/lab/browser.md",
+    "measured_pairs": 5,
+    "fixture": "isolated inline form, offline context",
+    "headless_is_future_option": true
   }
 }

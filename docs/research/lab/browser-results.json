@@ -1,0 +1,186 @@
+{
+  "start_utc": "2026-12-31T00:42:16+00:00",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.7",
+  "psutil": "7.2.2",
+  "playwright": "1.63.0",
+  "observations": [
+    {
+      "channel": "msedge",
+      "version": "159.0.4402.78",
+      "ready_ms": 538.56,
+      "exercise_ms": 787,
+      "routed_requests": 0,
+      "private_bytes": 513826816,
+      "working_sum_bytes": 593240064,
+      "processes": 10,
+      "after_close": {
+        "private_bytes": 143335424,
+        "working_sum_bytes": 128188416,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "chrome",
+      "version": "159.0.8154.113",
+      "ready_ms": 497.21,
+      "exercise_ms": 587.47,
+      "routed_requests": 0,
+      "private_bytes": 391561216,
+      "working_sum_bytes": 580427776,
+      "processes": 9,
+      "after_close": {
+        "private_bytes": 102096896,
+        "working_sum_bytes": 93224960,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "chrome",
+      "version": "159.0.8154.113",
+      "ready_ms": 412.47,
+      "exercise_ms": 1005.45,
+      "routed_requests": 0,
+      "private_bytes": 370065408,
+      "working_sum_bytes": 555778048,
+      "processes": 9,
+      "after_close": {
+        "private_bytes": 102944768,
+        "working_sum_bytes": 94531584,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "msedge",
+      "version": "159.0.4402.78",
+      "ready_ms": 577.79,
+      "exercise_ms": 950.29,
+      "routed_requests": 0,
+      "private_bytes": 491810816,
+      "working_sum_bytes": 570826752,
+      "processes": 10,
+      "after_close": {
+        "private_bytes": 105967616,
+        "working_sum_bytes": 95080448,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "msedge",
+      "version": "159.0.4402.78",
+      "ready_ms": 446.99,
+      "exercise_ms": 773.71,
+      "routed_requests": 0,
+      "private_bytes": 475131904,
+      "working_sum_bytes": 561508352,
+      "processes": 10,
+      "after_close": {
+        "private_bytes": 107204608,
+        "working_sum_bytes": 97710080,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "chrome",
+      "version": "159.0.8154.113",
+      "ready_ms": 372.93,
+      "exercise_ms": 1032.16,
+      "routed_requests": 0,
+      "private_bytes": 377159680,
+      "working_sum_bytes": 561127424,
+      "processes": 9,
+      "after_close": {
+        "private_bytes": 107347968,
+        "working_sum_bytes": 97603584,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "chrome",
+      "version": "159.0.8154.113",
+      "ready_ms": 376.37,
+      "exercise_ms": 640.66,
+      "routed_requests": 0,
+      "private_bytes": 367480832,
+      "working_sum_bytes": 552935424,
+      "processes": 9,
+      "after_close": {
+        "private_bytes": 107024384,
+        "working_sum_bytes": 97849344,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "msedge",
+      "version": "159.0.4402.78",
+      "ready_ms": 433.76,
+      "exercise_ms": 896.46,
+      "routed_requests": 0,
+      "private_bytes": 498348032,
+      "working_sum_bytes": 598360064,
+      "processes": 11,
+      "after_close": {
+        "private_bytes": 108335104,
+        "working_sum_bytes": 101134336,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "msedge",
+      "version": "159.0.4402.78",
+      "ready_ms": 453.08,
+      "exercise_ms": 762.2,
+      "routed_requests": 0,
+      "private_bytes": 485351424,
+      "working_sum_bytes": 571904000,
+      "processes": 10,
+      "after_close": {
+        "private_bytes": 107724800,
+        "working_sum_bytes": 100593664,
+        "processes": 1
+      }
+    },
+    {
+      "channel": "chrome",
+      "version": "159.0.8154.113",
+      "ready_ms": 445.35,
+      "exercise_ms": 489.86,
+      "routed_requests": 0,
+      "private_bytes": 367284224,
+      "working_sum_bytes": 561291264,
+      "processes": 9,
+      "after_close": {
+        "private_bytes": 108195840,
+        "working_sum_bytes": 101076992,
+        "processes": 1
+      }
+    }
+  ],
+  "driver_only": {
+    "private_bytes": 96231424,
+    "working_sum_bytes": 110694400,
+    "processes": 1
+  },
+  "after_driver_exit": {
+    "private_bytes": 0,
+    "working_sum_bytes": 0,
+    "processes": 0
+  },
+  "medians": {
+    "chrome": {
+      "ready_ms": 412.47,
+      "exercise_ms": 640.66,
+      "private_bytes": 370065408,
+      "working_sum_bytes": 561127424,
+      "processes": 9
+    },
+    "msedge": {
+      "ready_ms": 453.08,
+      "exercise_ms": 787,
+      "private_bytes": 491810816,
+      "working_sum_bytes": 571904000,
+      "processes": 10
+    }
+  },
+  "end_utc": "2026-12-31T00:42:47+00:00"
+}
