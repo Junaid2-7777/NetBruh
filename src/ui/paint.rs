@@ -14,6 +14,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{DestroyIcon, DrawIconEx, DI_NO
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*};
 
 pub const W: i32 = 1048;
+pub const TITLE: i32 = 36;
+pub const CAPTION_WIDTH: i32 = 46;
 pub const H: i32 = 706;
 pub const SIDEBAR: i32 = 216;
 pub const RAIL: i32 = 72;
@@ -83,13 +85,13 @@ pub enum Font {
     Code,
     Slant,
     Glyph,
+    Chrome,
 }
 use Font::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Mark {
     Close,
-    Min,
     Cross,
     Plus,
     Up,
@@ -118,7 +120,6 @@ pub enum Mark {
     Gear,
     Info,
     Samples,
-    Fullscreen(bool),
 }
 pub type Caption = std::borrow::Cow<'static, str>;
 
@@ -193,10 +194,25 @@ impl Canvas {
         (v as f64 * self.scale).round() as i32
     }
     pub fn rect(&self, [x, y, w, h]: Bounds) -> RECT {
+        // Derive each caption boundary from the last physical pixel. This
+        // keeps all three native targets equal and gapless at fractional DPI.
+        if y == 0 && w == CAPTION_WIDTH && h == TITLE && x >= self.width - 3 * w {
+            let right = self.pixels.0 - ((self.width - x) / w - 1) * self.px(w);
+            return RECT {
+                left: right - self.px(w),
+                top: 0,
+                right,
+                bottom: self.px(h),
+            };
+        }
         RECT {
             left: self.px(x),
             top: self.px(y),
-            right: self.px(x + w),
+            right: if x + w == self.width {
+                self.pixels.0
+            } else {
+                self.px(x + w)
+            },
             bottom: self.px(y + h),
         }
     }
@@ -253,7 +269,7 @@ impl Canvas {
                 Code => (w!("Consolas"), 700),
                 Slant => (w!("Arial Black"), 900),
                 Glyph if self.use_lucide() => (w!("lucide"), 400),
-                Glyph => (w!("Segoe MDL2 Assets"), 400),
+                Chrome | Glyph => (w!("Segoe MDL2 Assets"), 400),
             };
             CreateFontW(
                 -self.px(size),
@@ -267,7 +283,7 @@ impl Canvas {
                 DEFAULT_CHARSET as u32,
                 0,
                 0,
-                if f == Glyph {
+                if matches!(f, Glyph | Chrome) {
                     ANTIALIASED_QUALITY
                 } else {
                     CLEARTYPE_QUALITY

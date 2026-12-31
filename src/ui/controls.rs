@@ -130,10 +130,13 @@ impl<D: Driver> App<D> {
                 match (&prev.click, &item.click) {
                     (Sidebar, Sidebar)
                     | (Credit, Credit)
+                    | (ExitOnClose, ExitOnClose)
                     | (Minimize, Minimize)
                     | (Fullscreen, Fullscreen)
                     | (Hide, Hide) => true,
                     (Navigate(a), Navigate(b)) => a == b,
+                    (Expand(a), Expand(b)) => a == b,
+                    (Size(a), Size(b)) => a == b,
                     _ => {
                         (prev.style == Style::Search && item.style == Style::Search)
                             || (reflow && prev.style == item.style && prev.name == item.name)

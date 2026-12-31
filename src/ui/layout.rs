@@ -1,7 +1,10 @@
 //! Declarative page descriptions shared by the desktop and offline preview.
 //! All actionable items become native keyboard-focusable controls.
 mod shell;
-use super::paint::*;
+use super::{
+    paint::*,
+    preferences::{Preferences, UiSize},
+};
 use crate::{book::*, engine::*, model::*, view::*};
 use std::fmt::{self, Write};
 use windows_sys::Win32::Graphics::Gdi::{
@@ -95,6 +98,13 @@ pub struct Dialog {
     pub danger: bool,
     pub action: Click,
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Section {
+    Intro,
+    Shortcuts,
+    Privacy,
+    Terms,
+}
 #[derive(Clone)]
 pub enum Click {
     Go(Page),
@@ -102,6 +112,9 @@ pub enum Click {
     Navigate(Page),
     Discard(Page),
     Fullscreen,
+    Size(UiSize),
+    ExitOnClose,
+    Expand(Section),
     Sidebar,
     Credit,
     FindProfiles,
@@ -223,6 +236,8 @@ pub struct State {
     trail: Vec<Page>,
     pub onboarded: bool,
     pub collapsed: bool,
+    pub prefs: Preferences,
+    pub about: Option<Section>,
     pub saved: super::profiles::Search,
 }
 
@@ -235,7 +250,7 @@ pub(super) fn move_row(rows: &mut [Id], from: usize, to: usize) {
 }
 
 impl State {
-    pub fn new(view: View) -> Self {
+    pub fn new(view: View, prefs: Preferences) -> Self {
         let demo = view.demo;
         Self {
             view,
@@ -251,7 +266,9 @@ impl State {
             note: None,
             trail: Vec::new(),
             onboarded: demo,
-            collapsed: false,
+            collapsed: true,
+            prefs,
+            about: Some(Section::Intro),
             saved: Default::default(),
         }
     }
@@ -404,7 +421,7 @@ impl State {
         scene.controls.art.reserve_exact(controls);
         let width = (canvas.width - rail).min(1184);
         let left = rail + (canvas.width - rail - width) / 2;
-        let top = (canvas.height - H) / 2;
+        let top = (canvas.height - H) / 2 - 16;
         scene.frame(self, canvas, rail);
         scene.body_start = (scene.base.art.len(), scene.items.len());
         let mut form = true;
@@ -421,7 +438,7 @@ impl State {
                 }
                 About => {
                     form = false;
-                    scene.about(width);
+                    scene.about(self, width);
                 }
                 Welcome => scene.welcome(self),
                 Adapters => scene.adapters(self),
@@ -2051,23 +2068,64 @@ impl Scene {
         } else {
             self.heading(
                 "Settings",
-                "Startup follows your Windows account. Window options last for this session.",
+                if v.demo { "Preview changes last until you exit. The preview always closes without a tray icon." }
+                else {"UI size and close behavior are saved for your Windows account."},
+            );
+            self.base
+                .text([27, 145, 334, 56], Bold, 16, TEXT, "UI size");
+            for (i, (size, label)) in [
+                (UiSize::Small, "Small"),
+                (UiSize::Normal, "Normal"),
+                (UiSize::Large, "Large"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let selected = s.prefs.size == size;
+                let body = self.item(
+                    [444 + i as i32 * 97, 154, 94, 38],
+                    format!(
+                        "UI size, {label}{}",
+                        if selected { ", selected" } else { "" }
+                    ),
+                    if selected { Primary } else { Outline },
+                    Size(size),
+                );
+                body.mid(
+                    [0, 0, 94, 38],
+                    Bold,
+                    15,
+                    if selected { INK } else { TEXT },
+                    label,
+                );
+            }
+            self.base.fill([24, 202, 708, 1], LINE);
+            self.toggle(
+                203,
+                "Exit when I close NetBruh",
+                if s.prefs.exit_on_close {
+                    "The close button and Alt + F4 will stop recovery and exit the app."
+                } else {
+                    "Closing the window keeps NetBruh running in the system tray."
+                },
+                s.prefs.exit_on_close,
+                ExitOnClose,
             );
             if let Some(on) = v.startup {
                 self.toggle(
-                    155,
+                    271,
                     "Start NetBruh when I sign in",
                     if v.demo {
-                        "Simulate launching in the tray. Your Windows startup apps stay unchanged."
+                        "Simulate opening in the tray. Your Windows startup apps stay unchanged."
                     } else {
-                        "Launch quietly in the system tray. This does not arm recovery."
+                        "Launch quietly in the system tray. Recovery keeps its current setting."
                     },
                     on,
                     apply(Action::Startup(!on), None),
                 );
             } else {
                 self.base.text(
-                    [27, 155, 689, 68],
+                    [27, 271, 689, 68],
                     Normal,
                     15,
                     DIM,
@@ -2075,42 +2133,35 @@ impl Scene {
                 );
             }
             self.toggle(
-                223,
+                339,
                 "Fullscreen",
                 "Fill the desktop and keep the taskbar visible. Press F11 or Alt + Enter to switch.",
                 full,
                 Fullscreen,
             );
             self.toggle(
-                291,
+                407,
                 "Compact sidebar",
                 "Click the NetBruh logo or press Ctrl + B to switch between icons and labels.",
                 s.collapsed,
                 Sidebar,
             );
-            self.jump(
-                359,
+            self.labeled(
+                [24, 509, 169, 44],
+                Mark::Info,
                 "About NetBruh",
-                "Version and keyboard shortcuts",
+                Outline,
                 Go(About),
             );
-            if v.demo {
-                self.jump(
-                    427,
-                    "Sample Wi-Fi settings",
-                    "Choose another fictional network in this preview",
-                    WifiSettings,
-                );
-            } else {
-                self.jump(
-                    427,
-                    "Windows Wi-Fi settings",
-                    "Connect to a network or manage Windows profiles",
-                    WifiSettings,
-                );
-            }
             self.labeled(
-                [24, 516, 195, 41],
+                [205, 509, 169, 44],
+                Mark::Wifi,
+                wifi_label(v),
+                Outline,
+                WifiSettings,
+            );
+            self.labeled(
+                [563, 509, 169, 44],
                 Mark::Cross,
                 "Exit NetBruh",
                 Outline,

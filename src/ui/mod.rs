@@ -7,6 +7,7 @@ mod layout;
 mod motion;
 mod paint;
 mod portrait;
+mod preferences;
 mod profiles;
 mod tray;
 mod usage;
@@ -17,6 +18,7 @@ use crate::{
 };
 use layout::{Click, Dialog, Page, Scene, State, Style};
 use paint::{Art, Canvas, H, W};
+use preferences::{Preferences, UiSize};
 use std::{
     cell::{Cell, RefCell},
     mem::{size_of, size_of_val},
@@ -211,7 +213,7 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
             drawing(|c, s| {
                 caption = !c.full
                     && !matches!(s.base.art.first(), Some(Art::Intro(_)))
-                    && p.y < c.px(60)
+                    && p.y < c.px(paint::TITLE)
                     && !s
                         .items
                         .iter()
@@ -281,7 +283,7 @@ unsafe extern "system" fn window_proc(h: HWND, msg: u32, w: usize, l: isize) -> 
     DefWindowProcW(h, msg, w, l)
 }
 
-unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
+unsafe fn canvas(h: HWND, full: bool, size: UiSize) -> (Rc<Canvas>, RECT) {
     let mut info = MONITORINFO {
         cbSize: size_of::<MONITORINFO>() as u32,
         ..Default::default()
@@ -298,9 +300,12 @@ unsafe fn canvas(h: HWND, full: bool) -> (Rc<Canvas>, RECT) {
     let (w, h) = (area.right - area.left, area.bottom - area.top);
     let (scale, pixels) = if full {
         // Fill the work area exactly, independently of logical pixel rounding.
-        ((w as f64 / W as f64).min(h as f64 / H as f64), (w, h))
+        (
+            ((w as f64 / W as f64).min(h as f64 / H as f64) * size.scale()).max(0.5),
+            (w, h),
+        )
     } else {
-        let scale = (dpi as f64 / 96.)
+        let scale = (dpi as f64 / 96. * size.scale())
             .min((w - 20) as f64 / W as f64)
             .min((h - 20) as f64 / H as f64)
             .max(0.5);
@@ -562,7 +567,27 @@ impl<D: Driver> App<D> {
                 wanted = previous;
             }
             if let Some(ref before) = reflow {
-                wanted = before.index;
+                // A collapsed rail removes the author link. Opening the
+                // introduction also inserts a link before the next heading.
+                wanted = before.index.and_then(|i| {
+                    let previous = &self.scene.items[i];
+                    if let Click::Expand(section) = previous.click {
+                        return next.items.iter().position(
+                            |item| matches!(item.click, Click::Expand(s) if section == s),
+                        );
+                    }
+                    if previous.style == Style::Byline && self.state.collapsed {
+                        return next
+                            .items
+                            .iter()
+                            .position(|item| matches!(item.click, Click::Sidebar));
+                    }
+                    Some(if i >= self.scene.body_start.1 {
+                        i - self.scene.body_start.1 + next.body_start.1
+                    } else {
+                        i
+                    })
+                });
             } else if matches!(self.scene.base.art.first(), Some(Art::Intro(_))) {
                 // Skipping launch must never hand a key press to an action.
                 wanted = None;
@@ -677,6 +702,19 @@ impl<D: Driver> App<D> {
             ShowWindow(self.h, SW_MINIMIZE);
         }
     }
+    unsafe fn request_close(&mut self) {
+        if self.state.prefs.exit_on_close {
+            self.exit();
+        } else {
+            self.hide();
+        }
+    }
+    fn save_preferences(&mut self) {
+        if !D::OFFLINE && self.state.prefs.save().is_err() {
+            self.state.note =
+                Some("Couldn’t save window settings. Changes apply until you exit.".into());
+        }
+    }
     unsafe fn exit(&mut self) {
         self.stop_intro();
         self.stop_motion();
@@ -733,6 +771,23 @@ impl<D: Driver> App<D> {
                 self.remember_focus();
                 self.state.collapsed = !self.state.collapsed;
             }
+            Size(size) => {
+                if self.state.prefs.size != size {
+                    self.state.prefs.size = size;
+                    self.save_preferences();
+                    self.resize(None);
+                }
+                return;
+            }
+            ExitOnClose => {
+                self.remember_focus();
+                self.state.prefs.exit_on_close = !self.state.prefs.exit_on_close;
+                self.save_preferences();
+            }
+            Expand(section) => {
+                self.remember_focus();
+                self.state.about = (self.state.about != Some(section)).then_some(section);
+            }
             Fullscreen => {
                 self.toggle_fullscreen();
                 return;
@@ -778,7 +833,7 @@ impl<D: Driver> App<D> {
                 if D::OFFLINE {
                     self.send(Action::Sample(i));
                     let collapsed = self.state.collapsed;
-                    self.state = State::new(std::mem::take(&mut self.state.view));
+                    self.state = State::new(std::mem::take(&mut self.state.view), self.state.prefs);
                     self.state.collapsed = collapsed;
                     if i == 1 {
                         self.state.page = Page::Welcome;
@@ -807,7 +862,7 @@ impl<D: Driver> App<D> {
             }
             Return => self.navigate(self.state.back()),
             Hide => {
-                self.hide();
+                self.request_close();
                 return;
             }
             Quit => {
@@ -967,7 +1022,7 @@ impl<D: Driver> App<D> {
     }
     unsafe fn resize(&mut self, previous: Option<RECT>) {
         self.remember_focus();
-        let (c, area) = canvas(self.h, self.restore.is_some());
+        let (c, area) = canvas(self.h, self.restore.is_some(), self.state.prefs.size);
         let mut rect = RECT::default();
         GetWindowRect(self.h, &mut rect);
         let rect = previous.unwrap_or(rect);
@@ -1059,7 +1114,7 @@ impl<D: Driver> App<D> {
                 }
             }
             SHELL => self.shell(w, l),
-            CLOSE => self.hide(),
+            CLOSE => self.request_close(),
             SESSION if l == 1 => match w as u32 {
                 PBT_APMSUSPEND => self.send(Action::Sleep),
                 PBT_APMRESUMEAUTOMATIC | PBT_APMRESUMESUSPEND => self.send(Action::Wake),
@@ -1178,7 +1233,12 @@ pub fn run<D: Driver>(mut driver: D) {
             }
             return;
         }
-        let (c, area) = canvas(null_mut(), false);
+        let prefs = if offline {
+            Preferences::default()
+        } else {
+            Preferences::load().unwrap_or_default()
+        };
+        let (c, area) = canvas(null_mut(), false, prefs.size);
         let (w, h) = c.pixels;
         let main = tray::small_head(LIM_LARGE);
         let small = tray::small_head(LIM_SMALL);
@@ -1272,7 +1332,7 @@ pub fn run<D: Driver>(mut driver: D) {
             pick: None,
             layout: None,
             scene: Rc::new(Scene::default()),
-            state: State::new(initial),
+            state: State::new(initial, prefs),
             controls: Vec::new(),
             labels: Vec::new(),
             driver,

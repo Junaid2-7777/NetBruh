@@ -126,7 +126,7 @@ impl<D: Driver> App<D> {
         });
         let region = previous.filter(|_| same).map(|prev| RECT {
             left: self.canvas.px(prev.rail),
-            top: self.canvas.px(61),
+            top: self.canvas.px(paint::TITLE + 1),
             right: self.canvas.pixels.0 - 1,
             bottom: self.canvas.pixels.1 - self.canvas.px(44),
         });
