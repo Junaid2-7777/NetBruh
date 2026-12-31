@@ -1,7 +1,7 @@
 //! Private configuration, observed Windows facts and the shared queue evaluator.
 //! No OS calls. Names are display data, never a network identity.
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::{collections::HashSet, sync::Arc};
 
 pub type Id = u64;
 pub type Guid = [u8; 16];
@@ -254,14 +254,16 @@ pub enum Link {
     Joined,
 }
 
+// Each observation owns the lists once. The UI, pending update, previous
+// scan and frozen preview can keep an immutable reference to the same data.
 #[derive(Default, Clone)]
 pub struct Facts {
-    pub devices: Vec<Device>,
+    pub devices: Arc<[Device]>,
     pub adapter: Option<Guid>,
     pub link: Link,
     pub current: Option<Binding>,
-    pub profiles: Vec<Profile>,
-    pub nearby: Vec<Visible>,
+    pub profiles: Arc<[Profile]>,
+    pub nearby: Arc<[Visible]>,
     pub scanned: Option<u64>,
     pub issue: Option<&'static str>,
     pub portal: bool,
@@ -301,7 +303,7 @@ impl Facts {
         let mut saved = HashSet::new();
         let mut open = HashSet::new();
         let mut possible = HashSet::new();
-        for v in &self.nearby {
+        for v in self.nearby.iter() {
             let c = &v.choice;
             all.insert(c);
             let known = self.profiles.iter().any(|p| p.name == v.profile);
@@ -410,7 +412,7 @@ impl Queue<'_> {
         let mut seen = false;
         let mut exact = false;
         let mut allowed = false;
-        for v in &self.facts.nearby {
+        for v in self.facts.nearby.iter() {
             if v.choice.ssid != k.choice.ssid {
                 continue;
             }

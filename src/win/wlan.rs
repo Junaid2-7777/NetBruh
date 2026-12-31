@@ -73,16 +73,19 @@ unsafe extern "system" fn notify(p: *mut L2_NOTIFICATION_DATA, _: *mut c_void) {
         | wlan_notification_acm_profiles_exhausted => (),
         wlan_notification_acm_autoconf_disabled => send(Notice::Intent(id)),
         wlan_notification_acm_profile_name_change => {
-            let name =
-                if !payload.is_null() && len >= 2 && len % 2 == 0 && (payload as usize) % 2 == 0 {
-                    let s = slice::from_raw_parts(payload.cast::<u16>(), (len / 2).min(256));
-                    s.iter()
-                        .position(|v| *v == 0)
-                        .filter(|n| *n > 0)
-                        .map(|n| s[..n].to_vec())
-                } else {
-                    None
-                };
+            let name = if !payload.is_null()
+                && len >= 2
+                && len.is_multiple_of(2)
+                && (payload as usize).is_multiple_of(2)
+            {
+                let s = slice::from_raw_parts(payload.cast::<u16>(), (len / 2).min(256));
+                s.iter()
+                    .position(|v| *v == 0)
+                    .filter(|n| *n > 0)
+                    .map(|n| s[..n].to_vec())
+            } else {
+                None
+            };
             send(Notice::Profiles(id, name));
         }
         wlan_notification_acm_disconnected
@@ -387,7 +390,7 @@ impl Client {
             f.link = Link::RadioOff;
             return Ok(f);
         }
-        f.profiles = self.profiles(&id)?;
+        f.profiles = self.profiles(&id)?.into();
         f.link = match *state {
             wlan_interface_state_connected => Link::Joined,
             wlan_interface_state_disconnected => Link::Down,
@@ -440,7 +443,7 @@ impl Client {
             });
         }
         // Restrict WCM calls to approved profiles and the associated profile.
-        for profile in &mut f.profiles {
+        for profile in std::sync::Arc::make_mut(&mut f.profiles) {
             let current = f
                 .current
                 .as_ref()
@@ -453,7 +456,7 @@ impl Client {
             }
         }
         // A cache read must never move the evidence timestamp forward.
-        f.nearby = self.visible(&id)?;
+        f.nearby = self.visible(&id)?.into();
         f.scanned = scanned;
         Ok(f)
     }

@@ -1,0 +1,334 @@
+//! One composited client area. Native buttons and labels still provide hit
+//! testing, keyboard navigation and accessibility. Only text fields draw into
+//! their own windows. There is no permanently resident window-sized bitmap.
+use super::*;
+use layout::Item;
+use paint::{Color, Font};
+
+const HINT_DELAY_MS: u32 = 260;
+thread_local! {
+    static HINT: Cell<Option<(HWND, RECT)>> = const { Cell::new(None) };
+    static HINT_ZONE: Cell<bool> = const { Cell::new(false) };
+    static HINT_PENDING: Cell<bool> = const { Cell::new(false) };
+}
+
+pub(super) unsafe fn motion_enabled() -> bool {
+    let mut enabled = 1i32;
+    SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut enabled).cast(), 0);
+    enabled != 0
+}
+
+pub(super) struct Surface {
+    pub dc: HDC,
+    bitmap: HBITMAP,
+    old: HGDIOBJ,
+}
+impl Surface {
+    pub(super) unsafe fn new(dc: HDC, width: i32, height: i32) -> Option<Self> {
+        Self::with_bitmap(dc, CreateCompatibleBitmap(dc, width, height))
+    }
+
+    pub(super) unsafe fn with_bitmap(dc: HDC, bitmap: HBITMAP) -> Option<Self> {
+        if bitmap.is_null() {
+            return None;
+        }
+        let memory = CreateCompatibleDC(dc);
+        if memory.is_null() {
+            DeleteObject(bitmap);
+            return None;
+        }
+        let old = SelectObject(memory, bitmap);
+        if old.is_null() {
+            DeleteObject(bitmap);
+            DeleteDC(memory);
+            return None;
+        }
+        SetBkMode(memory, TRANSPARENT as i32);
+        Some(Self {
+            dc: memory,
+            bitmap,
+            old,
+        })
+    }
+}
+impl Drop for Surface {
+    fn drop(&mut self) {
+        unsafe {
+            SelectObject(self.dc, self.old);
+            DeleteObject(self.bitmap);
+            DeleteDC(self.dc);
+        }
+    }
+}
+
+// Shade the newly composed body in memory. Never sample stale window pixels.
+unsafe fn shade(dc: HDC, canvas: &Canvas, rail: i32, opacity: u8) {
+    if opacity == 0 {
+        return;
+    }
+    let Some(ink) = Surface::new(dc, 1, 1) else {
+        return;
+    };
+    SetPixelV(ink.dc, 0, 0, canvas.color(paint::BG));
+    let x = canvas.px(rail);
+    let y = canvas.px(61);
+    let (w, h) = canvas.pixels;
+    GdiAlphaBlend(
+        dc,
+        x,
+        y,
+        w - x - 1,
+        h - y - canvas.px(44),
+        ink.dc,
+        0,
+        0,
+        1,
+        1,
+        BLENDFUNCTION {
+            BlendOp: AC_SRC_OVER as u8,
+            BlendFlags: 0,
+            SourceConstantAlpha: opacity,
+            AlphaFormat: 0,
+        },
+    );
+}
+
+unsafe fn index(h: HWND) -> Option<usize> {
+    if h.is_null() {
+        return None;
+    }
+    (GetDlgCtrlID(h) as usize).checked_sub(FIRST)
+}
+
+unsafe fn repaint(h: HWND) {
+    let Some(i) = index(h) else { return };
+    let parent = GetParent(h);
+    if parent.is_null() {
+        return;
+    }
+    drawing(|c, scene| {
+        if let Some(item) = scene.items.get(i) {
+            InvalidateRect(parent, &c.rect(item.rect), 0);
+        }
+    });
+}
+
+pub(super) unsafe fn clear_hint(parent: HWND) {
+    if let Some((_, rect)) = HINT.take() {
+        if !parent.is_null() {
+            KillTimer(parent, HINT_TIMER);
+            InvalidateRect(parent, &rect, 0);
+        }
+    }
+}
+
+pub(super) unsafe fn entered(h: HWND, x: i32) {
+    let old = HOVER.replace(h);
+    let Some(i) = index(h) else { return };
+    let mut eligible = false;
+    drawing(|c, scene| {
+        if let Some(item) = scene.items.get(i) {
+            eligible = item.rect[2] <= 62
+                || item.style == Style::Brand
+                || (matches!(item.style, Style::Nav(_)) && x < c.px(46));
+        }
+    });
+    let changed_zone = HINT_ZONE.replace(eligible) != eligible;
+    if old == h && !changed_zone {
+        return;
+    }
+    clear_hint(GetParent(h));
+    HINT_PENDING.set(eligible);
+    let mut track = TRACKMOUSEEVENT {
+        cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
+        dwFlags: TME_LEAVE | if eligible { TME_HOVER } else { 0 },
+        hwndTrack: h,
+        dwHoverTime: HINT_DELAY_MS,
+    };
+    TrackMouseEvent(&mut track);
+    if old != h {
+        repaint(old);
+        repaint(h);
+    }
+}
+
+pub(super) unsafe fn pressed(h: HWND) {
+    // A click is not a hover. Wait for a fresh entry into the icon before
+    // showing the name, even if Windows already queued WM_MOUSEHOVER.
+    HINT_PENDING.set(false);
+    changed(h);
+}
+
+pub(super) unsafe fn hovered(h: HWND) {
+    let parent = GetParent(h);
+    if HOVER.get() != h
+        || !HINT_PENDING.take()
+        || !GetCapture().is_null()
+        || parent.is_null()
+        || GetForegroundWindow() != parent
+    {
+        return;
+    }
+    let Some(i) = index(h) else { return };
+    drawing(|c, scene| {
+        if let Some(item) = scene.items.get(i) {
+            let dc = GetDC(parent);
+            if dc.is_null() {
+                return;
+            }
+            let [x, y, w, hgt] = c.hint_bounds(dc, item);
+            ReleaseDC(parent, dc);
+            let r = c.rect([x, y, w + 2, hgt + 3]);
+            if SetTimer(parent, HINT_TIMER, 3800, None) != 0 {
+                HINT.set(Some((h, r)));
+                InvalidateRect(parent, &r, 0);
+            }
+        }
+    });
+}
+
+pub(super) unsafe fn left(h: HWND) {
+    if HOVER.get() == h {
+        HOVER.set(null_mut());
+        clear_hint(GetParent(h));
+        repaint(h);
+    }
+}
+
+pub(super) unsafe fn changed(h: HWND) {
+    clear_hint(GetParent(h));
+    repaint(h);
+}
+
+impl Canvas {
+    unsafe fn hint_bounds(&self, dc: HDC, item: &Item) -> paint::Bounds {
+        let [x, y, w, h] = item.rect;
+        let label = wide(&item.name);
+        let old = SelectObject(dc, self.font(Font::Bold, 14));
+        let mut measure = RECT::default();
+        let n = (label.len() - 1) as i32;
+        let flags = DT_NOPREFIX | DT_SINGLELINE;
+        DrawTextW(dc, label.as_ptr(), n, &mut measure, flags | DT_CALCRECT);
+        SelectObject(dc, old);
+        let width = ((measure.right as f64 / self.scale).ceil() as i32 + 28).min(self.width - 12);
+        let height = 34;
+        let side = matches!(item.style, Style::Brand | Style::Nav(_));
+        let left = if side {
+            x + w + 14
+        } else {
+            x + (w - width) / 2
+        }
+        .clamp(5, self.width - width - 5);
+        let top = if side {
+            y + (h - height) / 2
+        } else if y + h + height + 10 < self.height {
+            y + h + 5
+        } else {
+            y - height - 5
+        };
+        [left, top, width, height]
+    }
+
+    unsafe fn tooltip(&self, dc: HDC, item: &Item) {
+        let [left, top, width, height] = self.hint_bounds(dc, item);
+        let label = wide(&item.name);
+        let old = SelectObject(dc, self.font(Font::Bold, 14));
+        let flags = DT_NOPREFIX | DT_SINGLELINE;
+        let n = (label.len() - 1) as i32;
+        let fill = |r, color: Color| self.fill(dc, r, color);
+        fill([left + 2, top + 3, width, height], paint::INK);
+        fill([left, top, width, height], paint::BORDER);
+        fill([left + 1, top + 1, width - 2, height - 2], paint::PANEL);
+        fill([left, top, 3, height], paint::YELLOW);
+        SetTextColor(dc, self.color(paint::TEXT));
+        DrawTextW(
+            dc,
+            label.as_ptr(),
+            n,
+            &mut self.rect([left + 3, top, width - 3, height]),
+            flags | DT_CENTER | DT_VCENTER,
+        );
+        SelectObject(dc, old);
+    }
+
+    unsafe fn compose(&self, dc: HDC, s: &Scene, damage: Option<RECT>) {
+        let hovered = index(HOVER.get());
+        let focus = index(GetFocus()).filter(|_| KEYBOARD.get());
+        let pressed = index(GetCapture());
+        let hint = HINT.get().and_then(|(h, _)| index(h));
+        let control = |i: usize, item: &Item| {
+            if item.style == Style::Field {
+                return;
+            }
+            let r = if i >= s.body_start.1 {
+                self.animated_rect(item.rect)
+            } else {
+                self.rect(item.rect)
+            };
+            if RectVisible(dc, &r) == 0 {
+                return;
+            }
+            let saved = SaveDC(dc);
+            IntersectClipRect(dc, r.left, r.top, r.right, r.bottom);
+            OffsetViewportOrgEx(dc, r.left, r.top, null_mut());
+            self.control(
+                dc,
+                item,
+                hovered == Some(i),
+                pressed == Some(i) && hovered == Some(i),
+                focus == Some(i),
+            );
+            RestoreDC(dc, saved);
+        };
+        // Pointer and focus changes only damage the one affected control.
+        if let Some(rect) = damage.filter(|_| hint.is_none() && self.entrance.get().is_none()) {
+            if let Some((i, item)) = s.items.iter().enumerate().find(|(_, item)| {
+                item.style != Style::Field && EqualRect(&rect, &self.rect(item.rect)) != 0
+            }) {
+                control(i, item);
+                return;
+            }
+        }
+        self.base(dc, s);
+        for (i, item) in s.items.iter().enumerate() {
+            control(i, item);
+        }
+        if let Some(entry) = self.entrance.get() {
+            shade(dc, self, entry.rail, entry.opacity);
+        }
+        if let Some(item) = hint.and_then(|i| s.items.get(i)) {
+            self.tooltip(dc, item);
+        }
+    }
+}
+
+pub(super) unsafe fn paint(dc: HDC, damage: RECT, c: &Canvas, s: &Scene) {
+    let (w, height) = (damage.right - damage.left, damage.bottom - damage.top);
+    if w <= 0 || height <= 0 {
+        return;
+    }
+    // Only these two EDITs use the native IME, selection and caret renderer.
+    for item in s.items.iter().filter(|item| item.style == Style::Field) {
+        let r = c.animated_rect(item.rect);
+        ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom);
+    }
+    let Some(buffer) = Surface::new(dc, w, height) else {
+        SetBkMode(dc, TRANSPARENT as i32);
+        c.compose(dc, s, Some(damage));
+        return;
+    };
+    SetViewportOrgEx(buffer.dc, -damage.left, -damage.top, null_mut());
+    c.compose(buffer.dc, s, Some(damage));
+    SetViewportOrgEx(buffer.dc, 0, 0, null_mut());
+    BitBlt(
+        dc,
+        damage.left,
+        damage.top,
+        w,
+        height,
+        buffer.dc,
+        0,
+        0,
+        SRCCOPY,
+    );
+}

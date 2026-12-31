@@ -16,7 +16,7 @@ use std::{
     sync::{
         atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::SeqCst},
         mpsc::{self, SyncSender},
-        Mutex, OnceLock,
+        Arc, Mutex, OnceLock,
     },
     thread,
     time::{Duration, Instant},
@@ -179,7 +179,7 @@ impl Drop for Live {
 struct Owner {
     store: Option<Store>,
     book: Book,
-    saved: Book,
+    saved: Arc<Book>,
     bad: bool,
     channel: Option<Client>,
     discover: bool,
@@ -214,7 +214,7 @@ impl Owner {
         Self {
             store,
             engine: Engine::new(&b, t),
-            saved: b.clone(),
+            saved: Arc::new(b.clone()),
             bad,
             channel: None,
             discover: b.policy.adapter.is_some(),
@@ -241,7 +241,13 @@ impl Owner {
     }
     fn view(&mut self, t: Time) -> View {
         View {
-            book: self.book.clone(),
+            // Normally the durable revision already contains the exact policy,
+            // ledger and history on screen. Keep unsaved changes separate.
+            book: if *self.saved == self.book {
+                Arc::clone(&self.saved)
+            } else {
+                Arc::new(self.book.clone())
+            },
             facts: self.facts.clone(),
             time: t,
             status: self.engine.status,
@@ -262,7 +268,7 @@ impl Owner {
         if self.bad {
             return false;
         }
-        if self.saved == self.book && !arm {
+        if *self.saved == self.book && !arm {
             return true;
         }
         self.book.ledger.last_write = t.utc;
@@ -276,12 +282,12 @@ impl Owner {
                 let _ = s.stop();
             }
             self.engine.invalidate();
-            self.book = self.saved.clone();
+            self.book = (*self.saved).clone();
             self.book.policy.armed = false;
             self.note = Some("Couldn’t save settings. Recovery stopped.");
             return false;
         }
-        self.saved = self.book.clone();
+        self.saved = Arc::new(self.book.clone());
         true
     }
 
@@ -463,7 +469,7 @@ impl Owner {
             .submitted
             .as_ref()
             .is_some_and(|key| Some(key) == self.facts.current.as_ref());
-        if (success && matched) || (!success && stable && !matched && t.awake >= at + 1) {
+        if (success && matched) || (!success && stable && !matched && t.awake > at) {
             self.engine.finish_join(&mut self.book, t, success, denied);
             self.submitted = None;
             self.terminal = None;
@@ -480,7 +486,7 @@ impl Owner {
         let mut results = Vec::new();
         let mut stamp = self.facts.scanned;
         let old_stamp = stamp;
-        let previous: Vec<_> = self.facts.nearby.iter().map(|v| v.choice.clone()).collect();
+        let previous = Arc::clone(&self.facts.nearby);
         let overflow = DIRTY.swap(false, SeqCst);
         let mut stop = STOP.swap(false, SeqCst) || overflow;
         if stop {

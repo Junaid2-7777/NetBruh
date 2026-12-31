@@ -1,18 +1,22 @@
-//! Native vector marks and artwork. All layout coordinates are logical pixels.
-//! Fonts and artwork are shared until a monitor or window mode change.
-use super::layout::{BlockArt, Item, Style};
+//! Native text, color and mascot artwork. All layout coordinates are logical pixels.
+//! A single illustration is reused during motion and released at rest.
+use super::{
+    frame::Surface,
+    layout::{Item, Scene, Style},
+};
 use crate::win::wide;
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
     ptr::null_mut,
 };
-use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*, UI::WindowsAndMessaging::*};
+use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*};
 
 pub const W: i32 = 1048;
 pub const H: i32 = 706;
 pub const SIDEBAR: i32 = 216;
 pub const RAIL: i32 = 72;
+pub(super) const MAX_VERTICES: usize = 18;
 pub type Color = u32;
 pub const BG: Color = 0x0E0E11;
 pub const NAV: Color = 0x151518;
@@ -29,6 +33,18 @@ pub const YELLOW: Color = 0xFFE019;
 pub const RED: Color = 0xFF5047;
 pub const OFF: Color = 0x6D6D74;
 
+// Works with both RGB and COLORREF because all three channels are weighted
+// equally. Native edit controls follow the same fade as the parent renderer.
+pub fn mix(a: Color, b: Color, amount: u8) -> Color {
+    let t = amount as u32;
+    let channel = |shift: u32| {
+        let left = (a >> shift) & 255;
+        let right = (b >> shift) & 255;
+        ((left * (255 - t) + right * t + 127) / 255) << shift
+    };
+    channel(16) | channel(8) | channel(0)
+}
+
 pub fn rgb(hex: Color) -> u32 {
     (hex & 0xff00) | ((hex & 255) << 16) | (hex >> 16)
 }
@@ -42,6 +58,7 @@ pub enum Font {
     Mono,
     Code,
     Slant,
+    Glyph,
 }
 use Font::*;
 
@@ -75,7 +92,6 @@ pub enum Mark {
     Gear,
     Info,
     Samples,
-    Sidebar(bool),
     Fullscreen(bool),
 }
 #[derive(Clone, PartialEq, Eq)]
@@ -85,7 +101,7 @@ pub enum Art {
     Icon(i32, i32, i32, Mark, Color),
     Switch(i32, i32, bool),
     Hero(Bounds),
-    Wordmark(i32, i32, bool),
+    Wordmark(i32, i32, i32),
     Hashes(Bounds, Color),
     Intro(u32),
 }
@@ -96,16 +112,16 @@ pub struct Canvas {
     pub width: i32,
     pub height: i32,
     pub full: bool,
-    mascot: Cell<HICON>,
+    illustration: RefCell<Option<(i32, i32, Surface)>>,
+    pub(super) animating: Cell<bool>,
+    icons: Cell<Option<HANDLE>>,
     pub contrast: bool,
+    pub(super) entrance: Cell<Option<super::motion::Entrance>>,
     fonts: RefCell<HashMap<(Font, i32), HFONT>>,
 }
 impl Drop for Canvas {
     fn drop(&mut self) {
         unsafe {
-            for &f in self.fonts.get_mut().values() {
-                DeleteObject(f);
-            }
             self.release_artwork();
         }
     }
@@ -119,8 +135,11 @@ impl Canvas {
             width: ((pixels.0 as f64 / scale).round() as i32).max(W),
             height: ((pixels.1 as f64 / scale).round() as i32).max(H),
             full,
-            mascot: Cell::new(null_mut()),
+            illustration: RefCell::default(),
+            animating: Cell::new(false),
+            icons: Cell::new(None),
             contrast,
+            entrance: Cell::new(None),
             fonts: RefCell::default(),
         }
     }
@@ -135,6 +154,16 @@ impl Canvas {
             bottom: self.px(y + h),
         }
     }
+    pub(super) fn animated_rect(&self, bounds: Bounds) -> RECT {
+        let mut r = self.rect(bounds);
+        if let Some(entry) = self.entrance.get() {
+            let dy = self.px(entry.rise);
+            r.top += dy;
+            r.bottom += dy;
+        }
+        r
+    }
+
     pub fn color(&self, c: Color) -> u32 {
         if self.contrast {
             unsafe {
@@ -149,6 +178,15 @@ impl Canvas {
         }
         rgb(c)
     }
+    pub(super) unsafe fn use_lucide(&self) -> bool {
+        let handle = self.icons.get().unwrap_or_else(|| {
+            let handle = super::icons::load();
+            self.icons.set(Some(handle));
+            handle
+        });
+        !handle.is_null()
+    }
+
     pub unsafe fn font(&self, f: Font, size: i32) -> HFONT {
         *self.fonts.borrow_mut().entry((f, size)).or_insert_with(|| {
             let (face, weight) = match f {
@@ -158,6 +196,8 @@ impl Canvas {
                 Mono => ("Consolas", 400),
                 Code => ("Consolas", 700),
                 Slant => ("Arial Black", 900),
+                Glyph if self.use_lucide() => ("lucide", 400),
+                Glyph => ("Segoe MDL2 Assets", 400),
             };
             CreateFontW(
                 -self.px(size),
@@ -171,32 +211,15 @@ impl Canvas {
                 DEFAULT_CHARSET as u32,
                 0,
                 0,
-                CLEARTYPE_QUALITY as u32,
+                if f == Glyph {
+                    ANTIALIASED_QUALITY
+                } else {
+                    CLEARTYPE_QUALITY
+                } as u32,
                 0,
                 wide(face).as_ptr(),
             )
         })
-    }
-    pub unsafe fn buffer<F: FnOnce(HDC)>(&self, dc: HDC, w: i32, h: i32, draw: F) {
-        let back = CreateCompatibleDC(dc);
-        let bmp = CreateCompatibleBitmap(dc, w, h);
-        if back.is_null() || bmp.is_null() {
-            if !back.is_null() {
-                DeleteDC(back);
-            }
-            if !bmp.is_null() {
-                DeleteObject(bmp);
-            }
-            draw(dc);
-            return;
-        }
-        let old = SelectObject(back, bmp);
-        SetBkMode(back, TRANSPARENT as i32);
-        draw(back);
-        BitBlt(dc, 0, 0, w, h, back, 0, 0, SRCCOPY);
-        SelectObject(back, old);
-        DeleteObject(bmp);
-        DeleteDC(back);
     }
     pub(super) unsafe fn fill(&self, dc: HDC, b: Bounds, c: Color) {
         SetDCBrushColor(dc, self.color(c));
@@ -213,13 +236,18 @@ impl Canvas {
         }
     }
     pub(super) unsafe fn points(&self, dc: HDC, p: &[(i32, i32)], color: Color, width: i32) {
-        let points: Vec<_> = p
-            .iter()
-            .map(|&(x, y)| POINT {
+        // The largest intro mask has 18 vertices. All button corners, stripes
+        // and mask vertices fit on the stack without per-frame allocations.
+        let mut storage = [POINT::default(); MAX_VERTICES];
+        let Some(points) = storage.get_mut(..p.len()) else {
+            return;
+        };
+        for (point, &(x, y)) in points.iter_mut().zip(p) {
+            *point = POINT {
                 x: self.px(x),
                 y: self.px(y),
-            })
-            .collect();
+            };
+        }
         let col = self.color(color);
         if width > 0 {
             let pen = CreatePen(PS_SOLID, self.px(width).max(1), col);
@@ -236,329 +264,76 @@ impl Canvas {
             SelectObject(dc, old);
         }
     }
-    pub(super) unsafe fn circle(&self, dc: HDC, x: i32, y: i32, r: i32, c: Color) {
-        let old = SelectObject(dc, GetStockObject(NULL_PEN));
-        let b = SelectObject(dc, GetStockObject(DC_BRUSH));
-        SetDCBrushColor(dc, self.color(c));
-        Ellipse(
-            dc,
-            self.px(x - r),
-            self.px(y - r),
-            self.px(x + r),
-            self.px(y + r),
-        );
-        SelectObject(dc, b);
-        SelectObject(dc, old);
+    pub(super) fn discard_illustration(&self) {
+        self.illustration.take();
     }
-    pub(super) unsafe fn mark(&self, dc: HDC, x: i32, y: i32, d: i32, m: Mark, c: Color) {
-        let s = |n: i32| (n * d + 10) / 20;
-        let line = |pts: &[(i32, i32)], w: i32| {
-            self.points(
-                dc,
-                &pts.iter()
-                    .map(|&(i, j)| (x + s(i), y + s(j)))
-                    .collect::<Vec<_>>(),
-                c,
-                w,
-            )
-        };
-        let bar = |a, b, w, h| self.fill(dc, [x + s(a), y + s(b), s(w).max(1), s(h).max(1)], c);
-        let dot = |a, b, r| self.circle(dc, x + s(a), y + s(b), s(r).max(1), c);
-        use Mark::*;
-        match m {
-            Close | Cross => {
-                line(&[(4, 4), (16, 16)], 2);
-                line(&[(4, 16), (16, 4)], 2);
-            }
-            Min => bar(3, 10, 14, 2),
-            Fullscreen(restore) => {
-                for (a, b) in [(1, 1), (-1, 1), (-1, -1), (1, -1)] {
-                    let edge = if restore { 3 } else { 8 };
-                    let tip = 11 - edge;
-                    line(
-                        &[
-                            (10 + a * tip, 10 + b * edge),
-                            (10 + a * edge, 10 + b * edge),
-                            (10 + a * edge, 10 + b * tip),
-                        ],
-                        2,
-                    );
-                }
-            }
-            Sidebar(collapsed) => {
-                line(&[(2, 3), (18, 3), (18, 17), (2, 17), (2, 3)], 2);
-                bar(6, 4, 2, 12);
-                if collapsed {
-                    line(&[(11, 7), (14, 10), (11, 13)], 2);
-                } else {
-                    line(&[(14, 7), (11, 10), (14, 13)], 2);
-                }
-            }
-            Overview => {
-                for (a, b) in [(2, 2), (12, 2), (2, 12), (12, 12)] {
-                    line(&[(a, b), (a + 6, b), (a + 6, b + 6), (a, b + 6), (a, b)], 2);
-                }
-            }
-            Queue => {
-                for j in [3, 9, 15] {
-                    bar(1, j, 3, 3);
-                    bar(7, j, 12, 2);
-                }
-            }
-            Pulse => line(&[(0, 11), (4, 11), (8, 3), (12, 17), (15, 9), (20, 9)], 2),
-            History => {
-                line(&[(2, 3), (2, 8), (7, 8)], 2);
-                line(
-                    &[
-                        (2, 8),
-                        (4, 4),
-                        (8, 2),
-                        (12, 2),
-                        (16, 4),
-                        (18, 8),
-                        (18, 12),
-                        (16, 16),
-                        (12, 18),
-                        (8, 18),
-                        (4, 16),
-                        (2, 13),
-                    ],
-                    2,
-                );
-                line(&[(10, 6), (10, 11), (14, 13)], 2);
-            }
-            Checks => {
-                line(
-                    &[
-                        (10, 1),
-                        (18, 4),
-                        (18, 10),
-                        (16, 15),
-                        (10, 19),
-                        (4, 15),
-                        (2, 10),
-                        (2, 4),
-                        (10, 1),
-                    ],
-                    2,
-                );
-                line(&[(6, 9), (9, 12), (14, 7)], 2);
-            }
-            Sliders => {
-                for (i, j) in [(6, 4), (14, 10), (8, 16)] {
-                    bar(1, j - 1, 18, 2);
-                    bar(i - 2, j - 3, 4, 6);
-                }
-            }
-            Gear => {
-                line(
-                    &[
-                        (7, 1),
-                        (13, 1),
-                        (13, 4),
-                        (16, 6),
-                        (18, 6),
-                        (19, 10),
-                        (17, 12),
-                        (17, 15),
-                        (13, 18),
-                        (10, 17),
-                        (7, 18),
-                        (3, 15),
-                        (3, 12),
-                        (1, 10),
-                        (2, 6),
-                        (4, 6),
-                        (7, 4),
-                        (7, 1),
-                    ],
-                    2,
-                );
-                line(
-                    &[
-                        (7, 9),
-                        (9, 7),
-                        (11, 7),
-                        (13, 9),
-                        (13, 11),
-                        (11, 13),
-                        (9, 13),
-                        (7, 11),
-                        (7, 9),
-                    ],
-                    2,
-                );
-            }
-            Info => {
-                line(
-                    &[
-                        (7, 2),
-                        (13, 2),
-                        (18, 7),
-                        (18, 13),
-                        (13, 18),
-                        (7, 18),
-                        (2, 13),
-                        (2, 7),
-                        (7, 2),
-                    ],
-                    2,
-                );
-                dot(10, 6, 1);
-                bar(9, 9, 2, 6);
-            }
-            Samples => {
-                line(&[(1, 6), (10, 1), (19, 6), (10, 11), (1, 6)], 2);
-                line(&[(1, 10), (10, 15), (19, 10)], 2);
-                line(&[(1, 14), (10, 19), (19, 14)], 2);
-            }
-            Plus => {
-                bar(3, 9, 14, 2);
-                bar(9, 3, 2, 14);
-            }
-            Up => line(&[(4, 13), (10, 7), (16, 13)], 2),
-            Down => line(&[(4, 7), (10, 13), (16, 7)], 2),
-            Forward => line(&[(7, 4), (13, 10), (7, 16)], 2),
-            Back => {
-                line(&[(10, 3), (3, 10), (10, 17)], 2);
-                bar(3, 9, 15, 2);
-            }
-            Pause => {
-                bar(4, 3, 4, 14);
-                bar(12, 3, 4, 14);
-            }
-            Play => line(&[(5, 2), (18, 10), (5, 18)], 0),
-            Edit => {
-                line(&[(3, 17), (4, 13), (14, 3), (17, 6), (7, 16), (3, 17)], 2);
-                line(&[(12, 5), (15, 8)], 2);
-            }
-            Alert => {
-                line(&[(10, 1), (19, 17), (1, 17), (10, 1)], 2);
-                bar(9, 7, 2, 5);
-                dot(10, 14, 1);
-            }
-            Bars(p) => {
-                for i in 0..4 {
-                    self.fill(
-                        dc,
-                        [x + s(i * 5), y + s(14 - i * 4), s(3), s(4 + i * 4)],
-                        if p > i as u32 * 25 { c } else { 0x505054 },
-                    );
-                }
-            }
-            Wifi => {
-                line(&[(1, 6), (5, 3), (10, 2), (15, 3), (19, 6)], 2);
-                line(&[(4, 10), (7, 8), (10, 7), (13, 8), (16, 10)], 2);
-                line(&[(7, 13), (10, 12), (13, 13)], 2);
-                dot(10, 17, 2);
-            }
-            Grip => {
-                for i in [7, 13] {
-                    for j in [4, 10, 16] {
-                        dot(i, j, 2);
-                    }
-                }
-            }
-            Refresh => {
-                line(
-                    &[
-                        (17, 8),
-                        (14, 4),
-                        (9, 3),
-                        (5, 5),
-                        (3, 9),
-                        (4, 14),
-                        (8, 17),
-                        (13, 17),
-                        (17, 13),
-                    ],
-                    2,
-                );
-                line(&[(12, 8), (17, 8), (17, 3)], 2);
-            }
-            Copy => {
-                line(&[(7, 6), (17, 6), (17, 18), (7, 18), (7, 6)], 2);
-                line(&[(4, 14), (3, 14), (3, 2), (13, 2), (13, 3)], 2);
-            }
-            Bin => {
-                bar(2, 4, 16, 2);
-                bar(7, 1, 6, 2);
-                line(&[(5, 7), (6, 18), (14, 18), (15, 7)], 2);
-            }
-            Bolt => line(
-                &[
-                    (10, 1),
-                    (3, 12),
-                    (9, 12),
-                    (7, 20),
-                    (18, 7),
-                    (12, 7),
-                    (16, 1),
-                ],
-                0,
-            ),
+
+    pub(super) unsafe fn release_artwork(&self) {
+        // All child controls have been released or received their new fonts.
+        self.discard_illustration();
+        for (_, font) in self.fonts.take() {
+            DeleteObject(font);
+        }
+        if let Some(font) = self.icons.take().filter(|h| !h.is_null()) {
+            RemoveFontMemResourceEx(font);
         }
     }
 
-    // No decoded artwork for a hidden startup. Drop the cached handle along
-    // with the backing bitmap when a window is minimized or sent to the tray.
-    pub(super) unsafe fn mascot(&self) -> HICON {
-        if self.mascot.get().is_null() {
-            self.mascot.set(super::portrait());
-        }
-        self.mascot.get()
-    }
-    pub(super) unsafe fn release_artwork(&self) {
-        let icon = self.mascot.replace(null_mut());
-        if !icon.is_null() {
-            DestroyIcon(icon);
-        }
-    }
-    pub(super) unsafe fn portrait(&self, dc: HDC, x: i32, y: i32, d: i32) {
-        let icon = self.mascot();
-        if icon.is_null() {
+    // A square contains just the launch portrait. A wide strip contains the
+    // right edge of a header. Render independently of the current damage rect
+    // so partially covered windows never give the transparent hair a black box.
+    pub(super) unsafe fn illustrate(&self, dc: HDC, [x, y, w, h]: Bounds) {
+        if RectVisible(dc, &self.rect([x, y, w, h])) == 0 {
             return;
         }
-        let (x, y, d) = (self.px(x), self.px(y), self.px(d));
-        // DrawIconEx alone uses nearest-neighbor scaling. Composite at the
-        // resource's native resolution, then filter down to the monitor size.
-        const SOURCE: i32 = 480;
-        let memory = CreateCompatibleDC(dc);
-        let bmp = CreateCompatibleBitmap(dc, SOURCE, SOURCE);
-        let mut drawn = false;
-        if !memory.is_null() && !bmp.is_null() {
-            let old = SelectObject(memory, bmp);
-            SetStretchBltMode(memory, COLORONCOLOR);
-            if StretchBlt(memory, 0, 0, SOURCE, SOURCE, dc, x, y, d, d, SRCCOPY) != 0 {
-                DrawIconEx(memory, 0, 0, icon, SOURCE, SOURCE, 0, null_mut(), DI_NORMAL);
-                let saved = SaveDC(dc);
-                SetStretchBltMode(dc, HALFTONE);
-                SetBrushOrgEx(dc, 0, 0, null_mut());
-                drawn = StretchBlt(dc, x, y, d, d, memory, 0, 0, SOURCE, SOURCE, SRCCOPY) != 0;
-                RestoreDC(dc, saved);
+        let (width, height) = (self.px(w), self.px(h));
+        let mut cached = self.illustration.borrow_mut();
+        if !matches!(&*cached, Some((a,b,_)) if (*a,*b) == (w,h)) {
+            *cached = None;
+            let Some(tile) = Surface::new(dc, width, height) else {
+                return;
+            };
+            self.fill(tile.dc, [0, 0, w, h], YELLOW);
+            if w == h {
+                self.portrait(tile.dc, 0, 0, h);
+            } else {
+                self.print_header(tile.dc, w, h);
             }
-            SelectObject(memory, old);
+            *cached = Some((w, h, tile));
         }
-        if !memory.is_null() {
-            DeleteDC(memory);
+        if let Some((_, _, tile)) = &*cached {
+            BitBlt(
+                dc,
+                self.px(x + w) - width,
+                self.px(y),
+                width,
+                height,
+                tile.dc,
+                0,
+                0,
+                SRCCOPY,
+            );
         }
-        if !bmp.is_null() {
-            DeleteObject(bmp);
-        }
-        if !drawn {
-            DrawIconEx(dc, x, y, icon, d, d, 0, null_mut(), DI_NORMAL);
+        if !self.animating.get() {
+            *cached = None;
         }
     }
 
     unsafe fn hero(&self, dc: HDC, [x, y, w, h]: Bounds) {
+        if RectVisible(dc, &self.rect([x, y, w, h])) == 0 {
+            return;
+        }
         self.fill(dc, [x, y, w, h], YELLOW);
         if self.contrast {
             return;
         }
-        let r = x + w;
-        let bottom = y + h;
-        let clip = SaveDC(dc);
-        IntersectClipRect(dc, self.px(x), self.px(y), self.px(r), self.px(bottom));
+        let strip = h + 194;
+        self.illustrate(dc, [x + w - strip, y, strip, h]);
+    }
+
+    unsafe fn print_header(&self, dc: HDC, r: i32, h: i32) {
+        let bottom = h;
+        let y = 0;
         // Printed dots and fragmented stripes follow the same lean as the shades.
         let d = h - 12;
         let head = r - d - 104;
@@ -605,27 +380,33 @@ impl Canvas {
         }
         self.fill(dc, [r - 52, y + 31, 72, 7], 0xFF3428);
         self.fill(dc, [head - 46, y + 63, 58, 5], 0xFF3428);
-        self.portrait(dc, head, y + 6, d);
-        RestoreDC(dc, clip);
+        self.portrait(dc, head, 6, d);
     }
 
-    pub(super) unsafe fn wordmark(&self, dc: HDC, x: i32, y: i32, compact: bool) {
-        let (name, width, size) = if compact {
-            ("N", 26, 26)
+    unsafe fn wordmark(&self, dc: HDC, x: i32, y: i32, rail: i32) {
+        // The red slashes travel with the rail and reveal the letters as it
+        // opens. Never ellipsize a partially visible wordmark.
+        let width = 26 + (rail - RAIL) * 121 / (SIDEBAR - RAIL);
+        let name = if rail == RAIL {
+            windows_sys::core::w!("N")
         } else {
-            ("NETBRUH", 147, 25)
+            windows_sys::core::w!("NETBRUH")
         };
-        self.art(
+        let label = if rail == RAIL || rail == SIDEBAR {
+            width + 1
+        } else {
+            width - 4
+        };
+        let old = SelectObject(dc, self.font(Slant, 25));
+        SetTextColor(dc, self.color(YELLOW));
+        DrawTextW(
             dc,
-            &[Art::Text(
-                [x, y, width + 5, 40],
-                Slant,
-                size,
-                YELLOW,
-                name.into(),
-                DT_VCENTER | DT_SINGLELINE,
-            )],
+            name,
+            -1,
+            &mut self.rect([x, y, label, 40]),
+            DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
         );
+        SelectObject(dc, old);
         for a in [width + 5, width + 13] {
             self.points(
                 dc,
@@ -649,11 +430,23 @@ impl Canvas {
                 Art::Text(r, font, size, c, s, flags) => {
                     let old = SelectObject(dc, self.font(*font, *size));
                     SetTextColor(dc, self.color(*c));
-                    let w = wide(s);
+                    let mut storage = [0u16; 256];
+                    let long;
+                    let w: &[u16] = if s.len() <= storage.len() {
+                        let mut len = 0;
+                        for unit in s.encode_utf16() {
+                            storage[len] = unit;
+                            len += 1;
+                        }
+                        &storage[..len]
+                    } else {
+                        long = wide(s);
+                        &long[..long.len() - 1]
+                    };
                     DrawTextW(
                         dc,
                         w.as_ptr(),
-                        (w.len() - 1) as i32,
+                        w.len() as i32,
                         &mut self.rect(*r),
                         *flags | DT_NOPREFIX | DT_END_ELLIPSIS,
                     );
@@ -665,7 +458,7 @@ impl Canvas {
                     self.fill(dc, [x + if *on { 22 } else { 3 }, y + 3, 15, 15], INK);
                 }
                 Art::Hero(b) => self.hero(dc, *b),
-                Art::Wordmark(x, y, compact) => self.wordmark(dc, *x, *y, *compact),
+                Art::Wordmark(x, y, rail) => self.wordmark(dc, *x, *y, *rail),
                 Art::Hashes([x, y, w, h], c) => {
                     for i in (0..w - h).step_by(6) {
                         self.points(dc, &[(x + i, y + h), (x + i + h, *y)], *c, 2);
@@ -676,10 +469,19 @@ impl Canvas {
         }
     }
 
-    pub unsafe fn base(&self, dc: HDC, scene: &BlockArt) {
+    pub unsafe fn base(&self, dc: HDC, scene: &Scene) {
         // Cover any fraction of an extra logical pixel on high-DPI monitors.
         self.fill(dc, [0, 0, self.width + 2, self.height + 2], BG);
-        self.art(dc, &scene.art);
+        if let Some(entry) = self.entrance.get() {
+            let (fixed, moving) = scene.base.art.split_at(scene.body_start.0);
+            self.art(dc, fixed);
+            let dy = self.px(entry.rise);
+            OffsetViewportOrgEx(dc, 0, dy, null_mut());
+            self.art(dc, moving);
+            OffsetViewportOrgEx(dc, 0, -dy, null_mut());
+        } else {
+            self.art(dc, &scene.base.art);
+        }
         if !self.full {
             self.outline(dc, [0, 0, self.width, self.height], LINE);
         }

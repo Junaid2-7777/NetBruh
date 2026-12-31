@@ -1,4 +1,5 @@
 use crate::{book::*, engine::*, model::*};
+use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum OptionKey {
@@ -45,7 +46,7 @@ pub enum Action {
 
 #[derive(Clone)]
 pub struct View {
-    pub book: Book,
+    pub book: Arc<Book>,
     pub facts: Facts,
     pub time: Time,
     pub status: Status,
@@ -65,7 +66,7 @@ pub struct View {
 impl Default for View {
     fn default() -> Self {
         Self {
-            book: Book::default(),
+            book: Arc::default(),
             facts: Facts::default(),
             time: Time::default(),
             status: Status::Setup,

@@ -76,9 +76,9 @@ impl Scene {
         };
         let selected = current == page;
         let color = if selected { YELLOW } else { DIM };
-        let pad = if s.collapsed { 12 } else { 14 };
+        let pad = 12;
         let rect = [pad, y, rail - pad * 2, 44];
-        let x = if s.collapsed { 14 } else { 13 };
+        let x = 14;
         if s.dialog.is_some() {
             self.base.icon(pad + x, y + 12, 20, icon, OFF);
             if !s.collapsed {
@@ -89,8 +89,10 @@ impl Scene {
         }
         let b = self.item(rect, label, Nav(selected), Navigate(page));
         b.icon(x, 12, 20, icon, color);
-        if !s.collapsed {
-            b.text([46, 0, rect[2] - 50, 44], Bold, 15, color, label);
+        if rail > 190 {
+            let opacity = ((rail - 190) * 255 / (SIDEBAR - 190)) as u8;
+            let text = mix(if selected { ACTIVE } else { NAV }, color, opacity);
+            b.text([47, 0, SIDEBAR - 2 * pad - 50, 44], Bold, 15, text, label);
         }
     }
 
@@ -99,36 +101,35 @@ impl Scene {
         let (w, h) = (c.width, c.height);
         let footer = h - 44;
         let modal = s.dialog.is_some();
+        let brand_x = 8 + (rail - RAIL) * 8 / (SIDEBAR - RAIL);
         self.base.fill([0, 0, rail, h], NAV);
         self.base.fill([rail - 1, 0, 1, h], LINE);
         self.base.fill([rail, 60, w - rail, 1], LINE);
         self.base.fill([rail, footer, w - rail, 1], LINE);
-        if c.contrast || modal {
-            self.base.art.push(Art::Wordmark(
-                if s.collapsed { 16 } else { 24 },
-                12,
-                s.collapsed,
-            ));
+        if modal {
+            self.base.art.push(Art::Wordmark(brand_x + 8, 12, rail));
         } else {
             self.item(
                 [8, 6, rail - 16, 52],
-                "Replay launch animation",
+                if s.collapsed {
+                    "Expand sidebar  (Ctrl+B)"
+                } else {
+                    "Collapse sidebar  (Ctrl+B)"
+                },
                 Brand,
-                Replay,
+                Sidebar,
             )
             .art
-            .push(Art::Wordmark(
-                if s.collapsed { 8 } else { 16 },
-                6,
-                s.collapsed,
-            ));
+            .push(Art::Wordmark(brand_x, 6, rail));
         }
         if s.page == Welcome {
-            self.setup_guide(rail, s.collapsed);
+            self.setup_guide(rail, rail < SIDEBAR - 8);
         } else {
             for (y, name, group) in [(80, "WORKSPACE", MONITOR), (324, "PREFERENCES", CONFIGURE)] {
-                if !s.collapsed {
-                    self.base.text([26, y, 120, 22], Code, 13, DIM, name);
+                if rail >= 181 {
+                    let opacity = ((rail - 181) * 255 / (SIDEBAR - 181)) as u8;
+                    self.base
+                        .text([26, y, 120, 22], Code, 13, mix(NAV, DIM, opacity), name);
                     self.base
                         .art
                         .push(Art::Hashes([rail - 68, y + 8, 42, 7], LINE));
@@ -142,34 +143,19 @@ impl Scene {
             self.nav(s, rail, footer - 60, (About, Mark::Info, "About NetBruh"));
         }
         self.base.fill([1, footer, rail - 1, 1], LINE);
-        if s.collapsed {
-            self.base
-                .mid([1, footer, rail - 2, 43], Code, 13, DIM, "DEV");
-        } else {
-            self.base.text(
-                [26, footer, 150, 43],
-                Mono,
-                13,
-                DIM,
-                concat!("v", env!("CARGO_PKG_VERSION")),
-            );
+        self.base.text(
+            [brand_x * 3 / 2 + 2, footer, rail - 16, 43],
+            Mono,
+            13,
+            DIM,
+            concat!("v", env!("CARGO_PKG_VERSION")),
+        );
+        if rail > 152 {
             self.base
                 .art
                 .push(Art::Hashes([rail - 72, footer + 18, 47, 8], LINE));
         }
 
-        self.icon(
-            [rail + 14, 11, 40, 38],
-            if s.collapsed {
-                "Expand sidebar  (Ctrl+B)"
-            } else {
-                "Collapse sidebar  (Ctrl+B)"
-            },
-            Mark::Sidebar(s.collapsed),
-            Flat,
-            Sidebar,
-        );
-        self.base.fill([rail + 66, 20, 1, 20], LINE);
         let section = match s.page {
             Dash => "Overview",
             Add | Details(_) | Order => "Networks",
@@ -181,7 +167,7 @@ impl Scene {
             Samples => "Samples",
         };
         self.base
-            .text([rail + 85, 0, 280, 60], Bold, 17, TEXT, section);
+            .text([rail + 26, 0, 320, 60], Bold, 17, TEXT, section);
         if v.demo {
             if !modal {
                 let b = self.item(
@@ -291,7 +277,7 @@ impl Scene {
             .text([25, 322, 380, 40], Bold, 22, TEXT, "Keyboard shortcuts");
         for (i, (name, key)) in [
             ("Toggle fullscreen", "F11   /   Alt + Enter"),
-            ("Show or hide the sidebar", "Ctrl + B"),
+            ("Toggle the sidebar", "Ctrl + B"),
             ("Move a selected network", "Ctrl + ↑  /  ↓"),
             ("Leave fullscreen or go back", "Esc"),
         ]
