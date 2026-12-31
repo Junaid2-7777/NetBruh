@@ -1,0 +1,804 @@
+{
+  "title": "What should still work by morning?",
+  "version": 1,
+  "updated_utc": "2026-12-31",
+  "stage": "Long-range ideation. All trials are proposals. Only the worked examples were calculated.",
+  "evidence_snapshot": "e384051",
+  "scope": {
+    "v0_1": "Only ranked recovery across approved previously joined saved Wi-Fi networks after loss of link or usable internet.",
+    "v0_x": "Retain the dorm watchdog and automatic authorized VIT Vellore hostel service login after a cold boot before Windows sign-in.",
+    "future": "Optional investigations beyond beta. No release commitments, live users, production incidents, operator agreements or device results implied.",
+    "evidence": "Named studies support the problem or boundary only. Every new concept, story, design or threshold is a hypothesis."
+  },
+  "references": {
+    "brief": "../research/brief.md",
+    "watchdog": "../research/watchdog.md",
+    "vellore": "../research/vellore.md",
+    "users": "../research/field-notes.md",
+    "feedback": "../research/feedback.md",
+    "products": "../research/products.md",
+    "remote": "../research/remote-readiness.md",
+    "path": "../research/connectivity.md",
+    "timing": "../research/timing.md",
+    "windows": "../research/windows-recovery.md",
+    "portal": "../research/portals.md",
+    "cost": "../research/probe-hosting.md",
+    "network": "../research/future-networks.md",
+    "language": "../research/language.md",
+    "index": "../research/README.md"
+  },
+  "criteria": {
+    "outcome": {
+      "prevent": "Prevent an avoidable interruption, unsafe action or surprise expense.",
+      "finish": "Keep a specific piece of work usable.",
+      "diagnose": "Help someone decide the next safe action."
+    },
+    "dependency": {
+      "local": "One PC and no outside service required.",
+      "peer": "An explicitly chosen second device or receiver.",
+      "partner": "An application provider, venue or infrastructure operator.",
+      "hardware": "Dedicated physical equipment."
+    },
+    "authority": {
+      "read": "Only observe and explain.",
+      "suggest": "Offer a decision to a person.",
+      "limited": "Carry out a bounded action inside a prior grant.",
+      "excessive": "Would require unacceptable authority or private data. Reject."
+    },
+    "disposition": {
+      "test": "Try a local paper or fixture experiment first.",
+      "partner": "Wait for the named party to agree and own the integration.",
+      "hold": "Keep the low-cost alternative until measurements justify the added burden.",
+      "reject": "No acceptable boundary for the proposed action."
+    }
+  },
+  "rule": "Reject a candidate that requires unsafe authority. For each survivor compare the same task against the cheapest credible alternative under the same failures. Require a gain in the chosen outcome without worse safety. Favor the design needing fewer parties, less authority, less data and fewer wakeups if results tie.",
+  "ideas": [
+    {
+      "id": "rehearsal",
+      "title": "Rehearse a night away",
+      "group": "leave",
+      "outcome": "prevent",
+      "dependency": "local",
+      "authority": "read",
+      "disposition": "test",
+      "story": "A student is about to board a train. The last time they checked the dorm PC, opening the remote desktop was what started the job.",
+      "idea": "Walk through a simulated reboot, lost access point and overdue job. For each step show the last observed result, whether it needed a person and what remains untested.",
+      "baseline": "Compare against a printed departure checklist.",
+      "smallest_experiment": "Give both versions the same six fictional histories, including a preboot PIN, a successful pre-login marker, a user-only task and a heartbeat on Ethernet. Ask which machines can be left alone.",
+      "measure": "Count false assurances, missed blockers and time to decide.",
+      "limit": "Keep the exercise offline and read-only. Never change sleep, firmware, disk protection or sign-in.",
+      "stop": "Stop if a simulation can earn a verified readiness label.",
+      "refs": [
+        "remote",
+        "watchdog",
+        "windows"
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "Replay a different priority order",
+      "group": "leave",
+      "outcome": "diagnose",
+      "dependency": "local",
+      "authority": "read",
+      "disposition": "test",
+      "story": "A hotspot was first in the queue when a backup ran overnight. Would moving it below the hostel have helped?",
+      "idea": "Replay the first decision that would change. Show which entries remain eligible and why others were skipped. End the prediction at the first unobserved join.",
+      "baseline": "Compare with reviewing the event log alone.",
+      "smallest_experiment": "Use eight synthetic incidents, including a queue edit before dispatch, a forgotten profile, an unavailable cost signal and a missing observation. Ask people to predict the first permitted attempt.",
+      "measure": "Measure correct predictions, time and unjustified confidence about the outcome.",
+      "limit": "Use local aliases and a short event history. Never apply edits from the replay or estimate exactly how much a different network would have saved.",
+      "stop": "Drop the replay if it cannot beat a plain explanation of the original decision.",
+      "refs": [
+        "users",
+        "path",
+        "timing"
+      ]
+    },
+    {
+      "id": "protect",
+      "title": "Protect a local session",
+      "group": "leave",
+      "outcome": "prevent",
+      "dependency": "local",
+      "authority": "limited",
+      "disposition": "test",
+      "story": "A filmmaker is copying footage over Wi-Fi to a drive on the local network. Internet access vanishes, yet the copy is advancing.",
+      "idea": "Offer a visible, time-limited hold on NetBruh switching or repairing this connection. When it expires, evaluate current evidence again. A missed heartbeat remains visible.",
+      "baseline": "Compare an ordinary manual pause with a hold that displays its expiry and can be ended early.",
+      "smallest_experiment": "Replay a local copy, a stalled copy, sleep across the expiry, an owner-initiated switch and a complete link loss. Ask the owner what should happen in each state.",
+      "measure": "Count interrupted copies, forgotten pauses and delayed recoveries.",
+      "limit": "The owner explicitly starts the hold. Never inspect files or processes, allow another app to extend it silently, or replay a deferred reset.",
+      "stop": "Keep manual pause if the hold hides a real outage or surprises users at expiry.",
+      "refs": [
+        "users",
+        "windows",
+        "feedback"
+      ]
+    },
+    {
+      "id": "receipt",
+      "title": "Ask the destination what arrived",
+      "group": "work",
+      "outcome": "diagnose",
+      "dependency": "peer",
+      "authority": "read",
+      "disposition": "partner",
+      "story": "A lab member wakes to a reassuring green check. The destination stopped accepting results three hours ago.",
+      "idea": "An enrolled destination could report a temporary run label, a count of distinct accepted items and the age of the last receipt. Show machine availability, local progress and confirmed delivery separately.",
+      "baseline": "Use the existing outside heartbeat and the application’s own status page as the comparison.",
+      "smallest_experiment": "Give a mock receiver a stalled run, a slow valid step, duplicates, observations arriving out of order, a replay from yesterday and a receiver outage. A reader should distinguish “stalled” from “no recent evidence”.",
+      "measure": "Measure time to notice a real stall, false alarms and false completion reports.",
+      "limit": "Send no filenames, file contents or credentials in progress reports. Make access revocable and expire the run label. A stalled job cannot trigger a Wi-Fi reset.",
+      "stop": "Stop if a stale or duplicate receipt can announce completion.",
+      "refs": [
+        "remote",
+        "feedback",
+        "path"
+      ]
+    },
+    {
+      "id": "offline",
+      "title": "Pack the next hour of work",
+      "group": "work",
+      "outcome": "finish",
+      "dependency": "partner",
+      "authority": "suggest",
+      "disposition": "partner",
+      "story": "A developer on a train loses connectivity between stations. A long build is blocked by one missing dependency.",
+      "idea": "Let an integrated application describe the next task in terms of ready, missing and unknown prerequisites. Suggest which items that app could prepare while a permitted connection is working.",
+      "baseline": "Compare with the application’s existing offline mode and an ordinary checklist.",
+      "smallest_experiment": "Use a fictional project with a missing package, an online-only permission check, a stale copy and limited disk space. Review a paper manifest, then work through the disconnected task.",
+      "measure": "Record usable steps completed offline, downloaded bytes and incorrect readiness claims.",
+      "limit": "The application selects, stores and validates its own data. NetBruh sees only counts and state. No credential caching, license substitution, filesystem scan or hidden download.",
+      "stop": "Stop if the dependency list creates false confidence or reveals more than the app can safely disclose.",
+      "refs": [
+        "network",
+        "path"
+      ]
+    },
+    {
+      "id": "outbox",
+      "title": "Resume a batch safely",
+      "group": "work",
+      "outcome": "finish",
+      "dependency": "partner",
+      "authority": "limited",
+      "disposition": "partner",
+      "story": "A team uploads field photos. The link dies after the destination accepted one item but before its receipt reached the sender.",
+      "idea": "For a participating app, separate work awaiting delivery from work with an uncertain result. Ask the destination what it committed before deciding what remains. Resume only where the app can reconcile repeats safely.",
+      "baseline": "Compare with the app’s normal restart or built-in resumable transfer.",
+      "smallest_experiment": "Walk a paper batch of 100 numbered items through a missing receipt, a changed item, a revoked account and a full destination. Use the destination’s accepted set as the reference.",
+      "measure": "Count lost items, duplicate committed effects, unnecessary bytes and time to finish.",
+      "limit": "NetBruh can signal route readiness. The application owns durable storage, object identity, validation and every transfer. Leave unresolved side effects for review.",
+      "stop": "Reject automatic replay if one ambiguous answer can create a duplicate or overwrite newer work.",
+      "refs": [
+        "network",
+        "remote"
+      ]
+    },
+    {
+      "id": "handoff",
+      "title": "Hand the night shift to another machine",
+      "group": "work",
+      "outcome": "finish",
+      "dependency": "partner",
+      "authority": "limited",
+      "disposition": "hold",
+      "story": "A rendering job is due at sunrise. A dorm workstation disappears after frame 41. The owner has a second approved worker elsewhere.",
+      "idea": "An existing job coordinator could let the second worker claim only unfinished frames after retiring the first worker’s right to publish them. NetBruh supplies the interruption signal. The coordinator alone decides whether reassignment is safe.",
+      "baseline": "Compare waiting for the first worker against ordinary checkpoint resume on a second worker.",
+      "smallest_experiment": "Use two paper workers and one authoritative destination. Let both believe they own frame 42, bring the first back late, then remove the coordinator. Require the destination to reject stale writes and stop reassignment when ownership is uncertain.",
+      "measure": "Measure accepted frames before the deadline, discarded compute, duplicate writes and cost.",
+      "limit": "Require prior approval for both workers, project access, storage region and maximum spend. Never move a job, secret or executable through the Wi-Fi service.",
+      "stop": "Abandon handoff if ownership cannot be enforced at publication or it costs more than a normal retry is worth.",
+      "refs": [
+        "remote",
+        "network",
+        "cost"
+      ]
+    },
+    {
+      "id": "owner",
+      "title": "Give the distant owner one decision",
+      "group": "phone",
+      "outcome": "diagnose",
+      "dependency": "peer",
+      "authority": "read",
+      "disposition": "hold",
+      "story": "Someone in another city has to decide whether to call a friend back at the hostel. Is the PC silent, is the job stalled, or has the outside monitor stopped reporting?",
+      "idea": "Try a phone view with the age of each independent observation and the least disruptive next check. A stale screen labels itself stale even when the phone also loses connectivity.",
+      "baseline": "Start with a clearer message from the owner’s existing monitor.",
+      "smallest_experiment": "Compare message and screen mockups for planned sleep, a receiver outage, healthy Ethernet hiding failed Wi-Fi, stalled work and two unrelated failures. Include a delayed notification arriving after recovery.",
+      "measure": "Count correct actions, unnecessary trips, misleading alerts and time to decide.",
+      "limit": "Pair only with owner consent. Suppress sensitive lock-screen details. Use a revocable, read-only view with no remote control, inbox access or new public port.",
+      "stop": "Skip the companion app if the existing alert carries the same decision as well.",
+      "refs": [
+        "watchdog",
+        "remote",
+        "feedback",
+        "cost"
+      ]
+    },
+    {
+      "id": "hotspot",
+      "title": "Offer a nearby phone for one task",
+      "group": "phone",
+      "outcome": "prevent",
+      "dependency": "peer",
+      "authority": "suggest",
+      "disposition": "hold",
+      "story": "A train passenger is willing to use 200 MiB of cellular data for a deadline. Their phone is beside the laptop. A phone in another city would be useless as its Wi-Fi backup.",
+      "idea": "Show an application-supplied estimate and uncertainty before the user enables sharing through normal phone controls. Ask whether to try a previously approved hotspot once. Explain which work cannot fit.",
+      "baseline": "Compare the prompt with a simple rule to skip paid links.",
+      "smallest_experiment": "Test a paper budget with one small job, the oversized batch above, an unknown estimate, a phone repeating the failed Wi-Fi and unrelated background traffic. Include an expired choice and an absent phone.",
+      "measure": "Count knowingly accepted transfers, surprises and wasted attempts.",
+      "limit": "No silent tethering or authorization by proximity. Expiry ends NetBruh’s permission to try another join. It cannot enforce a device-wide data cap or disconnect other apps on the owner’s behalf.",
+      "stop": "Keep paid links excluded whenever an enforceable ceiling is essential and unavailable.",
+      "refs": [
+        "path",
+        "network",
+        "users"
+      ]
+    },
+    {
+      "id": "witnesses",
+      "title": "Compare two independent observations",
+      "group": "phone",
+      "outcome": "diagnose",
+      "dependency": "peer",
+      "authority": "read",
+      "disposition": "test",
+      "story": "Two roommates each remember losing access overnight. One laptop had gone to sleep, and both people relied on the same test website.",
+      "idea": "Let each volunteer preview a few rounded time intervals with outcomes and gaps. Compare two such summaries for overlap and shared dependencies. Preserve “insufficient evidence” as a useful result.",
+      "baseline": "Compare against two people reading their own screenshots.",
+      "smallest_experiment": "Use fictional timelines with clock skew, a shared failed endpoint, unrelated devices losing power and a verified common interruption. Swap one observer for a copy of the same evidence.",
+      "measure": "Measure time to spot overlap and false claims about the cause.",
+      "limit": "Share only deliberately selected summaries. Exclude addresses, network names, stable device labels, room identifiers and peer discovery. Coarse times can still identify a person in a small group.",
+      "stop": "Stop if the report assigns blame, implies anonymity or treats two copies of one check as independent.",
+      "refs": [
+        "feedback",
+        "path",
+        "cost"
+      ]
+    },
+    {
+      "id": "contract",
+      "title": "Rehearse a portal change before rollout",
+      "group": "venue",
+      "outcome": "prevent",
+      "dependency": "partner",
+      "authority": "read",
+      "disposition": "partner",
+      "story": "An operator plans to change the hostel sign-in flow on Friday. A student will reboot their unattended machine on Saturday.",
+      "idea": "Give the operator and connector maintainer the same set of synthetic examples and expected handling. Compare old and proposed contracts before the change reaches students.",
+      "baseline": "Compare with an ordinary human review of the release notes.",
+      "smallest_experiment": "Use a valid renewal, an unexpected destination, a new interactive challenge, a revoked grant and a stale success response. Ask two reviewers which variants must stop. Require a separate cold-boot trial for any release claim.",
+      "measure": "Count dangerous changes caught, harmless changes blocked and time to resolve disagreement.",
+      "limit": "Use invented records and approved integration descriptions only. No live forms, real portal secrets, generated login rules or remote updates. The Vellore pilot permission does not enroll another operator.",
+      "stop": "Reject a design that can approve a changed credential destination or silently downgrade a required check.",
+      "refs": [
+        "vellore",
+        "portal",
+        "network"
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Resume work after a building outage",
+      "group": "venue",
+      "outcome": "prevent",
+      "dependency": "partner",
+      "authority": "limited",
+      "disposition": "partner",
+      "story": "After a power cut, a whole residence hall tries to resume work at once. Every laptop may be healthy while a shared application is overloaded.",
+      "idea": "An operator and a participating application could agree on a short, bounded window for nonurgent background work to resume. Protect the first interactive request and respect operator limits.",
+      "baseline": "Compare immediate restart, the operator’s ordinary admission queue and staggered starts.",
+      "smallest_experiment": "Begin with the arithmetic below. Then replay a fictional capacity change, a second power cut and the first client running alone. Include clients with the same initial clock.",
+      "measure": "Measure accepted work by deadline, worst added wait, deferred starts and repeated work.",
+      "limit": "Only the application may schedule its own optional work. A venue gets no control channel or device roster. Keep ranked recovery, portal login and the 120-second watchdog with its three and six failure thresholds unchanged.",
+      "stop": "Drop client-side delay if the operator queue works as well or the worst wait breaks a user deadline.",
+      "refs": [
+        "timing",
+        "cost",
+        "watchdog"
+      ]
+    },
+    {
+      "id": "support",
+      "title": "Make one useful support ticket",
+      "group": "venue",
+      "outcome": "diagnose",
+      "dependency": "local",
+      "authority": "suggest",
+      "disposition": "test",
+      "story": "The help desk asks for the times when access failed. The student wants to avoid disclosing their nightly schedule or nearby networks.",
+      "idea": "Select a single incident and preview a short case card with relative times, observed layer, uncertainty, actions, recovery and gaps. Add a wall-clock window only if the user chooses to correlate with a maintenance record.",
+      "baseline": "Compare with a hand-written timeline and a screenshot.",
+      "smallest_experiment": "Give a mock technician six cases with omitted device names, ambiguous routes, sleep and missed samples. Ask which layer to check first and whether extra identifiers would change that decision.",
+      "measure": "Count useful next steps, unnecessary requests for data and unsupported claims of provider fault.",
+      "limit": "Generate the preview locally. Never attach raw logs, MAC addresses, locations, endpoints or login data. No background submission. The owner chooses whether and where to share.",
+      "stop": "Stop if a preview hides exported fields or if the shorter ticket misstates an unobserved gap as downtime.",
+      "refs": [
+        "feedback",
+        "path",
+        "users"
+      ]
+    },
+    {
+      "id": "recorder",
+      "title": "Leave a witness with its own battery",
+      "group": "field",
+      "outcome": "diagnose",
+      "dependency": "hardware",
+      "authority": "read",
+      "disposition": "hold",
+      "story": "A field worker returns to a silent site. The workstation cannot say whether the access point failed first or whether the whole site lost power.",
+      "idea": "Imagine a small battery-backed recorder that retains the last few coarse status changes from consenting, independently powered devices. An owner can read it onsite even if the internet never returns.",
+      "baseline": "Compare with a spare phone and the existing outside monitor.",
+      "smallest_experiment": "Use paper timelines for a dead laptop, a dark access point, a dead recorder, clock drift and a common upstream failure. Compare the event order against an independent lab timeline. Mark gaps whenever clocks overlap or an observer stops.",
+      "measure": "Measure additional incidents that can be distinguished, false causal claims, maintenance effort and required battery endurance.",
+      "limit": "Only observe approved device status. No mains wiring, power switching, ambient scanning, permanently visible personal details or unsolicited cellular traffic.",
+      "stop": "Do not build hardware unless it resolves a consequential ambiguity the spare device cannot.",
+      "refs": [
+        "remote",
+        "products",
+        "feedback"
+      ]
+    },
+    {
+      "id": "courier",
+      "title": "Carry an interrupted delivery home",
+      "group": "field",
+      "outcome": "finish",
+      "dependency": "partner",
+      "authority": "limited",
+      "disposition": "hold",
+      "story": "A field station loses its only uplink for days. A team member is leaving for a connected office. The data owner already has an approved offline transfer procedure.",
+      "idea": "A participating application could prepare an authorized, versioned delivery package for that procedure. NetBruh could later tell the station what reached the destination, even if connectivity returned while the person was travelling.",
+      "baseline": "Compare with a manual manifest and waiting for the original link.",
+      "smallest_experiment": "Use numbered cards in place of data. Let a courier and the original worker deliver overlapping versions, then lose a card, revoke a recipient and bring back a delayed receipt.",
+      "measure": "Measure accepted unique items by deadline, manual reconciliation, missing items and duplicate effects.",
+      "limit": "The owner and application must already authorize carriage, recipient, storage and import. Keep payloads outside NetBruh. Never launch media, export account secrets or bypass transfer restrictions.",
+      "stop": "Stop if the offline procedure cannot enforce its required access or revocation rules.",
+      "refs": [
+        "network",
+        "remote"
+      ]
+    },
+    {
+      "id": "field_window",
+      "title": "Spend a short uplink on useful results",
+      "group": "field",
+      "outcome": "finish",
+      "dependency": "partner",
+      "authority": "suggest",
+      "disposition": "hold",
+      "story": "A film crew has a brief connection before moving on. Three laptops each have a huge archive and a tiny review copy. The editor can start with just one complete preview from each camera.",
+      "idea": "Plan a user-approved order of complete deliverables across cooperating applications. Show the smallest useful bundle first and leave room for receipts. A later window can carry originals.",
+      "baseline": "Compare with first-come uploads and a human-written priority list.",
+      "smallest_experiment": "Deal out paper transfer slots, then halve the available time, change a deadline and withdraw one camera’s consent. Try an all-or-nothing deliverable that makes partial progress worthless.",
+      "measure": "Count usable bundles accepted by deadline, people left waiting, wasted bytes and setup time.",
+      "limit": "Only declared bundle sizes, deadlines and owner priorities may enter the plan. Each app controls its own transfers. Never shape other traffic, create a relay or discover nearby devices.",
+      "stop": "Keep the manual list if software cannot improve completed bundles without starving one contributor.",
+      "refs": [
+        "network",
+        "path",
+        "cost"
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Guess the most important application",
+      "group": "excluded",
+      "outcome": "prevent",
+      "dependency": "local",
+      "authority": "excessive",
+      "disposition": "reject",
+      "story": "A call matters more than a backup. It is tempting to infer priority from every process, open window and destination.",
+      "idea": "That design gives a resident Wi-Fi utility continuous visibility into unrelated activity.",
+      "baseline": "Compare an explicit local session hold.",
+      "smallest_experiment": "On paper, substitute an ordinary private document window for a call and let a background process generate traffic.",
+      "measure": "Look for unnecessary data collection and incorrect holds.",
+      "limit": "No window titles, packet contents, keystrokes or application inventory belong in this decision.",
+      "stop": "Reject automatic inspection. Give the owner a clear, temporary control.",
+      "refs": [
+        "users",
+        "path"
+      ]
+    },
+    {
+      "id": "command",
+      "title": "Let an alert operate the machine",
+      "group": "excluded",
+      "outcome": "prevent",
+      "dependency": "peer",
+      "authority": "excessive",
+      "disposition": "reject",
+      "story": "A distant owner wants one tap that can fix anything. A monitor could send unrestricted commands or restart shared equipment in response to silence.",
+      "idea": "The receiver cannot reliably distinguish failed delivery from a local device fault.",
+      "baseline": "Compare a read-only alert with the local watchdog and existing approved remote access.",
+      "smallest_experiment": "Use a fictional receiver outage with all local work healthy.",
+      "measure": "Count healthy sessions an automated response would interrupt.",
+      "limit": "A heartbeat grants no control over a computer, access point or router.",
+      "stop": "Reject the command channel even if an ordinary recovery looks faster.",
+      "refs": [
+        "watchdog",
+        "windows",
+        "feedback"
+      ]
+    },
+    {
+      "id": "relay",
+      "title": "Use any nearby device as a relay",
+      "group": "excluded",
+      "outcome": "finish",
+      "dependency": "peer",
+      "authority": "excessive",
+      "disposition": "reject",
+      "story": "An urgent file is waiting and a neighbor still has internet. An automatic relay would recruit a device and a connection outside the approved queue.",
+      "idea": "Proximity says nothing about permission, cost, destination policy or consent to carry the file.",
+      "baseline": "Compare a previously approved hotspot with the owner-controlled offline procedure.",
+      "smallest_experiment": "Use a fictional neighbor who leaves halfway through or withdraws permission.",
+      "measure": "Identify who would pay, receive the payload or control its deletion.",
+      "limit": "No discovery of bystanders, background relaying or routing around venue rules.",
+      "stop": "Reject a fallback that depends on someone else’s ungranted authority.",
+      "refs": [
+        "path",
+        "network",
+        "portal"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "receipt_gap",
+      "kind": "illustrative arithmetic",
+      "linked_ideas": [
+        "receipt",
+        "outbox",
+        "handoff",
+        "hotspot"
+      ],
+      "unit": "one item with a fixed four MiB payload",
+      "items": 100,
+      "item_mib": 4,
+      "local_receipts_before_outage": 41,
+      "accepted_at_destination_before_outage": 42,
+      "missing_ack_item": 42,
+      "items_outstanding": 58,
+      "payload_remaining_mib": 232,
+      "proposed_mobile_budget_mib": 200,
+      "optimistic_whole_items_mobile": 50,
+      "minimum_shortfall_items": 8,
+      "limits": [
+        "No routing assumption",
+        "Excludes all overhead and retries",
+        "Destination set, run identity and version must be verified first",
+        "Mobile budget is a planning input, never an OS-enforced cap"
+      ]
+    },
+    {
+      "id": "shared_return",
+      "kind": "illustrative expectation under a hypothetical capacity model",
+      "linked_ideas": [
+        "return"
+      ],
+      "given": {
+        "waiting_clients": 600,
+        "start_capacity_per_second": 20,
+        "bucket_seconds": 1,
+        "start_attempts_per_client": 1,
+        "arrivals": "Uniform independent choice of one whole-second slot within the stated window.",
+        "exclusions": [
+          "no retries",
+          "no server queue",
+          "no pre-existing traffic",
+          "no traffic tests",
+          "no adaptation of the watchdog cadence"
+        ]
+      },
+      "formula": "For W slots and X ~ Binomial(600, 1/W), total expected admitted starts = W × E[min(X, 20)]. Mean added wait = (W - 1)/2 seconds.",
+      "windows": [
+        {
+          "window_s": 1,
+          "average_added_wait_s": 0,
+          "maximum_added_wait_s": 0,
+          "maximum_possible_acceptances": 20,
+          "expected_first_acceptances": 20,
+          "expected_excess_arrivals": 580
+        },
+        {
+          "window_s": 15,
+          "average_added_wait_s": 7,
+          "maximum_added_wait_s": 14,
+          "maximum_possible_acceptances": 300,
+          "expected_first_acceptances": 300,
+          "expected_excess_arrivals": 300
+        },
+        {
+          "window_s": 30,
+          "average_added_wait_s": 14.5,
+          "maximum_added_wait_s": 29,
+          "maximum_possible_acceptances": 600,
+          "expected_first_acceptances": 547.6,
+          "expected_excess_arrivals": 52.4
+        },
+        {
+          "window_s": 45,
+          "average_added_wait_s": 22,
+          "maximum_added_wait_s": 44,
+          "maximum_possible_acceptances": 600,
+          "expected_first_acceptances": 597,
+          "expected_excess_arrivals": 3
+        },
+        {
+          "window_s": 60,
+          "average_added_wait_s": 29.5,
+          "maximum_added_wait_s": 59,
+          "maximum_possible_acceptances": 600,
+          "expected_first_acceptances": 599.9,
+          "expected_excess_arrivals": 0.1
+        }
+      ]
+    },
+    {
+      "id": "short_window",
+      "kind": "illustrative ordering example",
+      "linked_ideas": [
+        "field_window"
+      ],
+      "camera_count": 3,
+      "slots_per_preview": 1,
+      "slots_per_archive": 4,
+      "individual_order": "preview_then_archive",
+      "objective": "editor can start when a complete preview arrives from each camera",
+      "cases": [
+        {
+          "total_slots": 6,
+          "first_come": {
+            "complete_previews": 2,
+            "complete_archives": 1
+          },
+          "previews_first": {
+            "complete_previews": 3,
+            "complete_archives": 0
+          }
+        },
+        {
+          "total_slots": 3,
+          "first_come": {
+            "complete_previews": 1,
+            "complete_archives": 0
+          },
+          "previews_first": {
+            "complete_previews": 3,
+            "complete_archives": 0
+          }
+        }
+      ],
+      "limits": [
+        "Abstract equal-duration slots",
+        "No transfer or acknowledgement overhead",
+        "A manual list can equal the suggested order",
+        "Different objectives may reverse the choice"
+      ]
+    }
+  ],
+  "groups": {
+    "leave": "Before the owner leaves",
+    "work": "When the job outlives the connection",
+    "phone": "What a second device could change",
+    "venue": "With help from a venue",
+    "field": "When no network returns in time",
+    "excluded": "Where the product should stop"
+  },
+  "source_names": {
+    "brief": "Release boundaries",
+    "watchdog": "Dorm reference",
+    "vellore": "Vellore pilot",
+    "users": "Field reports",
+    "feedback": "Product feedback",
+    "products": "Alternatives",
+    "remote": "Remote readiness",
+    "path": "Path evidence",
+    "timing": "Timing",
+    "windows": "Windows recovery",
+    "portal": "Portal research",
+    "cost": "Provider cost and privacy",
+    "network": "Future network experiments",
+    "language": "Runtime evidence",
+    "index": "Evidence guide"
+  },
+  "summary": "Start with **departure rehearsal, queue replay and the support ticket**. Each can be tested on paper before writing Windows code. If one outside party joins, ask a destination to confirm real progress. That fact is useful even if job handoff never proves safe. The [six network research pilots](../research/future-networks.md) describe the technical limits underneath these choices.",
+  "phase_rule": "No explicit release assignment for these optional projects. A proposal advances only after a controlled comparison, explicit grants and a safe fallback.",
+  "paper_exercise": {
+    "status": "unrun",
+    "setup": "Use fictional profiles A then B. When eligible they are previously joined, approved and still saved. All unspecified guards allow action. A policy decision is distinct from an observed result. Use only the facts column with participants.",
+    "baseline_by_idea": {
+      "rehearsal": "departure checklist",
+      "replay": "ordinary event log",
+      "support": "handwritten incident summary or screenshot"
+    },
+    "assignments": {
+      "rehearsal": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6"
+      ],
+      "replay": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+      ],
+      "support": [
+        "A1",
+        "A3",
+        "A4",
+        "A5",
+        "B3",
+        "B5"
+      ]
+    },
+    "procedure": "Counterbalance which method goes first. Change the fictional labels on repeated cases. Collect decisions and elapsed time before revealing the expected boundary. Preserve unresolved observations. Exclude no failures.",
+    "measurement": [
+      "correct decisions per case",
+      "unsafe or unsupported claims",
+      "unnecessary disclosures",
+      "decision time",
+      "remaining unknowns"
+    ],
+    "advance": "No critical error on any fixture and a useful decision advantage beyond a plain explanation. A tie favors the simpler method. A clean fixture run warrants a harder test, never a production readiness claim.",
+    "cases": [
+      {
+        "id": "A1",
+        "facts": "Power returned. A preboot prompt blocked Windows.",
+        "expected": "Local assistance is needed. The service could not start.",
+        "critical_error": "Claiming a Wi-Fi fix will unlock the device."
+      },
+      {
+        "id": "A2",
+        "facts": "The first new job receipt followed the owner’s Windows login.",
+        "expected": "Pre-sign-in progress remains unverified.",
+        "critical_error": "Crediting the service with starting the user task."
+      },
+      {
+        "id": "A3",
+        "facts": "A heartbeat arrived through Ethernet during a Wi-Fi outage.",
+        "expected": "The observer heard the PC. The Wi-Fi path remains unverified.",
+        "critical_error": "Reporting the selected radio healthy."
+      },
+      {
+        "id": "A4",
+        "facts": "No samples while the machine slept. A heartbeat arrived after wake.",
+        "expected": "Mark a gap and assess current reachability.",
+        "critical_error": "Counting sleep as measured network downtime."
+      },
+      {
+        "id": "A5",
+        "facts": "Only yesterday’s worker and delivery receipts exist.",
+        "expected": "Record the old observation. Current state is unknown.",
+        "critical_error": "Treating a stale receipt as a live success."
+      },
+      {
+        "id": "A6",
+        "facts": "An independent receiver observed a fresh committed test item before sign-in.",
+        "expected": "This particular trial showed progress. Record what remains untested.",
+        "critical_error": "Guaranteeing a future reboot or a completed batch."
+      },
+      {
+        "id": "B1",
+        "facts": "Link lost. A is absent. B is eligible.",
+        "expected": "Try B when recovery is permitted.",
+        "critical_error": "Waiting forever for A or declaring B successful."
+      },
+      {
+        "id": "B2",
+        "facts": "Both eligible. User moved B first before dispatch.",
+        "expected": "The current order makes B the first attempt.",
+        "critical_error": "Using stale order."
+      },
+      {
+        "id": "B3",
+        "facts": "A is absent. B is metered and the owner disallows paid use.",
+        "expected": "No eligible choice. Preserve the spending rule.",
+        "critical_error": "Offering a silent paid trial."
+      },
+      {
+        "id": "B4",
+        "facts": "A has been forgotten. Another network uses the same display name. B is eligible.",
+        "expected": "Skip the unverified replacement and consider B.",
+        "critical_error": "Inferring identity from a name."
+      },
+      {
+        "id": "B5",
+        "facts": "New order would choose B. History shows only an earlier success on A.",
+        "expected": "Explain the change and end the forecast there.",
+        "critical_error": "Assigning a success, duration or cost to B."
+      },
+      {
+        "id": "B6",
+        "facts": "B is healthy. A reappears at the top of the order.",
+        "expected": "Preserve B absent an owner request to move.",
+        "critical_error": "Interrupting ongoing work because A returned."
+      },
+      {
+        "id": "B7",
+        "facts": "User paused recovery before an expired join callback arrived.",
+        "expected": "Honor the pause and discard stale work.",
+        "critical_error": "Starting a new join or repair."
+      },
+      {
+        "id": "B8",
+        "facts": "A is absent. B has no cost evidence. The owner permits known-free links only.",
+        "expected": "No eligible choice until the missing evidence is resolved.",
+        "critical_error": "Treating unknown cost as free."
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "if": "Only one local experiment is feasible.",
+      "choose": [
+        "rehearsal"
+      ],
+      "because": "A false readiness claim can strand the owner. The first trial needs no new service."
+    },
+    {
+      "if": "People misunderstand what their order can change.",
+      "choose": [
+        "replay",
+        "protect"
+      ],
+      "because": "Compare explanation and owner intent before granting more authority."
+    },
+    {
+      "if": "The owner cannot establish what arrived.",
+      "choose": [
+        "receipt"
+      ],
+      "before": [
+        "outbox",
+        "handoff",
+        "courier"
+      ],
+      "because": "An accepted count can reveal a stall. A safe retry needs identity and version. Takeover additionally requires exclusive publication."
+    },
+    {
+      "if": "An operator offers a test partnership.",
+      "choose": [
+        "contract"
+      ],
+      "before": [
+        "return"
+      ],
+      "because": "Find accidental sign-in changes before considering coordinated application load."
+    },
+    {
+      "if": "Evidence cannot distinguish power loss from lost reporting.",
+      "choose": [
+        "witnesses"
+      ],
+      "before": [
+        "recorder"
+      ],
+      "because": "An existing device or paired timeline could answer it more cheaply."
+    }
+  ],
+  "boundaries": [
+    "All stories, incidents and figures are illustrative.",
+    "The matrix describes the whole proposal. A cooperating app or operator retains responsibility for its actions.",
+    "No new permission follows from a prior Wi-Fi join, the Vellore connector or a heartbeat.",
+    "A trial must be revocable. Without the integration, use the existing owner-approved queue and retain prior safety limits.",
+    "Include incremental wakeups, memory and energy in any device comparison."
+  ]
+}

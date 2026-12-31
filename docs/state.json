@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning",
-  "updated_utc": "2026-12-31T00:27Z",
+  "updated_utc": "2026-12-31T00:31Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -63,16 +63,20 @@
     {
       "commit": "e626162",
       "work": "Select ranked recovery for v0.1 and define provisional decision rules"
+    },
+    {
+      "commit": "491997e",
+      "work": "Specify recovery actions and counterexamples from the desktop to an empty dorm"
     }
   ],
   "progress": [
-    "Research published at e384051. Product choices and defaults committed at e626162.",
-    "Detailed v0.1 recovery and v0.x unattended contracts, blank founder field-study kit and 19 physical qualification campaigns proposed."
+    "Evidence, concept, UX, qualification and discovery studies, 16 future experiments, policy defaults and reviewed watchdog timing on disk.",
+    "Independent review exposed edge cases. The revised device campaigns include correlated DNS and path failure, expired calibration and actual join timing."
   ],
   "open_work": [
-    "Complete versioned recovery, UX, service, portal, testing and release specifications.",
-    "Exercise the selections and scheduling with reproducible offline scenarios and a network-free rehearsal.",
-    "Review parallel work and verify files, links and origin/main."
+    "Finish architecture, Vellore transaction and release specifications.",
+    "Reproduce, stress-test and visualize simulated recovery safely offline.",
+    "Finish navigation, audits, final verification and Git synchronization."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",

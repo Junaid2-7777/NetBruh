@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "notes": "experience.md",
+  "fixture": "All labels and states are invented for design review. No actual network data.",
+  "snapshot": {
+    "current": "cedar",
+    "allow_open": false,
+    "permit_metered": false,
+    "mode": "verified",
+    "nearby": 7,
+    "saved_nearby": 3,
+    "open": 2,
+    "can_try": 3,
+    "approved_here": 2,
+    "backups": 1,
+    "after_current_fails": "annex",
+    "entries": [
+      {
+        "id": "cedar",
+        "label": "Cedar",
+        "visible": true,
+        "saved": true,
+        "open": false,
+        "connectable": true,
+        "witnessed": true,
+        "calibrated": true,
+        "confirmed": true,
+        "cost": "unrestricted",
+        "rank": 1
+      },
+      {
+        "id": "annex",
+        "label": "Annex",
+        "visible": true,
+        "saved": true,
+        "open": false,
+        "connectable": true,
+        "witnessed": true,
+        "calibrated": true,
+        "confirmed": true,
+        "cost": "unrestricted",
+        "rank": 2
+      },
+      {
+        "id": "phone",
+        "label": "My phone",
+        "visible": false,
+        "saved": true,
+        "open": false,
+        "connectable": true,
+        "witnessed": true,
+        "calibrated": true,
+        "confirmed": true,
+        "cost": "metered",
+        "rank": 3
+      },
+      {
+        "id": "guest",
+        "label": "Guest",
+        "visible": true,
+        "saved": true,
+        "open": true,
+        "connectable": true,
+        "witnessed": true,
+        "calibrated": true,
+        "confirmed": true,
+        "cost": "unrestricted",
+        "rank": 4
+      },
+      {
+        "id": "square",
+        "label": "Square",
+        "visible": true,
+        "saved": false,
+        "open": true,
+        "connectable": false,
+        "witnessed": false,
+        "calibrated": false,
+        "confirmed": false,
+        "cost": "unknown",
+        "rank": null
+      },
+      {
+        "id": "ridge",
+        "label": "Ridge",
+        "visible": true,
+        "saved": false,
+        "open": false,
+        "connectable": false,
+        "witnessed": false,
+        "calibrated": false,
+        "confirmed": false,
+        "cost": "unknown",
+        "rank": null
+      },
+      {
+        "id": "reed",
+        "label": "Reed",
+        "visible": true,
+        "saved": false,
+        "open": false,
+        "connectable": false,
+        "witnessed": false,
+        "calibrated": false,
+        "confirmed": false,
+        "cost": "unknown",
+        "rank": null
+      },
+      {
+        "id": "birch",
+        "label": "Birch",
+        "visible": true,
+        "saved": false,
+        "open": false,
+        "connectable": false,
+        "witnessed": false,
+        "calibrated": false,
+        "confirmed": false,
+        "cost": "unknown",
+        "rank": null
+      }
+    ]
+  },
+  "states": [
+    {
+      "id": "observing",
+      "headline": "Recovery is off",
+      "action": "Choose a recovery order",
+      "rule": "No automatic actions"
+    },
+    {
+      "id": "permission",
+      "headline": "Nearby unknown",
+      "action": "Open Windows settings",
+      "rule": "Never render zero on denial"
+    },
+    {
+      "id": "list_empty",
+      "headline": "Nothing to try yet",
+      "action": "Add current Wi-Fi",
+      "rule": "No silent enrollment"
+    },
+    {
+      "id": "healthy",
+      "headline": "Internet verified",
+      "action": "Preview an outage",
+      "rule": "Time and verified path visible"
+    },
+    {
+      "id": "limited",
+      "headline": "Link loss only",
+      "action": "Enable internet checks",
+      "rule": "No internet claim"
+    },
+    {
+      "id": "wait_windows",
+      "headline": "Waiting for Windows to reconnect",
+      "action": "Pause",
+      "rule": "Show the grace period"
+    },
+    {
+      "id": "suspect",
+      "headline": "Internet may be unavailable",
+      "action": "Cancel",
+      "rule": "No switch on one miss"
+    },
+    {
+      "id": "attempt",
+      "headline": "Trying approved Wi-Fi",
+      "action": "Pause",
+      "rule": "Position plus name in the unlocked owner's window"
+    },
+    {
+      "id": "joined",
+      "headline": "Wi-Fi connected · checking internet",
+      "action": "View history",
+      "rule": "API acknowledgment alone never reaches this state"
+    },
+    {
+      "id": "partial",
+      "headline": "Some destinations responded",
+      "action": "View details",
+      "rule": "Do not interrupt an available path"
+    },
+    {
+      "id": "unconfirmed",
+      "headline": "Couldn't verify this connection",
+      "action": "View details",
+      "rule": "Explain missing evidence"
+    },
+    {
+      "id": "captive",
+      "headline": "Sign-in may be required",
+      "action": "Wi-Fi settings",
+      "rule": "No v0.1 launch or submission"
+    },
+    {
+      "id": "outside",
+      "headline": "Windows connected outside your order",
+      "action": "Review order",
+      "rule": "Observe only"
+    },
+    {
+      "id": "blocked",
+      "headline": "No approved backup available",
+      "action": "Review order",
+      "rule": "Explain exclusions and next retry"
+    },
+    {
+      "id": "metered",
+      "headline": "Using a metered backup",
+      "action": "Review data use",
+      "rule": "Once at switch and one reminder after 30 minutes"
+    },
+    {
+      "id": "manual",
+      "headline": "Recovery paused",
+      "action": "Resume",
+      "rule": "Persist across restarts"
+    },
+    {
+      "id": "critical",
+      "headline": "Restoration uncertain",
+      "action": "Review incident",
+      "rule": "Later v0.x only. No further hardware action."
+    },
+    {
+      "id": "operator",
+      "headline": "Hostel access needs you",
+      "action": "Review authorization",
+      "rule": "Later v0.x only. No secret in the notification."
+    }
+  ],
+  "test_expectations": [
+    "Keyboard-only reorder preserves focus and announces position.",
+    "Close window keeps the tray. Exit ends basic mode. Later machine mode indicates what still runs.",
+    "Preview cannot issue joins, network requests or credential actions.",
+    "Pause and revocation invalidate outstanding decisions without a stale draft resurrecting them.",
+    "No private names on shared surfaces or exports."
+  ]
+}

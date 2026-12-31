@@ -71,7 +71,8 @@
       "changed_identity",
       "unapproved_enterprise_prompt",
       "policy_managed_without_operator_support"
-    ]
+    ],
+    "link_only_stability": "240 seconds confirmed stable matching association, label internet unchecked"
   },
   "selection": {
     "algorithm": "first eligible in committed order",
@@ -111,7 +112,8 @@
       "cooldown",
       "already_tried",
       "current_failed_path"
-    ]
+    ],
+    "pass_carry": "A path that proved unusable stays tried for the current pass. Reorder preserves tried identities."
   },
   "timers": {
     "event_coalesce_s": 1,
@@ -137,7 +139,8 @@
     "attention_after_first_failure_s": 900,
     "post_attention_retry_floor_s": 300,
     "retry_on_new_evidence": true,
-    "metered_review_s": 1800
+    "metered_review_s": 1800,
+    "explicit_manual_hold": "until explicit owner resumption"
   },
   "controls": {
     "release_requires_working_check_path": true,
@@ -164,7 +167,28 @@
     "negative": "both calibrated controls fail with attributed transport evidence, usable families covered, no contradicting or disqualifying signal",
     "path_misses_for_switch": 2,
     "unknown_breaks_run": true,
-    "positive_on_either_vetoes_switch": true
+    "positive_on_either_vetoes_switch": true,
+    "calibration": {
+      "max_age_days": 30,
+      "key": [
+        "approved_binding",
+        "worker_identity",
+        "control_pair_version",
+        "network_policy_class"
+      ],
+      "require_for_verified_automatic_join": true,
+      "review_on": [
+        "security_change",
+        "policy_change",
+        "identity_loss",
+        "control_rotation"
+      ],
+      "route_change": "invalidate live samples, preserve calibration only within same qualified class",
+      "link_only_can_use_uncalibrated": true
+    },
+    "second_family_stagger_ms": 250,
+    "dns_budget_s": 2,
+    "family_strategy": "Resolve both eligible families in parallel. Start next family transport by 250 ms after first when available, without waiting for failure. One challenge request on the selected connection. Incomplete negative coverage remains unknown."
   },
   "watchdog": {
     "first_release": "later v0.x",
@@ -196,8 +220,7 @@
     "dedicated_path": {
       "extra_enrollment_required": true,
       "permitted_corroboration": [
-        "fresh per-interface Windows no-internet indication agreeing with the complete direct transport failure on a commissioned single-purpose PC",
-        "independent same-uplink control working while the commissioned PC fails both authorized controls"
+        "fresh authenticated observation in the current slot from an independently verified same-uplink client with the same exit and no alternate egress"
       ],
       "unconfirmed_cause_label": "Connection unavailable. Cause unknown.",
       "veto": [
@@ -212,9 +235,19 @@
         "known_shared_outage",
         "conflicting_result",
         "usable_backup_pending"
-      ]
+      ],
+      "windows_hint_alone": false
     },
-    "interrupted_streak": "No carried votes after an unknown gap. Preserve action spend and confirmed restoration through approved repairs. A threshold is never replayed."
+    "interrupted_streak": "No carried votes after an unknown gap. Preserve action spend and confirmed restoration through approved repairs. A threshold is never replayed.",
+    "driver_retry": {
+      "enabled_after": "matched driver failure, no eligible different candidate left in this pass, authorization and all limits still valid",
+      "pass": "one real join at each eligible scheduled boundary in place of ordinary pass backoff",
+      "ordinary_backoff_suspended_until": "first disqualifying event, terminal repair, success, quota conflict or 15-minute deadline",
+      "post_radio_rejoin": "one nonvoting join subject to the rolling limit",
+      "extra_votes_per_slot": 0
+    },
+    "require_machine_start_grant": true,
+    "device_restart_requires_radio_grant": true
   },
   "heartbeat": {
     "first_release": "later v0.x",
@@ -234,7 +267,10 @@
       "receiver_observed",
       "silence_alert_delivered",
       "recovery_observed"
-    ]
+    ],
+    "commissioning_target": "actual per-device check and selected delivery channel",
+    "pause": "Keep evaluating health of the worker if monitoring remains on. No WLAN action or active control probes during recovery pause.",
+    "critical": "On uncertain restoration replace the next success with one approved failure signal where supported. Suppress success until resolved."
   },
   "portal": {
     "first_release": "later v0.x",

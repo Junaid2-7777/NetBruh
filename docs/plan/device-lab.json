@@ -111,7 +111,8 @@
           "event_races"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Compare positive AP-loss evidence with ambiguous disconnect. Hold by default, re-evaluate after 30 s only with opt-in. Explicit stop always wins. Verify stable link-only recovery without the 15-minute alarm."
     },
     {
       "id": "L04",
@@ -130,7 +131,8 @@
           "event_races"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "B never calibrated, expired or policy class changed. In verified mode try calibrated C. Test B in link-only separately. Route changes clear samples."
     },
     {
       "id": "L05",
@@ -149,7 +151,8 @@
           "dns_failure"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Stagger IPv4 and IPv6. Complete dual-stack black hole with DNS intact can qualify. An unattempted family or DNS loss is unknown. Other-family success vetoes the switch."
     },
     {
       "id": "L06",
@@ -252,7 +255,8 @@
           "headless"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Boot while disconnected, startup grant off versus on. Let the AP return after startup without signing in."
     },
     {
       "id": "L11",
@@ -290,7 +294,8 @@
           "P19"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Exercise real retry timing. Ordinary backoff alone must not skip assigned slots. Include a nonvoting recovery join and the rolling budget."
     },
     {
       "id": "L13",
@@ -308,7 +313,8 @@
           "no_candidate"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Withhold restart if radio permission or restart budget is withdrawn. Insert an unknown slot and retest the delayed six count after fresh failures, with no second cycle."
     },
     {
       "id": "L14",
@@ -327,7 +333,8 @@
           "wifi"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Commission the actual device check end to end. Compare recovery pause and Pause all, stuck evaluator, critical fault on alternate egress and silence offline."
     },
     {
       "id": "L15",
@@ -459,7 +466,8 @@
           "sixth_miss"
         ]
       },
-      "status": "not_run"
+      "status": "not_run",
+      "additional_contrast": "Blind the worker to upstream failure. Windows agreement alone never qualifies. Disqualify on even one unnecessary reset or a stale or wrong-exit witness."
     }
   ],
   "stops": [

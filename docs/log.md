@@ -79,3 +79,10 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 - The first [recovery contract](plan/recovery.md) specifies counting, identity, failover, competing Windows actions, edits, budgets and cancellation. The later [watchdog contract](plan/watchdog.md) separates a fresh local failure from missing evidence. A dedicated PC needs additional authorization and corroboration before a disruptive action.
 - Added the [field study and blank records](product/discovery.md) and [19 physical lab campaigns](plan/device-lab.md). The qualification program separates an actual device recovery from a simulated transition. No human study or physical trials ran.
 - Next, finish interaction design, architecture, the Vellore enrollment flow and release sequencing. Replay the rules offline before describing the plan as verified.
+
+### 00:31 · Challenge the proposed behavior before implementation
+
+- Independent review found a timing collision. Ordinary pass backoff could starve a driver watchdog of fresh votes. The revised [watchdog](plan/watchdog.md) aligns approved retries with scheduled slots and tests a post-radio nonvoting join. No synthetic miss is allowed.
+- Added calibration lifetime, dual-family attempt timing, real receiver commissioning, a stable link-only outcome and a shared-outage negative control. Windows no-internet status alone cannot corroborate an adapter failure.
+- [User experience](product/experience.md) and its [fictional inventory](product/states.json) give the behavior concrete copy. The [beyond-beta study](product/futures.md) contains 16 candidate experiments and three rejected directions.
+- The recovery and lab specifications reached GitHub at `491997e`. Architecture, release planning and offline validation follow.
