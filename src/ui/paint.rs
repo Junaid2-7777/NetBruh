@@ -10,6 +10,7 @@ use std::{
     ptr::null_mut,
 };
 use windows_sys::core::w;
+use windows_sys::Win32::UI::WindowsAndMessaging::{DestroyIcon, DrawIconEx, DI_NORMAL, HICON};
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*};
 
 pub const W: i32 = 1048;
@@ -128,7 +129,7 @@ pub enum Art {
     Icon(i32, i32, i32, Mark, Color),
     Switch(i32, i32, bool),
     Hero(Bounds),
-    Wordmark(i32, i32, i32),
+    Head(i32, i32),
     Hashes(Bounds, Color),
     Meters(Bounds),
     Profiles(i32, std::rc::Rc<super::profiles::Rows>),
@@ -152,6 +153,7 @@ pub struct Canvas {
     illustration: RefCell<Option<(i32, i32, Surface)>>,
     pub(super) animating: Cell<bool>,
     icons: Cell<Option<HANDLE>>,
+    head: Cell<HICON>,
     pub contrast: bool,
     pub(super) usage: Cell<super::usage::Reading>,
     pub(super) lift: Cell<Option<super::drag::Lift>>,
@@ -177,6 +179,7 @@ impl Canvas {
             illustration: RefCell::default(),
             animating: Cell::new(false),
             icons: Cell::new(None),
+            head: Cell::new(null_mut()),
             contrast,
             usage: Cell::default(),
             lift: Cell::new(None),
@@ -326,6 +329,10 @@ impl Canvas {
         for (_, object) in self.objects.take() {
             DeleteObject(object);
         }
+        let head = self.head.take();
+        if !head.is_null() {
+            DestroyIcon(head);
+        }
         if let Some(font) = self.icons.take().filter(|h| !h.is_null()) {
             RemoveFontMemResourceEx(font);
         }
@@ -464,45 +471,38 @@ impl Canvas {
         }
     }
 
-    unsafe fn wordmark(&self, dc: HDC, x: i32, y: i32, rail: i32) {
-        // The red slashes travel with the rail and reveal the letters as it
-        // opens. Never ellipsize a partially visible wordmark.
-        let width = 26 + (rail - RAIL) * 121 / (SIDEBAR - RAIL);
-        if RectVisible(dc, &self.rect([x, y, width + 18, 40])) == 0 {
+    unsafe fn small_head(&self, dc: HDC, x: i32, y: i32) {
+        let r = self.rect([x, y, 40, 40]);
+        if RectVisible(dc, &r) == 0 {
             return;
         }
-        let name = if rail == RAIL {
-            windows_sys::core::w!("N")
+        // Prefer the native 48 px frame on intermediate scales. One icon
+        // per visible canvas, released with the font and pen cache.
+        let requested = self.px(40);
+        let size = if (49..=56).contains(&requested) {
+            48
         } else {
-            windows_sys::core::w!("NETBRUH")
+            requested
         };
-        let label = if rail == RAIL || rail == SIDEBAR {
-            width + 1
-        } else {
-            width - 4
-        };
-        let old = SelectObject(dc, self.font(Slant, 25));
-        SetTextColor(dc, self.color(YELLOW));
-        DrawTextW(
-            dc,
-            name,
-            -1,
-            &mut self.rect([x, y, label, 40]),
-            DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
-        );
-        SelectObject(dc, old);
-        for a in [width + 5, width + 13] {
-            self.points(
+        let mut head = self.head.get();
+        if head.is_null() {
+            head = super::tray::small_head_at(size);
+            self.head.set(head);
+        }
+        if head.is_null()
+            || DrawIconEx(
                 dc,
-                &[
-                    (x + a, y + 12),
-                    (x + a + 4, y + 12),
-                    (x + a - 1, y + 30),
-                    (x + a - 5, y + 30),
-                ],
-                RED,
+                r.left + (r.right - r.left - size) / 2,
+                r.top + (r.bottom - r.top - size) / 2,
+                head,
+                size,
+                size,
                 0,
-            );
+                null_mut(),
+                DI_NORMAL,
+            ) == 0
+        {
+            self.mark(dc, x, y, 40, Mark::Wifi, YELLOW);
         }
     }
 
@@ -542,7 +542,7 @@ impl Canvas {
                     self.fill(dc, [x + if *on { 22 } else { 3 }, y + 3, 15, 15], INK);
                 }
                 Art::Hero(b) => self.hero(dc, *b),
-                Art::Wordmark(x, y, rail) => self.wordmark(dc, *x, *y, *rail),
+                Art::Head(x, y) => self.small_head(dc, *x, *y),
                 Art::Hashes([x, y, w, h], c) => {
                     if RectVisible(dc, &self.rect([x - 2, y - 2, w + 4, h + 4])) == 0 {
                         continue;

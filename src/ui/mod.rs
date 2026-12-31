@@ -1190,7 +1190,19 @@ pub fn run<D: Driver>(mut driver: D) {
             lpszClassName: class,
             ..Default::default()
         };
-        RegisterClassExW(&cls);
+        let registered = RegisterClassExW(&cls) != 0;
+        let release = || {
+            if registered {
+                UnregisterClassW(class, instance);
+            }
+            DestroyIcon(main);
+            DestroyIcon(small);
+            CloseHandle(mutex);
+        };
+        if !registered {
+            release();
+            return;
+        }
         let title = if offline {
             w!("NetBruh — Offline Preview")
         } else {
@@ -1211,7 +1223,7 @@ pub fn run<D: Driver>(mut driver: D) {
             null(),
         );
         if window.is_null() {
-            CloseHandle(mutex);
+            release();
             return;
         }
         let edges = MARGINS {
@@ -1241,9 +1253,7 @@ pub fn run<D: Driver>(mut driver: D) {
                 MessageBoxW(window,w!("Windows session events are unavailable. Recovery did not start. Reopen NetBruh after sign-in is complete."),w!("NetBruh"),MB_ICONWARNING);
             }
             DestroyWindow(window);
-            DestroyIcon(main);
-            DestroyIcon(small);
-            CloseHandle(mutex);
+            release();
             return;
         }
         let initial = driver.begin(window as isize, startup);
@@ -1287,8 +1297,6 @@ pub fn run<D: Driver>(mut driver: D) {
         DISPLAY.with(|cell| cell.replace(None));
         app.stop_motion();
         drop(app);
-        DestroyIcon(main);
-        DestroyIcon(small);
-        CloseHandle(mutex);
+        release();
     }
 }

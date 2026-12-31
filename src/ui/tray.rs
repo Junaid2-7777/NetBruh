@@ -4,14 +4,24 @@ use crate::{book::Event, engine::Status};
 pub const INVOKE: u32 = WM_APP + 5;
 pub const RESTORE: u32 = WM_APP + 6;
 
-// The Small NetBruh Head is the single multi-size icon in app.rc. Use it for
-// both window metrics and the notification area, even when recovery is off.
+// MAKEINTRESOURCEW(1) is the single Small NetBruh Head group in app.rc.
+const HEAD: *const u16 = std::ptr::without_provenance(1);
+
+pub(super) unsafe fn small_head_at(size: i32) -> HICON {
+    LoadImageW(
+        GetModuleHandleW(null()),
+        HEAD,
+        IMAGE_ICON,
+        size,
+        size,
+        LR_DEFAULTCOLOR,
+    )
+}
+
 pub(super) unsafe fn small_head(metric: i32) -> HICON {
     let module = GetModuleHandleW(null());
-    // MAKEINTRESOURCEW(1) selects the icon group declared in assets/app.rc.
-    let resource = std::ptr::without_provenance::<u16>(1);
     let mut head = null_mut();
-    if LoadIconMetric(module, resource, metric, &mut head) >= 0 && !head.is_null() {
+    if LoadIconMetric(module, HEAD, metric, &mut head) >= 0 && !head.is_null() {
         return head;
     }
     let size = GetSystemMetrics(if metric == LIM_SMALL {
@@ -19,7 +29,7 @@ pub(super) unsafe fn small_head(metric: i32) -> HICON {
     } else {
         SM_CXICON
     });
-    LoadImageW(module, resource, IMAGE_ICON, size, size, LR_DEFAULTCOLOR)
+    small_head_at(size)
 }
 
 pub struct Tray {

@@ -113,12 +113,10 @@ impl Scene {
         let (w, h) = (c.width, c.height);
         let footer = h - 44;
         let modal = s.dialog.is_some();
-        let brand_x = 8 + (rail - RAIL) * 8 / (SIDEBAR - RAIL);
         self.base.fill([0, 0, rail, h], NAV);
         self.base.fill([rail - 1, 0, 1, h], LINE);
         self.base.fill([rail, 60, w - rail, 1], LINE);
         self.base.fill([rail, footer, w - rail, 1], LINE);
-        let logo_top = 12 - 10 * (rail - RAIL) / (SIDEBAR - RAIL);
         let (brand, dx, dy) = if modal {
             (&mut self.base, 8, 2)
         } else {
@@ -126,9 +124,9 @@ impl Scene {
                 self.item(
                     [8, 2, rail - 16, 62],
                     if s.collapsed {
-                        "Expand sidebar  (Ctrl+B)"
+                        "NetBruh · Expand sidebar  (Ctrl+B)"
                     } else {
-                        "Collapse sidebar  (Ctrl+B)"
+                        "NetBruh · Collapse sidebar  (Ctrl+B)"
                     },
                     Brand,
                     Sidebar,
@@ -137,13 +135,20 @@ impl Scene {
                 0,
             )
         };
-        brand
-            .art
-            .push(Art::Wordmark(brand_x + dx, logo_top + dy, rail));
-        if rail > 170 {
-            let opacity = ((rail - 170) * 255 / (SIDEBAR - 170)) as u8;
+        // Pin the head to the same center as the navigation icons. The
+        // name and version appear together as the rail opens beside it.
+        brand.art.push(Art::Head(8 + dx, 11 + dy));
+        if rail > 160 {
+            let opacity = ((rail - 160) * 255 / (SIDEBAR - 160)) as u8;
             brand.text(
-                [brand_x + 2 + dx, 39 + dy, 108, 19],
+                [60 + dx, 4 + dy, 140, 35],
+                Slant,
+                27,
+                mix(NAV, YELLOW, opacity),
+                "NetBruh",
+            );
+            brand.text(
+                [62 + dx, 37 + dy, 110, 19],
                 Mono,
                 13,
                 mix(NAV, DIM, opacity),
@@ -369,7 +374,7 @@ impl BlockArt {
                 | Art::Meters([x, y, ..])
                 | Art::Hero([x, y, ..])
                 | Art::Icon(x, y, ..)
-                | Art::Wordmark(x, y, _)
+                | Art::Head(x, y)
                 | Art::Switch(x, y, _) => (x, y),
                 Art::Intro(_) | Art::Profiles(..) => continue,
             };
