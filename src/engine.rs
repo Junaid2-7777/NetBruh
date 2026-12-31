@@ -1,6 +1,7 @@
 //! Single-writer recovery state. Effects are proposals. The worker re-reads
 //! Windows state and durably reserves each action before it can leave the process.
 use crate::{book::*, model::*};
+use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Check {
@@ -277,7 +278,7 @@ impl Engine {
         }
     }
 
-    pub fn observe(&mut self, b: &mut Book, f: &Facts, t: Time) {
+    pub fn observe(&mut self, b: &mut Arc<Book>, f: &Facts, t: Time) {
         if matches!(f.link, Link::Changing) {
             self.invalidate();
             return;
@@ -319,7 +320,8 @@ impl Engine {
                 {
                     self.incident = Incident::default();
                     self.dropped = Some((r.key.choice.clone(), now));
-                    b.log(t.utc, Event::Lost, Some(r.id));
+                    let id = r.id;
+                    Arc::make_mut(b).log(t.utc, Event::Lost, Some(id));
                 }
             } else if f.link == Link::Joined {
                 self.dropped = None;
@@ -327,7 +329,7 @@ impl Engine {
                     self.manual_done = false;
                     let current = b.policy.current(f).map(|r| r.id);
                     if b.policy.armed && had_observation {
-                        b.log(
+                        Arc::make_mut(b).log(
                             t.utc,
                             if current.is_some() {
                                 Event::Windows
@@ -344,7 +346,8 @@ impl Engine {
             self.invalidate();
             self.checked = Some((now, ResultKind::Captive));
             if b.policy.armed {
-                b.log(t.utc, Event::Portal, b.policy.current(f).map(|r| r.id));
+                let current = b.policy.current(f).map(|r| r.id);
+                Arc::make_mut(b).log(t.utc, Event::Portal, current);
             }
         }
         if let Some(r) = b.policy.current(f) {
@@ -355,7 +358,7 @@ impl Engine {
                 {
                     self.reminded = self.paid_at.is_some();
                     self.paid_at = Some(now);
-                    b.log(t.utc, Event::Paid, Some(id));
+                    Arc::make_mut(b).log(t.utc, Event::Paid, Some(id));
                 }
             } else {
                 self.paid_at = None;
@@ -554,14 +557,20 @@ impl Engine {
         }
     }
 
-    pub fn decide(&mut self, b: &mut Book, f: &Facts, t: Time, unlocked: bool) -> Option<Effect> {
+    pub fn decide(
+        &mut self,
+        b: &mut Arc<Book>,
+        f: &Facts,
+        t: Time,
+        unlocked: bool,
+    ) -> Option<Effect> {
         self.until = None;
         self.offer = None;
         let now = t.awake;
         if let Some(a) = self.attempt {
             if now >= a.since + 20 {
                 self.attempt = None;
-                b.log(t.utc, Event::Unresolved, Some(a.id));
+                Arc::make_mut(b).log(t.utc, Event::Unresolved, Some(a.id));
             } else {
                 return self.wait(
                     if a.revision == b.policy.revision {
@@ -605,13 +614,14 @@ impl Engine {
                         .is_some_and(|(at, k)| k.positive() && now <= at + 132))
             {
                 self.incident = Incident::default();
-                b.log(t.utc, Event::Stable, b.policy.current(f).map(|r| r.id));
+                let current = b.policy.current(f).map(|r| r.id);
+                Arc::make_mut(b).log(t.utc, Event::Stable, current);
             } else if !self.incident.attention
                 && self.incident.stable.is_none()
                 && now >= since + 900
             {
                 self.incident.attention = true;
-                b.log(t.utc, Event::Attention, None);
+                Arc::make_mut(b).log(t.utc, Event::Attention, None);
             }
         }
         if f.link == Link::Joined {
@@ -683,7 +693,7 @@ impl Engine {
                 let key = if t.utc >= expiry { 0 } else { expiry };
                 if self.expiry_notified != Some(key) {
                     self.expiry_notified = Some(key);
-                    b.log(t.utc, Event::Expiry, None);
+                    Arc::make_mut(b).log(t.utc, Event::Expiry, None);
                 }
             }
             // Skip missed periods entirely. One complete scheduled result per slot.
@@ -776,10 +786,10 @@ impl Engine {
                     if !f.fresh(now) || f.scanned.is_none_or(|s| s < *at) {
                         return self.scan(now);
                     }
-                    let present = f.nearby.iter().any(|n| n.choice.ssid == lost.ssid);
+                    let present = !f.nearby.for_ssid(&lost.ssid).is_empty();
                     if present && !b.policy.retry_ambiguous {
                         self.ambiguous = true;
-                        b.log(t.utc, Event::Ambiguous, None);
+                        Arc::make_mut(b).log(t.utc, Event::Ambiguous, None);
                         return self.hold(Status::Ambiguous);
                     }
                     let until = *at + if present { 30 } else { 8 };
@@ -851,15 +861,20 @@ impl Engine {
         )
     }
 
-    pub fn wake_in(&self, now: u64) -> u64 {
+    pub fn wake_in(&self, now: u64, checks: bool) -> u64 {
         let mut delay = 120;
         for when in [
             self.until,
-            self.scanning,
-            self.incident.since.map(|s| s + 900),
-            self.incident.stable.map(|s| s + 240),
-            self.paid_at.map(|s| s + 1800),
-            Some(self.next_check),
+            self.incident
+                .since
+                .filter(|_| !self.incident.attention && self.incident.stable.is_none())
+                .map(|s| s + 900),
+            self.incident
+                .stable
+                .filter(|_| self.incident.since.is_some())
+                .map(|s| s + 240),
+            self.paid_at.filter(|_| !self.reminded).map(|s| s + 1800),
+            checks.then_some(self.next_check),
         ]
         .into_iter()
         .flatten()

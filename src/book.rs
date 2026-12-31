@@ -100,11 +100,21 @@ impl Book {
             && self.ledger.joins.len() <= 3
             && self.ledger.phase < 120
     }
+    // Appends prune future entries first, so the oldest/newest timestamps
+    // bound the whole log. No full history pass on routine wakeups.
+    pub fn prune_due(&self, utc: u64) -> bool {
+        self.history
+            .first()
+            .is_some_and(|e| utc.saturating_sub(e.at) >= 7 * DAY)
+            || self.history.last().is_some_and(|e| e.at > utc)
+    }
     pub fn prune(&mut self, utc: u64) {
         self.history.retain(|e| e.at <= utc && utc - e.at < 7 * DAY);
     }
     pub fn log(&mut self, utc: u64, event: Event, id: Option<Id>) {
-        self.prune(utc);
+        if self.prune_due(utc) {
+            self.prune(utc);
+        }
         if self.history.len() == 256 {
             self.history.remove(0);
         }

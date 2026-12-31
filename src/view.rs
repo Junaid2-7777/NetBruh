@@ -156,15 +156,16 @@ pub fn edit(
             subject = Some(new_id);
         }
         Change::Order(ids) => {
-            let mut order = Vec::new();
             if ids.len() != p.rows.len() {
                 return Err(missing);
             }
-            for id in ids {
-                let index = p.rows.iter().position(|r| r.id == id).ok_or(missing)?;
-                order.push(p.rows.remove(index));
+            // Each requested ID must still occur in the unused suffix.
+            // A repeated or unknown ID rejects this private draft.
+            for (at, id) in ids.into_iter().enumerate() {
+                let suffix = &mut p.rows[at..];
+                let index = suffix.iter().position(|r| r.id == id).ok_or(missing)?;
+                suffix.swap(0, index);
             }
-            p.rows = order;
         }
         Change::Forget(id) => {
             if p.row(id).is_none() {

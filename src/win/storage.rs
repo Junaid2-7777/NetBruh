@@ -29,7 +29,26 @@ fn utf16(s: &OsStr) -> Vec<u16> {
     s.encode_wide().chain([0]).collect()
 }
 
-fn protect(src: &mut [u8], seal: bool) -> Result<Vec<u8>, ()> {
+// Borrow the output of DPAPI directly for serialization or file I/O.
+// A single owner clears and frees the Windows allocation on all exits.
+struct ProtectedBuffer(CRYPT_INTEGER_BLOB);
+
+impl ProtectedBuffer {
+    fn bytes(&self) -> &[u8] {
+        // protect() accepts only successful calls with non-null storage.
+        unsafe { std::slice::from_raw_parts(self.0.pbData, self.0.cbData as usize) }
+    }
+}
+impl Drop for ProtectedBuffer {
+    fn drop(&mut self) {
+        unsafe {
+            self.0.pbData.write_bytes(0, self.0.cbData as usize);
+            LocalFree(self.0.pbData.cast());
+        }
+    }
+}
+
+fn protect(src: &mut [u8], seal: bool) -> Result<ProtectedBuffer, ()> {
     let input = CRYPT_INTEGER_BLOB {
         cbData: src.len() as u32,
         pbData: src.as_mut_ptr(),
@@ -60,11 +79,7 @@ fn protect(src: &mut [u8], seal: bool) -> Result<Vec<u8>, ()> {
         if ok == 0 || result.pbData.is_null() {
             return Err(());
         }
-        let bytes = std::slice::from_raw_parts_mut(result.pbData, result.cbData as usize);
-        let out = bytes.to_vec();
-        bytes.fill(0);
-        LocalFree(result.pbData.cast());
-        Ok(out)
+        Ok(ProtectedBuffer(result))
     }
 }
 
@@ -106,7 +121,8 @@ impl Store {
             return Err(());
         }
         let raw = protect(&mut bytes, false)?;
-        let data = raw.strip_prefix(MAGIC).ok_or(())?;
+        drop(bytes);
+        let data = raw.bytes().strip_prefix(MAGIC).ok_or(())?;
         let mut book: Book = bincode::DefaultOptions::new()
             .with_limit(LIMIT)
             .reject_trailing_bytes()
@@ -114,6 +130,10 @@ impl Store {
             .map_err(|_| ())?;
         if !book.valid() {
             return Err(());
+        }
+        // Establish chronological bounds once, including for older data.
+        if !book.history.is_sorted_by_key(|e| e.at) {
+            book.history.sort_by_key(|e| e.at);
         }
         if self.0.join("paused").try_exists().unwrap_or(true) {
             book.policy.armed = false;
@@ -130,12 +150,19 @@ impl Store {
         if !b.valid() {
             return Err(());
         }
-        let mut raw = MAGIC.to_vec();
+        // Reserve an estimate only. The serialization and file limits below
+        // still enforce the same format and size bound.
+        let mut raw = Vec::with_capacity(96 + b.history.len() * 8 + b.policy.rows.len() * 128);
+        raw.extend_from_slice(MAGIC);
         bincode::DefaultOptions::new()
             .with_limit(LIMIT)
             .serialize_into(&mut raw, b)
             .map_err(|_| ())?;
-        let bytes = protect(&mut raw, true)?;
+        let sealed = protect(&mut raw, true);
+        raw.fill(0);
+        drop(raw);
+        let sealed = sealed?;
+        let bytes = sealed.bytes();
         if bytes.len() as u64 > LIMIT {
             return Err(());
         }
@@ -143,7 +170,7 @@ impl Store {
         let stage = self.0.join("owner.nbd.tmp");
         let dest = self.0.join("owner.nbd");
         let mut file = fs::File::create(&stage).map_err(|_| ())?;
-        file.write_all(&bytes)
+        file.write_all(bytes)
             .and_then(|_| file.sync_all())
             .map_err(|_| ())?;
         drop(file);

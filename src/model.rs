@@ -331,8 +331,11 @@ pub struct Facts {
 }
 
 impl Facts {
+    pub fn recent(stamp: u64, now: u64) -> bool {
+        stamp <= now && now - stamp < 60
+    }
     pub fn fresh(&self, now: u64) -> bool {
-        self.scanned.is_some_and(|t| t <= now && now - t < 60)
+        self.scanned.is_some_and(|t| Self::recent(t, now))
     }
     pub fn profile(&self, key: &Binding) -> Option<&Profile> {
         self.profiles

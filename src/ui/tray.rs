@@ -28,7 +28,7 @@ pub struct Tray {
     pub present: bool,
     pub restarted: u32,
     last: Option<(u64, Event)>,
-    first: bool,
+    tip: Option<&'static str>,
 }
 
 fn put(buf: &mut [u16], s: &str) {
@@ -57,9 +57,13 @@ impl Tray {
             present: false,
             restarted: RegisterWindowMessageW(w!("TaskbarCreated")),
             last: None,
-            first: true,
+            tip: None,
         };
-        tray.add();
+        if icon.is_null() {
+            tray.add();
+        } else {
+            tray.register();
+        }
         tray
     }
     pub unsafe fn add(&mut self) {
@@ -72,6 +76,9 @@ impl Tray {
                 DestroyIcon(old);
             }
         }
+        self.register();
+    }
+    unsafe fn register(&mut self) {
         if self.data.hIcon.is_null() {
             self.present = false;
             return;
@@ -87,9 +94,14 @@ impl Tray {
         if !v.book.policy.armed && v.status != Status::Store && v.status != Status::Unresolved {
             status = "Recovery off";
         }
-        put(&mut self.data.szTip, &format!("NetBruh · {status}"));
+        let changed = self.tip != Some(status);
+        if changed {
+            let tip = &mut self.data.szTip;
+            let n = paint::units("NetBruh · ", tip).len();
+            put(&mut tip[n..], status);
+        }
         let event = v.book.history.last().map(|e| (e.at, e.event));
-        if !self.first && self.last != event {
+        if self.tip.is_some() && self.last != event {
             if let Some((
                 _,
                 e @ (Event::Paid
@@ -106,8 +118,16 @@ impl Tray {
             }
         }
         self.last = event;
-        self.first = false;
-        if !self.present || Shell_NotifyIconW(NIM_MODIFY, &self.data) == 0 {
+        self.tip = Some(status);
+        if self.present && !changed && self.data.uFlags & NIF_INFO == 0 {
+            return;
+        }
+        // Only the tooltip and an optional notification changed. Keep the
+        // existing shell icon and callback until Explorer needs a new one.
+        self.data.uFlags &= !(NIF_ICON | NIF_MESSAGE);
+        let modified = self.present && Shell_NotifyIconW(NIM_MODIFY, &self.data) != 0;
+        self.data.uFlags |= NIF_ICON | NIF_MESSAGE;
+        if !modified {
             self.add();
         }
         self.data.uFlags &= !NIF_INFO;
