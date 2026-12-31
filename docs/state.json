@@ -1,7 +1,7 @@
 {
   "project": "NetBruh",
   "stage": "planning and targeted follow-up research",
-  "updated_utc": "2026-12-31T01:06Z",
+  "updated_utc": "2026-12-31T01:10Z",
   "branch": "main",
   "repository": "https://github.com/Junaid2-7777/NetBruh",
   "visibility": "public",
@@ -99,14 +99,17 @@
     {
       "commit": "4652ac4",
       "work": "Distinguish the solo dorm risk choice from corroborated repair and owner-only sign-in"
+    },
+    {
+      "commit": "f980dac",
+      "work": "Add an offline walkthrough for priority, unattended checks and portal decisions"
     }
   ],
   "progress": [
     "Evidence, operating contracts, lab plans and release estimates recorded. Finite policy model checked."
   ],
   "open_work": [
-    "Close Windows readiness review, refresh the source register and prepare the main guide.",
-    "Check records, links and outputs. Confirm remote main."
+    "Publish entry guide and reproducible validation. Verify main is clean and matches the remote."
   ],
   "constraints": [
     "No real credentials, on-device network tests or changes to wireless, startup, browser protections or router settings.",
@@ -141,11 +144,13 @@
   "research": {
     "index": "docs/research/README.md",
     "source_register": "docs/research/sources.json",
-    "references_grouped_by_url": 560,
+    "references_grouped_by_url": 564,
     "hosts": 82,
-    "mentions": 711,
+    "mentions": 724,
     "external_url_count_excludes_fragments": true,
-    "live_product_or_site_tests": false
+    "live_product_or_site_tests": false,
+    "roundtrip": "docs/research/lab/owner-results.json",
+    "link_validation_http_200": 492
   },
   "portal_builder": {
     "required_after_v0_1": true,
@@ -167,7 +172,7 @@
   "planned_lab": {
     "campaigns": 21,
     "collections": 12,
-    "items": 188,
+    "items": 193,
     "device_tests_run": 0
   },
   "replay": {

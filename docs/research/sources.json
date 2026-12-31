@@ -5,9 +5,9 @@
   ],
   "scope": "External Markdown links in research chapters. One record per exact URL after removing fragments. Query strings retained. Different pages, locale variants and revisions may describe the same source. Counts do not measure independent corroboration.",
   "note": "Use the linked chapter for context, caveats and implications. Categories aid navigation only. The paper identified as outdated by the owner is historical for this pilot.",
-  "unique_url_keys": 560,
+  "unique_url_keys": 564,
   "distinct_hosts": 82,
-  "total_mentions": 711,
+  "total_mentions": 724,
   "by_chapter": {
     "browser-runtime.md": 14,
     "connectivity.md": 73,
@@ -16,6 +16,7 @@
     "field-notes.md": 46,
     "form-behavior.md": 48,
     "future-networks.md": 52,
+    "lab/owner.md": 4,
     "language.md": 20,
     "local-vault.md": 34,
     "offline-dns.md": 18,
@@ -28,7 +29,7 @@
     "timing.md": 5,
     "vellore.md": 39,
     "watchdog.md": 21,
-    "windows-recovery.md": 85
+    "windows-recovery.md": 94
   },
   "by_kind": {
     "confirmed_reel": 1,
@@ -39,7 +40,7 @@
     "public_discussion": 36,
     "research_and_methods": 8,
     "standards_and_alliances": 22,
-    "technical_reference": 336,
+    "technical_reference": 340,
     "timecoded_captions": 9
   },
   "entries": [
@@ -2868,6 +2869,26 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope?view=windowsdesktop-10.0",
+      "kind": "technical_reference",
+      "cited_in": [
+        "lab/owner.md"
+      ],
+      "labels": [
+        "CurrentUser"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.protecteddata?view=windowsdesktop-10.0",
+      "kind": "technical_reference",
+      "cited_in": [
+        "lab/owner.md"
+      ],
+      "labels": [
+        "ProtectedData"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=windows",
       "kind": "technical_reference",
       "cited_in": [
@@ -3103,6 +3124,16 @@
       ]
     },
     {
+      "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.networkinformation.getconnectionprofiles?view=winrt-26100",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "GetConnectionProfiles"
+      ]
+    },
+    {
       "url": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.networkinformation?view=winrt-26100",
       "kind": "technical_reference",
       "cited_in": [
@@ -3256,6 +3287,16 @@
       ],
       "labels": [
         "Driver unloading"
+      ]
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/network-cost-information-element",
+      "kind": "technical_reference",
+      "cited_in": [
+        "windows-recovery.md"
+      ],
+      "labels": [
+        "network cost information"
       ]
     },
     {
@@ -3761,11 +3802,13 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata",
       "kind": "technical_reference",
       "cited_in": [
+        "lab/owner.md",
         "local-vault.md",
         "portals.md",
         "vellore.md"
       ],
       "labels": [
+        "the protection API",
         "Current-user DPAPI",
         "DPAPI’s similarly named machine flag",
         "Protect"
@@ -4226,7 +4269,8 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/nf-wcmapi-wcmqueryproperty",
       "kind": "technical_reference",
       "cited_in": [
-        "connectivity.md"
+        "connectivity.md",
+        "windows-recovery.md"
       ],
       "labels": [
         "WcmQueryProperty"
@@ -4322,11 +4366,13 @@
       "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw",
       "kind": "technical_reference",
       "cited_in": [
+        "lab/owner.md",
         "local-vault.md",
         "portals.md",
         "vellore.md"
       ],
       "labels": [
+        "generic Credential Manager blob",
         "CREDENTIALW",
         "generic Windows credential",
         "Local-machine persistence"
@@ -4677,7 +4723,8 @@
         "windows-recovery.md"
       ],
       "labels": [
-        "available networks"
+        "available networks",
+        "listing flags that include nonvisible hidden profiles"
       ]
     },
     {
@@ -4772,7 +4819,8 @@
       ],
       "labels": [
         "Active Wi-Fi scans",
-        "WlanScan"
+        "WlanScan",
+        "scan completion and default behavior"
       ]
     },
     {
@@ -4863,7 +4911,8 @@
       ],
       "labels": [
         "profile and SSID",
-        "pDot11Ssid"
+        "pDot11Ssid",
+        "the stored nonBroadcast setting determines hidden behavior"
       ]
     },
     {
@@ -4897,7 +4946,8 @@
       ],
       "labels": [
         "WLAN_PROFILE_INFO",
-        "Group Policy flags"
+        "Group Policy flags",
+        "Profile list entries"
       ]
     },
     {
@@ -5138,7 +5188,8 @@
       "labels": [
         "location-sensitive APIs",
         "Denied inventory access",
-        "Wi-Fi change notice"
+        "Wi-Fi change notice",
+        "Wi-Fi access consent"
       ]
     },
     {
@@ -5234,7 +5285,8 @@
       ],
       "labels": [
         "Windows starts its service",
-        "Service Control Manager"
+        "Service Control Manager",
+        "Startup"
       ]
     },
     {

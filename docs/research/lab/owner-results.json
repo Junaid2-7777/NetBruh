@@ -1,0 +1,43 @@
+{
+  "method": "Windows DPAPI via ProtectedData, CurrentUser, local synthetic buffers only",
+  "powershell": "7.6.9",
+  "dotnet": "10.0.14",
+  "observations": [
+    {
+      "sample": "synthetic_fields_1",
+      "clear_bytes": 60,
+      "sealed_bytes": 278,
+      "equal_after_return": true
+    },
+    {
+      "sample": "synthetic_fields_2",
+      "clear_bytes": 119,
+      "sealed_bytes": 342,
+      "equal_after_return": true
+    },
+    {
+      "sample": "synthetic_fields_3",
+      "clear_bytes": 178,
+      "sealed_bytes": 406,
+      "equal_after_return": true
+    },
+    {
+      "sample": "synthetic_fields_8",
+      "clear_bytes": 473,
+      "sealed_bytes": 694,
+      "equal_after_return": true
+    },
+    {
+      "sample": "synthetic_fields_50",
+      "clear_bytes": 3033,
+      "sealed_bytes": 3254,
+      "equal_after_return": true
+    },
+    {
+      "sample": "size_boundary",
+      "clear_bytes": 65536,
+      "sealed_bytes": 65766,
+      "equal_after_return": true
+    }
+  ]
+}

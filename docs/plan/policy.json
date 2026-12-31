@@ -66,7 +66,7 @@
     "require_exact_ssid": true,
     "require_fresh_access": true,
     "manual_only": [
-      "hidden",
+      "hidden_or_nonvisible_ssid_at_dispatch",
       "ambiguous_security",
       "changed_identity",
       "unapproved_enterprise_prompt",
@@ -82,7 +82,8 @@
       "security_downgrade",
       "revocation"
     ],
-    "limitation": "Indistinguishable same-label replacement while the worker is stopped can match the approved fields."
+    "limitation": "Indistinguishable same-label replacement while the worker is stopped can match the approved fields.",
+    "inventory": "Fresh visible nonempty exact SSID, no hidden or ad-hoc inclusions. Cannot assert the saved nonBroadcast flag is false."
   },
   "selection": {
     "algorithm": "first eligible in committed order",
@@ -160,7 +161,8 @@
       "shared_scan_budget": true,
       "timeout_is_absence": false,
       "accept_fresh_os_update": true,
-      "obey_owner_stop": true
+      "obey_owner_stop": true,
+      "freshness": "OS scan completion attributable after invalidation plus a current list. Reading cache cannot refresh age. Arm bounded timer even if Windows sends no change event."
     }
   },
   "timers": {
@@ -237,7 +239,8 @@
       "expiry": "earlier of the two independent successes plus max_age_days",
       "expire_at_limit": true,
       "renew_by_surprise_join": false,
-      "downgrade_automatically": false
+      "downgrade_automatically": false,
+      "machine_ready": "Display both primary and backup deadlines. Pilot requires owner-present retest after expiry before relying on unattended portal access."
     },
     "second_family_stagger_ms": 250,
     "dns_budget_s": 2,

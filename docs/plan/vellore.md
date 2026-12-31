@@ -34,6 +34,12 @@ The owner has supplied the authorization decision. These are technical inputs fo
 4. The connector stores the minimum operator grant or user-supplied portal credential under its own dedicated account. Pilot current-identity DPAPI without impersonation and a dedicated ACL. Test service profile persistence, integrity, rotation, expiry, machine-account loss and deletion. If that fails, evaluate [the service-scoped key option](../research/vellore.md). Never silently fall back to a machine-wide readable secret or to Windows auto-logon.
 5. Verify the initial transaction with the user present, confirm access and calibrate the controls **after** sign-in. Then run a separate controlled reboot. Mark the PC **Tested before sign-in** only after actual reauthentication, independent internet verification and required workload progress predate the first interactive login. A session that survived reboot is a useful control, not this test.
 
+### A machine that has been off for a month
+
+List the expiry of the operator grant and the 30-day test evidence independently. Display the earliest date that limits unattended operation and offer supervised renewal seven days before it. On day 31 after a fully offline month, a still-valid account cannot establish current access. In the initial pilot, allow Windows to associate normally. Report **Boot access needs a new test** if the path calibration expired. Do not claim automatic portal recovery, silently relax the join guard or loop waiting for two blocked test destinations.
+
+The owner can complete the verified interactive flow, recheck both controls under the connector's intended machine context and re-arm. A future operator contract could allow non-mutating status and a narrowly approved renewal on an already-associated, independently proven binding without relying on historical internet checks. Compare that proposal on a controlled fixture before changing the current gate. Record time outside coverage in the availability report.
+
 ## Runtime transaction
 
 ~~~mermaid

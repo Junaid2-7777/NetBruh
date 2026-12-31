@@ -140,3 +140,9 @@ All entries use UTC. Each checkpoint names the work it adds. The next entry can 
 
 - Built the standalone fictional walkthrough in docs/product with recovery, a 17-minute watchdog timeline and field mapping. No remote resource, account entry or system action is needed.
 - Inspected desktop and mobile layouts and ran 2,673 browser checks each in Chrome and Edge. Checked all 24 queue orders, seven watchdog scenarios, explicit Enter targets, the stop after a spent attempt, one through 50 sample controls at the endpoints, and light and dark layouts at nine widths. The scripts are preserved as Markdown. No unexpected document requests or page errors were observed.
+
+### 01:10 · Test synthetic local encryption and qualify Windows edge cases
+
+- Six in-memory owner-scoped DPAPI round trips returned exact bytes, including 50 synthetic Unicode fields and a 65,536-byte boundary. The study supplies no other user context, real credentials, persistence or boot proof.
+- Added explicit tests for a hidden preference versus a visible choice, scan expiry with no event, offline cost and coverage after a long power loss. A failed service trial must offer a controlled handback.
+- Refreshed 724 citation mentions into 564 URL keys across 82 hosts. 492 selected public documentation and project links returned 200. The already noted Apple news item remained unavailable.

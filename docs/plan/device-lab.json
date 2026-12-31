@@ -115,7 +115,8 @@
       "refs": {
         "win": [
           "groups",
-          "privacy"
+          "privacy",
+          "visible_after_hidden"
         ],
         "profiles": [
           "P1-01",
@@ -143,7 +144,8 @@
           "manual"
         ],
         "win": [
-          "event_races"
+          "event_races",
+          "stale_scan_no_event"
         ]
       },
       "status": "not_run",
@@ -163,7 +165,8 @@
         ],
         "win": [
           "groups",
-          "event_races"
+          "event_races",
+          "disconnected_cost"
         ]
       },
       "status": "not_run",
@@ -196,6 +199,9 @@
           "same_combined_timeouts_second_round",
           "both_controls_dropped_and_workload_alive",
           "expired_peer_reservation_or_policy_change"
+        ],
+        "win": [
+          "stale_scan_no_event"
         ]
       },
       "status": "not_run",
@@ -237,7 +243,8 @@
         ],
         "win": [
           "sleep",
-          "event_races"
+          "event_races",
+          "disconnected_cost"
         ]
       },
       "status": "not_run"
@@ -299,7 +306,11 @@
           "authority",
           "deployment",
           "privacy",
-          "headless"
+          "headless",
+          "stale_scan_no_event",
+          "disconnected_cost",
+          "trial_reversion",
+          "boot_expiry"
         ]
       },
       "status": "not_run",
@@ -314,7 +325,8 @@
       "refs": {
         "win": [
           "crash",
-          "authority"
+          "authority",
+          "trial_reversion"
         ],
         "net": [
           "radio_uncertain"
@@ -459,7 +471,8 @@
           "P11"
         ],
         "win": [
-          "headless"
+          "headless",
+          "boot_expiry"
         ],
         "remote": [
           "identity",

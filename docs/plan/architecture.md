@@ -47,6 +47,14 @@ The policy interface can be as small as `reduce(state, event, awake_time) → ne
 4. Validate the selected interface, profile tuple, fresh network evidence, current user and cost. Begin with the startup grace. A service can be running while its network dependencies are absent. Send no synthetic success while the worker is stuck initializing.
 5. Wait on events or the nearest one-shot deadline. Coalesce low-priority bursts. Reserve immediate processing for pause, revocation, radio off and session changes. If the bounded queue overflows, latch a dirty state, stop dispatch and rebuild from fresh OS facts. Do not lose a stop or allow an old snapshot to authorize a join.
 
+### A failed machine trial must leave the owner a way back
+
+Start with a read-only preflight under the proposed service identity. Report separate results for location, current association, discovery, cost, route and selected profile access. Keep the personal policy private and usable. Installing a service binary does not transfer control.
+
+For a real trial, ask for a deliberate handoff. Drain the signed-in owner, persist a transition with all stops and spend, and grant the trial service exclusive control. If discovery fails but Windows already associated, qualify the current binding and cost independently. With enough evidence the service can verify that path. It cannot choose a backup from an unknown list. Without current identity it cannot issue a ranked join or submit portal details. An authorized machine check-in on proven egress is a separate capability.
+
+On failed qualification offer **Return to signed-in recovery**. Revoke and drain machine actions, resolve any restoration, retire boot authorization where requested, preserve budgets and unresolved sent actions, and commit exclusive desktop ownership. Ask the owner to review their original private list and resume. A stopped service alone never authorizes takeover. If the old writer cannot be accounted for, keep both read-only and explain what remains. Exercise the [handoff and expiry cases](device-lab.md).
+
 ### At the Windows boundary
 
 Use the [notification and callback contracts](../research/windows-recovery.md). Validate size and discriminant before reading a payload. Copy approved fields while the callback data is valid. Treat SSIDs as length-delimited bytes and profile names as case-sensitive Windows strings. Render an escaped, directionally isolated label and distinguish collisions. Never interpret a label as markup or a command. Free caller-owned buffers with the matching Windows function. Keep cancellation objects and callback contexts valid until the documented final notification or subscription drain. No panic or exception may cross the ABI.

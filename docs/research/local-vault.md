@@ -6,6 +6,8 @@
 
 Give the owner three choices. Enter values for this visit only, save selected fields on this Windows account, or use an operator-issued device grant where supported. Start with no storage. Remembering fields, allowing automatic submission and permitting use before Windows sign-in are separate decisions. **v0.1 saves no portal data.** Everything below is a proposal for later development.
 
+[Six synthetic in-memory checks](lab/owner.md) returned the submitted bytes exactly under the same Windows identity, including 50 invented fields. No portal, machine credential or persistent vault was involved. The lifecycle and service tests remain open.
+
 ## What one entry contains
 
 A portal may require one reusable access code, a username and password, or several additional values. Offer **Add field** and **Remove**. Let the owner map each value they supply to one reviewed, visible form control. A three-field example might use a resident ID, a building code and a password. Each field can be saved, requested each time or omitted if optional. Keep leading zeros and intentional whitespace. Provide masking and a clear way to replace individual values.

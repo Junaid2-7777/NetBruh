@@ -268,6 +268,18 @@
         "supportclient",
         "support10"
       ]
+    },
+    {
+      "id": "pre_join_cost",
+      "api": "WcmQueryProperty and Windows.Networking.Connectivity.NetworkInformation.GetConnectionProfiles",
+      "evidence": "documented",
+      "capability": "Compare profile property with disconnected WinRT costs for a proved exact mapping, then recheck on the live association. Actual availability per account is unproven.",
+      "on_failure": "Treat ambiguous or conflicting information as unknown, require separate consent and respect stronger policy vetoes.",
+      "sources": [
+        "winrtnet",
+        "wcptime",
+        "winie"
+      ]
     }
   ],
   "validation": [
@@ -384,6 +396,59 @@
       "scenario": "Install, repair, crash loop, upgrade while disabled, rollback and uninstall during a pending operation",
       "acceptance": "Preserve opt-outs, finish or explicitly surface incomplete restoration, remove registered services and startup hooks.",
       "status": "not_run"
+    },
+    {
+      "id": "visible_after_hidden",
+      "capabilities": [
+        "inventory",
+        "membership",
+        "join"
+      ],
+      "scenario": "An approved profile configured as non-broadcast is invisible, later has a visible matching AP and then disappears.",
+      "acceptance": "Never seek a hidden SSID on purpose. Fresh visible exact bytes are necessary. Report that stored discovery preferences are not observable with this API set.",
+      "status": "not_run"
+    },
+    {
+      "id": "stale_scan_no_event",
+      "capabilities": [
+        "scan",
+        "events"
+      ],
+      "scenario": "Old A-visible list persists after drop. No change notification. Test another case while A stays associated but loses its upstream, then scan timeout and late boot AP.",
+      "acceptance": "One completion-scoped scan and fresh list read per allowed budget. Timeout remains unknown. Watch a timer-driven retry without an OS change event.",
+      "status": "not_run"
+    },
+    {
+      "id": "disconnected_cost",
+      "capabilities": [
+        "pre_join_cost",
+        "membership"
+      ],
+      "scenario": "Offline B changes between unrestricted, metered and unknown. Compare exact WCM, WinRT history and live cost as desktop owner and machine identity.",
+      "acceptance": "Ambiguous, conflicting or stale association is never evidence of free access. Confirm the scoped exception when allowed. Stop transmission if new cost becomes more restrictive.",
+      "status": "not_run"
+    },
+    {
+      "id": "trial_reversion",
+      "capabilities": [
+        "boot",
+        "isolation",
+        "location"
+      ],
+      "scenario": "Commission a service with read-only preflight, then revoke its WLAN visibility, interrupt a handoff and return to a desktop-only grant.",
+      "acceptance": "Keep exactly one writer or none, preserve stops and budgets. Missing discovery alone cannot revoke an already proven independent operation or enable another writer.",
+      "status": "not_run"
+    },
+    {
+      "id": "boot_expiry",
+      "capabilities": [
+        "boot",
+        "pre_sign_in",
+        "location"
+      ],
+      "scenario": "Commission the primary on day zero. Compare access on the last eligible day against captive boot after 31 days offline with a still-valid account.",
+      "acceptance": "Show the earlier readiness deadline, preserve actual stops and require supervised retest in the initial pilot after calibration expiry. A valid credential alone does not prove readiness.",
+      "status": "not_run"
     }
   ],
   "sources": {
@@ -465,6 +530,9 @@
     "wssid": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.wlanconnectionprofiledetails.getconnectedssid?view=winrt-26100",
     "wsso": "https://learn.microsoft.com/en-us/intune/intune-service/configuration/wi-fi-settings-windows",
     "wtdata": "https://learn.microsoft.com/en-us/windows/win32/api/l2cmn/ns-l2cmn-l2_notification_data",
-    "wversion": "https://learn.microsoft.com/en-us/windows/client-management/manage-desktop-app-privacy-access"
+    "wversion": "https://learn.microsoft.com/en-us/windows/client-management/manage-desktop-app-privacy-access",
+    "winrtnet": "https://learn.microsoft.com/en-us/uwp/api/windows.networking.connectivity.networkinformation.getconnectionprofiles?view=winrt-26100",
+    "wcptime": "https://learn.microsoft.com/en-us/windows/win32/api/wcmapi/nf-wcmapi-wcmqueryproperty",
+    "winie": "https://learn.microsoft.com/en-us/windows-hardware/drivers/mobilebroadband/network-cost-information-element"
   }
 }
